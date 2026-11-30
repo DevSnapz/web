@@ -13,7 +13,7 @@ export default function CreateProjectWizard({ onClose, onSubmit }: CreateProject
   const [pitch, setPitch] = useState('');
   const [description, setDescription] = useState('');
   const [creatorName, setCreatorName] = useState('Frozen');
-  const [creatorGithub, setCreatorGithub] = useState('Frozen-47');
+  const [creatorGithub, setCreatorGithub] = useState('frozenofcl');
   const [creatorAvatar] = useState('https://avatars.githubusercontent.com/u/174297688?s=96&v=4');
 
   // Tech & Links
@@ -219,7 +219,7 @@ export default function CreateProjectWizard({ onClose, onSubmit }: CreateProject
               <label className="block text-[11px] font-mono text-[#9198a1] mb-1">GitHub Repo URL</label>
               <input
                 type="url"
-                placeholder="https://github.com/Frozen-47/my-repo"
+                placeholder="https://github.com/frozenofcl/my-repo"
                 value={githubUrl}
                 onChange={(e) => setGithubUrl(e.target.value)}
                 className="w-full px-3 py-1.5 bg-[#010409] border border-[#3d444d] rounded-md text-xs text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff]"

@@ -42,13 +42,13 @@ interface StudentProfile {
 const defaultStudent: StudentProfile = {
   name: 'Frozen',
   avatar: 'https://avatars.githubusercontent.com/u/174297688?s=96&v=4',
-  handle: 'Frozen-47',
+  handle: 'frozenofcl',
   institution: 'Student Innovation Network',
   department: 'Computer Science & Engineering',
   year: 'Class of 2026',
   location: 'Bangalore, India',
   bio: 'Full-stack builder passionate about autonomous agents, developer utilities, and high-performance reactive web systems. Open for campus hackathons and open-source systems.',
-  github: 'https://github.com/Frozen-47',
+  github: 'https://github.com/frozenofcl',
   portfolio: 'https://frozenn.in',
   discord: 'frozen#0001',
   availability: 'Available for Hackathons & Projects',
@@ -123,7 +123,7 @@ export default function ProfilePage({ projects, applications, onOpenCreateWizard
   const [copiedLink, setCopiedLink] = useState(false);
 
   const userProjects = projects.filter(
-    (p) => p.creatorName === profile.name || p.creatorGithub === 'Frozen-47'
+    (p) => p.creatorName === profile.name || p.creatorGithub === 'frozenofcl'
   );
   const userApplications = applications.filter(
     (a) =>
