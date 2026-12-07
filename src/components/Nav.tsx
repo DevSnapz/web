@@ -13,7 +13,13 @@ interface NavProps {
 export const DEVSNAPZ_REPO_URL = 'https://github.com/DevSnapz/web';
 export const DEVSNAPZ_DISCORD_URL = 'https://discord.gg/HKtj4rxZEF';
 
-function DevSnapzSignatureSvg({ dark = false }: { dark?: boolean }) {
+function DevSnapzSignatureSvg({
+  dark = false,
+  animated = false,
+}: {
+  dark?: boolean;
+  animated?: boolean;
+}) {
   return (
     <svg
       viewBox="0 0 44 36"
@@ -22,13 +28,21 @@ function DevSnapzSignatureSvg({ dark = false }: { dark?: boolean }) {
       aria-hidden="true"
     >
       <path
+        pathLength={animated ? 1 : undefined}
+        className={animated ? 'brand-sig-path' : undefined}
         d="M19.5 7.5 C16.0 13.0, 11.5 20.5, 8.8 25.8 C7.6 28.0, 9.4 28.8, 11.8 26.4 C15.4 22.6, 19.2 17.6, 22.2 14.8 C24.0 13.0, 24.6 14.8, 22.6 18.4 C20.4 22.2, 18.6 25.4, 19.2 27.0 C19.8 28.5, 22.2 27.2, 24.4 24.2 C26.6 21.2, 28.6 19.2, 30.2 19.8 C31.8 20.4, 30.2 24.8, 32.0 26.6 C33.2 27.8, 35.0 27.0, 36.2 25.5"
         stroke={dark ? '#EEE9E3' : '#050505'}
         strokeWidth="4.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="35.8" cy="11.2" r="3.4" fill="#ff4d00" />
+      <circle
+        cx="35.8"
+        cy="11.2"
+        r="3.4"
+        fill="#ff4d00"
+        className={animated ? 'brand-sig-dot' : undefined}
+      />
     </svg>
   );
 }
@@ -45,7 +59,7 @@ export function DevSnapzBrand({
       <span className="inline-flex items-center gap-2">
         <DevSnapzSignatureSvg dark={dark} />
         <span
-          className={`text-[17px] font-bold tracking-[-0.035em] ${
+          className={`font-display text-[19px] font-bold tracking-[-0.04em] ${
             dark ? 'text-white' : 'text-black'
           }`}
         >
@@ -56,15 +70,15 @@ export function DevSnapzBrand({
   }
 
   return (
-    <span className="relative inline-flex h-8 w-[96px] items-center">
+    <span className="relative inline-flex h-8 items-center">
       {/* Default state: only the unboxed marker signature + orange snap dot */}
-      <span className="inline-flex items-center transition-all duration-300 ease-out group-hover:scale-90 group-hover:opacity-0 group-focus-visible:scale-90 group-focus-visible:opacity-0">
-        <DevSnapzSignatureSvg dark={dark} />
+      <span className="brand-sig-wrap inline-flex items-center">
+        <DevSnapzSignatureSvg dark={dark} animated />
       </span>
 
-      {/* Hover / focus state: morphs cleanly into DevSnapz wordmark */}
+      {/* Hover / focus state: glides smoothly into DevSnapz wordmark */}
       <span
-        className={`pointer-events-none absolute inset-y-0 left-0 inline-flex translate-y-1 scale-95 items-center gap-1 text-[17px] font-bold tracking-[-0.035em] opacity-0 transition-all duration-300 ease-out group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 ${
+        className={`brand-wordmark font-display absolute inset-y-0 left-0 inline-flex items-center gap-1 whitespace-nowrap text-[19px] font-bold tracking-[-0.04em] ${
           dark ? 'text-white' : 'text-black'
         }`}
       >
@@ -185,14 +199,18 @@ export default function Nav({
       >
         {/* Top Bar */}
         <div className="flex h-14 items-center justify-between px-5">
-          <Link
-            to="/"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="group flex items-center"
-            aria-label="DevSnapz home"
-          >
-            <DevSnapzBrand />
-          </Link>
+          <div className="flex items-center">
+            <Link
+              to="/"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="group relative inline-flex items-center"
+              aria-label="DevSnapz home"
+            >
+              <DevSnapzBrand />
+            </Link>
+            {/* Reserves wordmark width in desktop flex bar without extending hover hit area */}
+            <span aria-hidden="true" className="hidden w-[64px] shrink-0 md:inline-block" />
+          </div>
 
           {/* Desktop Nav Links */}
           <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">

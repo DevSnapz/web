@@ -12,9 +12,10 @@ module.exports = {
         limecard: '#d9ff63',
       },
       fontFamily: {
-        sans: ['Arial', 'Helvetica', 'sans-serif'],
-        serif: ['ui-serif', 'Georgia', 'Cambria', '"Times New Roman"', 'Times', 'serif'],
-        mono: ['"SFMono-Regular"', 'Consolas', 'ui-monospace', 'Menlo', 'monospace'],
+        sans: ['"Plus Jakarta Sans"', 'Arial', 'Helvetica', 'sans-serif'],
+        display: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'sans-serif'],
+        serif: ['"Instrument Serif"', 'Georgia', 'Cambria', '"Times New Roman"', 'serif'],
+        mono: ['"JetBrains Mono"', '"SFMono-Regular"', 'Consolas', 'ui-monospace', 'monospace'],
       },
       borderRadius: {
         '4xl': '2rem',
