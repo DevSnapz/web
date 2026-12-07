@@ -1,20 +1,29 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Project, CollaboratorApplication } from '../types';
-import { GitPullRequestIcon, ZapIcon } from './Octicons';
+import { isSupabaseConfigured } from '../lib/supabase';
+import type { BuilderProfile, CollaboratorApplication, Project } from '../types';
 
 interface CreatorDashboardProps {
   projects: Project[];
   applications: CollaboratorApplication[];
+  currentUser: BuilderProfile | null;
+  onOpenAuth: () => void;
   onApproveApplication: (appId: string) => void;
   onDeclineApplication: (appId: string) => void;
-  onReplyToGuidance: (projectId: string, topicId: string, replyText: string, isCreator: boolean) => void;
+  onReplyToGuidance: (
+    projectId: string,
+    topicId: string,
+    replyText: string,
+    isCreator: boolean
+  ) => void;
   onCloseIssue: (projectId: string, issueId: string) => void;
 }
 
 export default function CreatorDashboard({
   projects,
   applications,
+  currentUser,
+  onOpenAuth,
   onApproveApplication,
   onDeclineApplication,
 }: CreatorDashboardProps) {
@@ -22,215 +31,222 @@ export default function CreatorDashboard({
 
   const totalPendingApps = applications.filter((app) => app.status === 'pending').length;
 
-  const filteredProjects = projects.filter((p) =>
-    p.title.toLowerCase().includes(repoFilter.toLowerCase()) ||
-    p.id.toLowerCase().includes(repoFilter.toLowerCase())
+  const filteredProjects = projects.filter(
+    (p) =>
+      p.title.toLowerCase().includes(repoFilter.toLowerCase()) ||
+      p.id.toLowerCase().includes(repoFilter.toLowerCase())
   );
 
   return (
-    <div className="bg-[#0d1117] min-h-screen text-[#f0f6fc] py-8">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
-        
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-          
-          {/* =============================================================== */}
-          {/* LEFT SIDEBAR: GITHUB TOP REPOSITORIES LIST (approx 3-4 cols)    */}
-          {/* =============================================================== */}
-          <aside className="md:col-span-4 lg:col-span-3 space-y-4">
-            
-            <div className="border border-[#3d444d] rounded-md bg-[#151b23] p-4 space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-[#f0f6fc]">Your Projects</span>
+    <main className="min-h-screen overflow-hidden">
+      {/* Header */}
+      <section className="px-5 pb-12 pt-36 sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-6xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
+            Maintainer workspace
+          </p>
+          <div className="mt-5 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <h1 className="max-w-4xl text-balance text-5xl font-semibold leading-[.94] tracking-[-.065em] text-black sm:text-7xl">
+              Review requests and manage active showcases.
+            </h1>
+            {totalPendingApps > 0 && (
+              <span className="self-start rounded-full border border-[#ff4d00]/40 bg-white/70 px-4 py-2 font-mono text-xs font-semibold text-[#ff4d00] lg:self-auto">
+                {totalPendingApps} pending review
+              </span>
+            )}
+          </div>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-black/60">
+            Approve incoming collaborator pitches, verify matching competencies, and keep open roles up to date.
+          </p>
+        </div>
+      </section>
+
+      {/* Main Content */}
+      <section className="border-t border-black/10 bg-white/20 px-5 py-12 sm:px-8 lg:px-12">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-8 md:grid-cols-12">
+          {/* Sidebar */}
+          <aside className="space-y-5 md:col-span-4 lg:col-span-3">
+            <div className="rounded-3xl border border-black/15 bg-white/60 p-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-black">Your showcases</h2>
                 <Link
                   to="/profile"
-                  className="px-2.5 py-1 bg-[#1f6feb] hover:bg-[#2a7aef] text-white font-semibold rounded-md text-[11px] shadow-xs"
+                  className="rounded-full bg-black px-3 py-1 text-[11px] font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
                 >
-                  + New
+                  Profile
                 </Link>
               </div>
 
-              {/* Project Search filter */}
               <input
                 type="text"
                 value={repoFilter}
                 onChange={(e) => setRepoFilter(e.target.value)}
-                placeholder="Find a project..."
-                className="w-full bg-[#010409] border border-[#3d444d] rounded-md px-2.5 py-1 text-xs text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff] placeholder-[#9198a1]"
+                placeholder="Filter showcases…"
+                className="mt-4 w-full rounded-full border border-black/10 bg-white px-4 py-2 text-xs text-black placeholder:text-black/40 focus:border-[#ff4d00] focus:outline-none"
               />
 
-              {/* Repos list */}
-              <div className="space-y-1 pt-1">
+              <div className="mt-4 space-y-1.5">
                 {filteredProjects.map((p) => (
                   <Link
                     key={p.id}
                     to={`/projects/${p.id}`}
-                    className="flex items-center gap-2 p-1.5 rounded-md hover:bg-[#21262d] text-xs font-mono text-[#58a6ff] hover:underline truncate"
+                    className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-black/75 transition hover:bg-white hover:text-black"
                   >
-                    <RepoIcon className="w-3.5 h-3.5 fill-current text-[#9198a1] flex-shrink-0" />
-                    <span className="truncate">{p.id}</span>
+                    <span className="truncate">{p.title}</span>
+                    <span className="font-mono text-[11px] text-black/35">↗</span>
                   </Link>
                 ))}
               </div>
             </div>
 
-            {/* Quick Navigation links */}
-            <div className="border border-[#3d444d] rounded-md bg-[#151b23] p-3 text-xs space-y-1 text-[#9198a1]">
-              <div className="font-bold text-[#f0f6fc] px-2 py-1">Workspace</div>
-              <Link to="/explore" className="block px-2 py-1.5 rounded hover:bg-[#21262d] hover:text-[#f0f6fc]">
-                Explore Directory
-              </Link>
-              <Link to="/profile" className="block px-2 py-1.5 rounded hover:bg-[#21262d] hover:text-[#f0f6fc]">
-                Your Student Profile
-              </Link>
-            </div>
-
-          </aside>
-
-          {/* =============================================================== */}
-          {/* MAIN COLUMN: PENDING PRs & REPOSITORY UPDATES (approx 8-9 cols) */}
-          {/* =============================================================== */}
-          <main className="md:col-span-8 lg:col-span-9 space-y-6">
-            
-            {/* Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-[#3d444d]">
-              <div>
-                <h1 className="text-xl font-bold text-[#f0f6fc]">
-                  Maintainer Workspace
-                </h1>
-                <p className="text-xs text-[#9198a1] mt-0.5">
-                  Review collaboration pull requests and manage team permissions.
-                </p>
-              </div>
-
-              {totalPendingApps > 0 && (
-                <span className="px-2.5 py-1 rounded-full bg-[rgba(248,81,73,0.15)] text-[#ff7b72] border border-[rgba(248,81,73,0.4)] text-xs font-mono font-bold">
-                  {totalPendingApps} Review Requests Pending
-                </span>
-              )}
-            </div>
-
-            {/* PULL REQUESTS / COLLABORATION APPLICATIONS REVIEW QUEUE */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between text-xs">
-                <h2 className="font-bold text-sm text-[#f0f6fc]">
-                  Incoming Collaboration Applications
-                </h2>
-                <span className="text-xs font-mono text-[#9198a1]">
-                  {applications.length} Total Applications
-                </span>
-              </div>
-
-              {applications.length === 0 ? (
-                <div className="border border-[#3d444d] rounded-md bg-[#151b23] p-8 text-center text-xs text-[#9198a1]">
-                  No pull requests currently open for your repositories.
-                </div>
-              ) : (
-                <div className="border border-[#3d444d] rounded-md bg-[#151b23] divide-y divide-[#3d444d]">
-                  {applications.map((app) => (
-                    <div key={app.id} className="p-4 space-y-3 text-xs">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <GitPullRequestIcon
-                            className={`w-3.5 h-3.5 fill-current ${
-                              app.status === 'approved'
-                                ? 'text-[#79c0ff]'
-                                : app.status === 'pending'
-                                ? 'text-[#ff7b72]'
-                                : 'text-[#9198a1]'
-                            }`}
-                          />
-                          <span className="font-bold text-sm text-[#f0f6fc]">
-                            {app.applicantName}
-                          </span>
-                          <span className="text-[#9198a1]">wants to join</span>
-                          <span className="font-semibold text-[#58a6ff]">
-                            {app.projectTitle}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded bg-[rgba(56,139,253,0.15)] text-[#79c0ff] border border-[rgba(56,139,253,0.3)] font-mono text-[10px]">
-                            Role: {app.roleName}
-                          </span>
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono uppercase font-bold border ${
-                            app.status === 'pending'
-                              ? 'bg-[rgba(248,81,73,0.15)] text-[#ff7b72] border-[rgba(248,81,73,0.4)]'
-                              : app.status === 'approved'
-                              ? 'bg-[rgba(56,139,253,0.15)] text-[#79c0ff] border-[rgba(56,139,253,0.4)]'
-                              : 'bg-[#21262d] text-[#9198a1] border-[#3d444d]'
-                          }`}>
-                            {app.status}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Pull Request Description / Pitch Box */}
-                      <div className="p-3 bg-[#010409] border border-[#3d444d] rounded-md space-y-1.5 font-mono text-[11px]">
-                        <div className="text-[#9198a1]">
-                          Contact: <span className="text-[#f0f6fc]">{app.applicantEmail}</span>
-                        </div>
-                        <div className="text-[#79c0ff]">
-                          Competencies: {app.skills}
-                        </div>
-                        <p className="text-[#f0f6fc] font-sans text-xs italic pt-1">
-                          "{app.message}"
-                        </p>
-                      </div>
-
-                      {app.status === 'pending' && (
-                        <div className="flex justify-end gap-2 pt-1">
-                          <button
-                            type="button"
-                            onClick={() => onDeclineApplication(app.id)}
-                            className="px-3 py-1.5 bg-[#21262d] hover:bg-[#30363d] border border-[#3d444d] rounded-md text-[#ff7b72] font-semibold text-xs transition-colors"
-                          >
-                            Close PR (Decline)
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onApproveApplication(app.id)}
-                            className="px-3.5 py-1.5 bg-[#1f6feb] hover:bg-[#2a7aef] text-white font-semibold rounded-md text-xs shadow-xs transition-colors"
-                          >
-                            Merge & Add to Team ➔
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* RECOMMENDATIONS FOR YOU */}
-            <div className="border border-[#3d444d] rounded-md bg-[#151b23] p-5 space-y-3 text-xs">
-              <div className="flex items-center justify-between">
-                <h3 className="font-bold text-sm text-[#f0f6fc]">
-                  Recommended Repository for You
-                </h3>
-                <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-[rgba(248,81,73,0.15)] text-[#ff7b72] border border-[rgba(248,81,73,0.4)] font-bold flex items-center gap-1">
-                  <ZapIcon className="w-3 h-3 fill-current text-[#ff7b72]" />
-                  <span>Open to Join</span>
-                </span>
-              </div>
-
-              <p className="text-[#9198a1]">
-                <strong>StudyMate AI</strong> is looking for a frontend developer. Your verified technical competencies (React, TypeScript) match 2 required skills.
+            <div className="rounded-3xl border border-black/15 bg-white/40 p-5 text-xs">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-black/45">
+                Quick links
               </p>
-
-              <div className="pt-2 flex justify-end">
+              <div className="mt-3 space-y-1.5">
                 <Link
-                  to="/projects/studymate-ai"
-                  className="text-[#58a6ff] hover:underline font-semibold"
+                  to="/explore"
+                  className="block rounded-xl px-3 py-2 font-medium text-black/70 transition hover:bg-white hover:text-black"
                 >
-                  View Project ➔
+                  Explore directory →
+                </Link>
+                <Link
+                  to="/profile"
+                  className="block rounded-xl px-3 py-2 font-medium text-black/70 transition hover:bg-white hover:text-black"
+                >
+                  Builder profile →
                 </Link>
               </div>
             </div>
+          </aside>
 
-          </main>
+          {/* Main Queue */}
+          <div className="space-y-6 md:col-span-8 lg:col-span-9">
+            <div className="flex items-center justify-between border-b border-black/10 pb-4">
+              <h2 className="text-xl font-semibold tracking-tight text-black">
+                Incoming collaboration applications
+              </h2>
+              <span className="font-mono text-xs uppercase tracking-wider text-black/45">
+                {applications.length} total
+              </span>
+            </div>
+
+            {isSupabaseConfigured && !currentUser ? (
+              <div className="rounded-3xl border border-black/15 bg-white/60 p-10 text-center">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
+                  Sign in required
+                </p>
+                <h3 className="mt-2 text-2xl font-semibold tracking-tight text-black">
+                  Connect your git account to review applications
+                </h3>
+                <p className="mx-auto mt-2 max-w-md text-sm text-black/60">
+                  Applications are protected by Row-Level Security so only project owners and applicants can view them.
+                </p>
+                <button
+                  type="button"
+                  onClick={onOpenAuth}
+                  className="mt-6 rounded-full bg-black px-6 py-2.5 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
+                >
+                  Sign in with GitHub, GitLab, or Bitbucket →
+                </button>
+              </div>
+            ) : applications.length === 0 ? (
+              <div className="rounded-3xl border border-black/15 bg-white/50 p-10 text-center text-sm text-black/55">
+                No collaboration requests pending right now.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {applications.map((app) => (
+                  <div
+                    key={app.id}
+                    className="space-y-4 rounded-3xl border border-black/15 bg-white/60 p-6 transition hover:bg-white"
+                  >
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                      <div className="flex flex-wrap items-center gap-2 text-sm">
+                        <span className="font-semibold text-black">{app.applicantName}</span>
+                        <span className="text-black/50">applied to</span>
+                        <Link
+                          to={`/projects/${app.projectId}`}
+                          className="font-semibold text-[#ff4d00] underline decoration-[#ff4d00]/30 underline-offset-4 hover:decoration-[#ff4d00]"
+                        >
+                          {app.projectTitle}
+                        </Link>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full border border-black/15 bg-white px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-black/70">
+                          {app.roleName}
+                        </span>
+                        <span
+                          className={`rounded-full px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                            app.status === 'pending'
+                              ? 'border border-[#ff4d00]/40 text-[#ff4d00]'
+                              : app.status === 'approved'
+                              ? 'bg-[#d9ff63] text-black'
+                              : 'border border-black/10 bg-black/5 text-black/45'
+                          }`}
+                        >
+                          {app.status}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 rounded-2xl border border-black/10 bg-[#f7f3ee] p-4 text-xs">
+                      <div className="font-mono text-black/55">
+                        Contact: <span className="text-black">{app.applicantEmail}</span>
+                      </div>
+                      <div className="font-mono text-[#ff4d00]">Skills: {app.skills}</div>
+                      <p className="pt-1 text-sm leading-relaxed text-black/75">
+                        &ldquo;{app.message}&rdquo;
+                      </p>
+                    </div>
+
+                    {app.status === 'pending' && (
+                      <div className="flex flex-wrap justify-end gap-2.5 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => onDeclineApplication(app.id)}
+                          className="rounded-full border border-black/15 px-4 py-2 text-xs font-semibold text-black/65 transition hover:border-black hover:text-black"
+                        >
+                          Decline
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onApproveApplication(app.id)}
+                          className="rounded-full bg-black px-5 py-2 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
+                        >
+                          Approve &amp; add to team →
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Highlighted Match Recommendation Card */}
+            <div className="flex flex-col justify-between gap-4 rounded-3xl bg-[#d9ff63] p-7 sm:flex-row sm:items-center">
+              <div>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-black/60">
+                  Recommended match
+                </p>
+                <h3 className="mt-1 text-xl font-semibold tracking-tight text-black">
+                  StudyMate AI is seeking a Frontend Developer
+                </h3>
+                <p className="mt-1 text-sm text-black/70">
+                  Matches your React and TypeScript competencies in the skill matrix.
+                </p>
+              </div>
+              <Link
+                to="/projects/studymate-ai"
+                className="shrink-0 self-start rounded-full bg-black px-5 py-2.5 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00] sm:self-auto"
+              >
+                Inspect project →
+              </Link>
+            </div>
+          </div>
         </div>
-
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

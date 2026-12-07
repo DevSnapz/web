@@ -1,46 +1,197 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { DEVSNAPZ_DISCORD_URL, DEVSNAPZ_REPO_URL, DevSnapzBrand, GitHubMark } from './Nav';
 
-export default function Footer() {
+export function DiscordMark() {
   return (
-    <footer className="border-t border-[#3d444d] bg-[#0d1117] text-xs text-[#9198a1] py-8 mt-16">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-        
-        {/* Left: GitHub Octocat & Copyright */}
-        <div className="flex items-center gap-2">
-          <svg height="24" viewBox="0 0 24 24" width="24" className="fill-current text-[#9198a1]" aria-hidden="true">
-            <path d="M12.5.75C6.146.75 1 5.896 1 12.25c0 5.089 3.292 9.387 7.863 10.91.575.101.79-.244.79-.546 0-.272-.014-1.178-.014-2.142-2.889.532-3.636-.704-3.866-1.35-.13-.331-.69-1.352-1.18-1.625-.402-.216-.977-.748-.014-.762.906-.014 1.553.834 1.769 1.179 1.035 1.74 2.688 1.25 3.349.948.1-.747.402-1.25.733-1.538-2.559-.287-5.232-1.279-5.232-5.678 0-1.25.445-2.285 1.178-3.09-.115-.288-.517-1.467.115-3.048 0 0 .963-.302 3.163 1.179.92-.259 1.897-.388 2.875-.388.977 0 1.955.13 2.875.388 2.2-1.495 3.162-1.179 3.162-1.179.633 1.581.23 2.76.115 3.048.733.805 1.179 1.825 1.179 3.09 0 4.413-2.688 5.39-5.247 5.678.417.36.776 1.05.776 2.128 0 1.538-.014 2.774-.014 3.162 0 .302.216.662.79.547C20.709 21.637 24 17.324 24 12.25 24 5.896 18.854.75 12.5.75Z" />
-          </svg>
-          <span className="font-mono text-[11px] text-[#656c76]">
-            © {new Date().getFullYear()} DevSnapz, Inc. Built on GitHub Primer Dark Tritanopia.
-          </span>
-        </div>
+    <svg
+      viewBox="0 0 24 24"
+      width="15"
+      height="15"
+      fill="currentColor"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z" />
+    </svg>
+  );
+}
 
-        {/* Right: GitHub Footer Links */}
-        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-[#58a6ff]">
-          <Link to="/explore" className="hover:underline">Explore</Link>
-          <Link to="/dashboard" className="hover:underline">Pull requests</Link>
-          <Link to="/profile" className="hover:underline">Profile</Link>
+function DevStatusBadge({ dark = false }: { dark?: boolean }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${
+        dark
+          ? 'border-[#ff8051]/40 bg-white/5 text-[#ff8051]'
+          : 'border-[#ff4d00]/35 bg-white/70 text-[#ff4d00]'
+      }`}
+    >
+      <span
+        className={`h-1.5 w-1.5 animate-pulse rounded-full ${
+          dark ? 'bg-[#ff8051]' : 'bg-[#ff4d00]'
+        }`}
+      />
+      In Development
+    </span>
+  );
+}
+
+export function SiteFooter({ note }: { note?: React.ReactNode }) {
+  return (
+    <footer className="border-t border-black/15 px-5 py-8 sm:px-8 lg:px-12">
+      <div className="mx-auto flex max-w-6xl flex-col flex-wrap items-start justify-between gap-4 text-xs font-medium text-black/55 sm:flex-row sm:items-center">
+        <div className="flex flex-wrap items-center gap-3">
+          <span>© {new Date().getFullYear()} DevSnapz</span>
+          <DevStatusBadge />
+        </div>
+        <span>{note ?? 'Project collaboration, skill-gap matching, and peer mentorship in one place.'}</span>
+        <div className="flex items-center gap-4">
           <a
-            href="https://github.com/DevSnapz/web"
+            href={DEVSNAPZ_REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:underline"
+            className="flex items-center gap-1.5 text-black/55 transition hover:text-black"
           >
-            GitHub
+            <GitHubMark />
+            Contribute on GitHub
           </a>
           <a
-            href="https://github.com/DevSnapz/web/blob/main/LICENSE"
+            href={DEVSNAPZ_DISCORD_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:underline"
+            aria-label="DevSnapz on Discord"
+            className="text-black/55 transition hover:text-black"
           >
-            MIT License
+            <DiscordMark />
           </a>
-          <span className="text-[#656c76]">Dark Tritanopia (WCAG AAA)</span>
         </div>
-
       </div>
     </footer>
   );
+}
+
+export function HomeDarkFooter() {
+  return (
+    <footer className="border-t border-white/10 bg-[#111111] px-5 py-16 text-white/60 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-8 grid gap-10 border-b border-white/10 pb-12 md:grid-cols-4">
+          <div className="md:col-span-2">
+            <Link to="/" className="group inline-flex items-center" aria-label="DevSnapz home">
+              <DevSnapzBrand dark alwaysShowWordmark />
+            </Link>
+            <p className="mt-4 max-w-xs text-xs leading-relaxed">
+              A project collaboration hub built for student engineers. Showcase software builds, surface missing competencies, and connect with co-builders clearly.
+            </p>
+            <a
+              href="mailto:devsnapz@gmail.com"
+              className="mt-5 inline-block text-xs font-semibold text-white/75 underline decoration-white/25 underline-offset-4 hover:text-white hover:decoration-white"
+            >
+              devsnapz@gmail.com
+            </a>
+          </div>
+          <div>
+            <h4 className="mb-4 text-xs font-semibold uppercase tracking-widest text-white">
+              Tracks
+            </h4>
+            <ul className="space-y-2 text-xs">
+              <li>
+                <Link to="/explore" className="transition hover:text-white">
+                  All showcases
+                </Link>
+              </li>
+              <li>
+                <Link to="/explore?filter=Web" className="transition hover:text-white">
+                  Web &amp; full-stack
+                </Link>
+              </li>
+              <li>
+                <Link to="/explore?filter=AI%20%2F%20ML" className="transition hover:text-white">
+                  AI &amp; machine learning
+                </Link>
+              </li>
+              <li>
+                <Link to="/explore?filter=Open%20Gaps" className="transition hover:text-white">
+                  Open skill gaps
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="mb-4 text-xs font-semibold uppercase tracking-widest text-white">
+              Workspace
+            </h4>
+            <ul className="space-y-2 text-xs">
+              <li>
+                <Link to="/explore" className="transition hover:text-white">
+                  Project directory
+                </Link>
+              </li>
+              <li>
+                <Link to="/dashboard" className="transition hover:text-white">
+                  Maintainer queue
+                </Link>
+              </li>
+              <li>
+                <Link to="/profile" className="transition hover:text-white">
+                  Builder profile
+                </Link>
+              </li>
+              <li>
+                <a href="/#how-it-works" className="transition hover:text-white">
+                  How matching works
+                </a>
+              </li>
+              <li>
+                <a href="/#faq" className="transition hover:text-white">
+                  Questions &amp; FAQ
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="flex flex-col justify-between gap-4 font-mono text-[11px] md:flex-row md:items-center">
+          <div className="flex flex-wrap items-center gap-3">
+            <span>© {new Date().getFullYear()} DevSnapz. All rights reserved.</span>
+            <DevStatusBadge dark />
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href={DEVSNAPZ_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 transition hover:text-white"
+            >
+              <GitHubMark />
+              Contribute on GitHub
+            </a>
+            <a
+              href={DEVSNAPZ_DISCORD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 transition hover:text-white"
+            >
+              <DiscordMark />
+              Discord
+            </a>
+            <a
+              href="https://github.com/DevSnapz/web/blob/main/LICENSE"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition hover:text-white"
+            >
+              MIT License
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export default function Footer() {
+  const location = useLocation();
+  if (location.pathname === '/') {
+    return <HomeDarkFooter />;
+  }
+  return <SiteFooter />;
 }

@@ -1,24 +1,13 @@
-import React, { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { Project, OpenRole, SponsorshipTier } from '../types';
-import {
-  RepoIcon,
-  StarIcon,
-  StarFillIcon,
-  HeartIcon,
-  ZapIcon,
-  CheckIcon,
-  IssueOpenedIcon,
-  IssueClosedIcon,
-  GitPullRequestIcon,
-  CommentDiscussionIcon,
-  SearchIcon,
-  GlobeIcon,
-  OctocatIcon,
-} from '../components/Octicons';
+import React, { useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { isSupabaseConfigured } from '../lib/supabase';
+import type { BuilderProfile, OpenRole, Project, SponsorshipTier } from '../types';
 
 interface ProjectDetailPageProps {
   projects: Project[];
+  currentUser: BuilderProfile | null;
+  onOpenAuth: (reason: string) => void;
+  onToggleStar: (projectId: string) => void;
   onApplyToCollaborate: (application: {
     projectId: string;
     roleName: string;
@@ -26,22 +15,30 @@ interface ProjectDetailPageProps {
     applicantEmail: string;
     skills: string;
     message: string;
-  }) => void;
+  }) => Promise<void> | void;
   onSponsorProject: (sponsorship: {
     projectId: string;
     amount: number;
     sponsorName: string;
     message: string;
-  }) => void;
-  onAddGuidanceTopic: (projectId: string, question: string) => void;
-  onReplyToGuidance: (projectId: string, topicId: string, replyText: string, isCreator: boolean) => void;
-  onClaimIssue: (projectId: string, issueId: string) => void;
+  }) => Promise<void> | void;
+  onAddGuidanceTopic: (projectId: string, question: string) => Promise<void> | void;
+  onReplyToGuidance: (
+    projectId: string,
+    topicId: string,
+    replyText: string,
+    isCreator: boolean
+  ) => Promise<void> | void;
+  onClaimIssue: (projectId: string, issueId: string) => Promise<void> | void;
 }
 
 type DevSnapzTab = 'overview' | 'tasks' | 'discussions' | 'milestones';
 
 export default function ProjectDetailPage({
   projects,
+  currentUser,
+  onOpenAuth,
+  onToggleStar,
   onApplyToCollaborate,
   onSponsorProject,
   onAddGuidanceTopic,
@@ -52,10 +49,9 @@ export default function ProjectDetailPage({
   const project = projects.find((p) => p.id === id);
 
   const [activeTab, setActiveTab] = useState<DevSnapzTab>('overview');
-  const [isStarred, setIsStarred] = useState(false);
-  const [starCount, setStarCount] = useState(38);
+  const [selectedMatrixItem, setSelectedMatrixItem] = useState<string | null>(null);
 
-  // Application Form State
+  // Application form state
   const [selectedRole, setSelectedRole] = useState<OpenRole | null>(null);
   const [applicantName, setApplicantName] = useState('');
   const [applicantEmail, setApplicantEmail] = useState('');
@@ -63,64 +59,100 @@ export default function ProjectDetailPage({
   const [applicantMessage, setApplicantMessage] = useState('');
   const [applicationSuccess, setApplicationSuccess] = useState(false);
 
-  // Guidance Q&A State
+  // Guidance Q&A state
   const [newQuestion, setNewQuestion] = useState('');
-  const [replyInput, setReplyInput] = useState<{ [key: string]: string }>({});
+  const [replyInput, setReplyInput] = useState<Record<string, string>>({});
 
-  // Sponsor State
+  // Sponsor state
   const [selectedTier, setSelectedTier] = useState<SponsorshipTier | null>(null);
   const [customAmount, setCustomAmount] = useState('');
   const [sponsorName, setSponsorName] = useState('');
   const [sponsorMessage, setSponsorMessage] = useState('');
   const [sponsorSuccess, setSponsorSuccess] = useState(false);
 
+  const openRolesList = useMemo(() => project?.openRoles || [], [project]);
+  const activeOpenRoles = useMemo(
+    () => openRolesList.filter((r) => r.status === 'open'),
+    [openRolesList]
+  );
+  const allGapSkills = useMemo(
+    () => Array.from(new Set(activeOpenRoles.flatMap((r) => r.skillsNeeded))),
+    [activeOpenRoles]
+  );
+  const knownSkills = useMemo(() => {
+    if (!project) return [];
+    const filtered = project.techStack.filter(
+      (t) => !allGapSkills.map((s) => s.toLowerCase()).includes(t.toLowerCase())
+    );
+    return filtered.length > 0 ? filtered : project.techStack;
+  }, [project, allGapSkills]);
+
   if (!project) {
     return (
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-20 text-center">
-        <div className="bg-[#151b23] border border-[#3d444d] rounded-md p-12 max-w-md mx-auto shadow-xs">
-          <SearchIcon className="w-10 h-10 fill-current text-[#9198a1] mx-auto mb-4" />
-          <h2 className="font-bold text-xl text-[#f0f6fc] mb-2">Project Showcase Not Found</h2>
-          <p className="text-xs text-[#9198a1] mb-6">
-            The project you are looking for may have been removed or does not exist.
+      <main className="min-h-screen px-5 pb-20 pt-36 sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-2xl rounded-4xl border border-black/15 bg-white/50 p-12 text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
+            404 · Not found
+          </p>
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-black">
+            Project showcase not found
+          </h1>
+          <p className="mt-3 text-sm text-black/60">
+            The showcase you requested does not exist or may have been removed from local storage.
           </p>
           <Link
             to="/explore"
-            className="bg-[#1f6feb] hover:bg-[#2a7aef] text-white font-semibold px-4 py-2 rounded-md text-xs font-sans inline-flex items-center gap-2 shadow-xs transition-colors"
+            className="mt-7 inline-block rounded-full bg-black px-6 py-3 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
           >
-            ← Back to Explore Projects
+            ← Back to directory
           </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
-  // Derive skill gaps from open roles
-  const openRolesList = project.openRoles || [];
-  const activeOpenRoles = openRolesList.filter((r) => r.status === 'open');
-  const allGapSkills = Array.from(
-    new Set(activeOpenRoles.flatMap((r) => r.skillsNeeded))
-  );
+  const totalSkillPoints = knownSkills.length + allGapSkills.length;
+  const knownPercent =
+    totalSkillPoints > 0 ? Math.round((knownSkills.length / totalSkillPoints) * 100) : 100;
 
-  // Derive known team skills (tech stack minus the open gap skills)
-  const knownSkills = project.techStack.filter(
-    (t) => !allGapSkills.map((s) => s.toLowerCase()).includes(t.toLowerCase())
-  );
+  const activeMatrixDetail = (() => {
+    const target = selectedMatrixItem || knownSkills[0] || allGapSkills[0];
+    if (!target) return null;
+    const matchedRole = activeOpenRoles.find((r) =>
+      r.skillsNeeded.some((s) => s.toLowerCase() === target.toLowerCase())
+    );
+    if (matchedRole) {
+      return {
+        kind: 'Open skill gap',
+        name: target,
+        detail: `Needed for "${matchedRole.roleName}" — ${matchedRole.description}`,
+      };
+    }
+    return {
+      kind: 'Verified team competency',
+      name: target,
+      detail: `Already covered by @${
+        project.creatorGithub || project.creatorName.toLowerCase().replace(/\s+/g, '-')
+      } and current maintainers in ${project.title}.`,
+    };
+  })();
+
+  const isStarred = Boolean(project.isStarredByMe);
+  const starCount = project.starCount ?? 38;
 
   const toggleStar = () => {
-    if (isStarred) {
-      setIsStarred(false);
-      setStarCount((c) => c - 1);
-    } else {
-      setIsStarred(true);
-      setStarCount((c) => c + 1);
-    }
+    onToggleStar(project.id);
   };
 
-  const handleApplicationSubmit = (e: React.FormEvent) => {
+  const handleApplicationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRole || !applicantName.trim() || !applicantEmail.trim()) return;
+    if (isSupabaseConfigured && !currentUser) {
+      onOpenAuth('Sign in with GitHub, GitLab, or Bitbucket to apply for this role.');
+      return;
+    }
 
-    onApplyToCollaborate({
+    await onApplyToCollaborate({
       projectId: project.id,
       roleName: selectedRole.roleName,
       applicantName,
@@ -137,29 +169,41 @@ export default function ProjectDetailPage({
       setApplicantSkills('');
       setApplicantMessage('');
       setApplicationSuccess(false);
-    }, 2500);
+    }, 2400);
   };
 
-  const handleAddQuestionSubmit = (e: React.FormEvent) => {
+  const handleAddQuestionSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newQuestion.trim()) return;
-    onAddGuidanceTopic(project.id, newQuestion);
+    if (isSupabaseConfigured && !currentUser) {
+      onOpenAuth('Sign in with GitHub, GitLab, or Bitbucket to ask guidance questions.');
+      return;
+    }
+    await onAddGuidanceTopic(project.id, newQuestion);
     setNewQuestion('');
   };
 
-  const handleReplySubmit = (topicId: string) => {
+  const handleReplySubmit = async (topicId: string) => {
     const text = replyInput[topicId];
     if (!text || !text.trim()) return;
-    onReplyToGuidance(project.id, topicId, text, false);
+    if (isSupabaseConfigured && !currentUser) {
+      onOpenAuth('Sign in with GitHub, GitLab, or Bitbucket to reply.');
+      return;
+    }
+    await onReplyToGuidance(project.id, topicId, text, false);
     setReplyInput((prev) => ({ ...prev, [topicId]: '' }));
   };
 
-  const handleSponsorSubmit = (e: React.FormEvent) => {
+  const handleSponsorSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const amount = selectedTier ? selectedTier.amount : parseFloat(customAmount);
     if (!amount || amount <= 0 || !sponsorName.trim()) return;
+    if (isSupabaseConfigured && !currentUser) {
+      onOpenAuth('Sign in with GitHub, GitLab, or Bitbucket to sponsor this showcase.');
+      return;
+    }
 
-    onSponsorProject({
+    await onSponsorProject({
       projectId: project.id,
       amount,
       sponsorName,
@@ -173,640 +217,549 @@ export default function ProjectDetailPage({
       setSponsorName('');
       setSponsorMessage('');
       setSponsorSuccess(false);
-    }, 2500);
+    }, 2400);
   };
 
-  const tabItemClass = (tab: DevSnapzTab) =>
-    `flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
-      activeTab === tab
-        ? 'border-[#ff7b72] text-[#f0f6fc] font-semibold'
-        : 'border-transparent text-[#9198a1] hover:text-[#f0f6fc] hover:border-[#656c76]'
-    }`;
-
-  const totalSkillPoints = knownSkills.length + allGapSkills.length;
-  const knownPercent = totalSkillPoints > 0 ? Math.round((knownSkills.length / totalSkillPoints) * 100) : 70;
+  const creatorHandle =
+    project.creatorGithub || project.creatorName.toLowerCase().replace(/\s+/g, '-');
 
   return (
-    <div className="bg-[#0d1117] min-h-screen text-[#f0f6fc]">
-      
-      {/* =================================================================== */}
-      {/* 1. PROJECT SHOWCASE HEADER BAR (GitHub Primer Styling)              */}
-      {/* =================================================================== */}
-      <div className="bg-[#151b23] border-b border-[#3d444d] pt-5">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
-          
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4">
-            
-            {/* Breadcrumbs: Creator / Project Title + Public Badge */}
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <RepoIcon className="w-4 h-4 fill-current text-[#79c0ff]" />
+    <main className="min-h-screen overflow-hidden">
+      {/* Editorial Top Header */}
+      <section className="px-5 pb-12 pt-36 sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-black/45">
+            <Link to="/explore" className="text-[#ff4d00] hover:underline">
+              Directory
+            </Link>
+            <span>·</span>
+            <span>@{creatorHandle}</span>
+            <span>·</span>
+            <span>{project.category || 'Engineering'}</span>
+          </div>
 
-                <Link
-                  to="/profile"
-                  className="text-xs font-normal text-[#58a6ff] hover:underline"
-                >
-                  @{project.creatorGithub || project.creatorName.toLowerCase().replace(/\s+/g, '-')}
-                </Link>
-                <span className="text-[#656c76] text-xs">/</span>
-                <span className="text-sm sm:text-base font-bold text-[#f0f6fc]">
-                  {project.title}
-                </span>
-
-                <span className="text-[11px] font-medium text-[#79c0ff] bg-[rgba(56,139,253,0.15)] border border-[rgba(56,139,253,0.3)] rounded-full px-2.5 py-0.2">
-                  Student Showcase
-                </span>
-                <span className="text-[11px] font-mono text-[#9198a1] border border-[#3d444d] rounded-full px-2 py-0.2">
-                  {project.category || 'Engineering'}
-                </span>
-              </div>
-              <p className="text-xs text-[#9198a1] mt-0.5 line-clamp-1">
-                {project.pitch}
-              </p>
+          <div className="mt-6 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div>
+              <h1 className="max-w-4xl text-balance text-4xl font-semibold leading-[.98] tracking-[-.05em] text-black sm:text-6xl">
+                {project.title}
+              </h1>
+              <p className="mt-4 max-w-2xl text-lg text-[#ff4d00]">{project.pitch}</p>
             </div>
 
-            {/* Quick Action Toolbar (Star, Sponsor, Links) */}
-            <div className="flex items-center gap-2 flex-wrap text-xs">
-              
-              {/* Sponsor Button */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={toggleStar}
+                className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
+                  isStarred
+                    ? 'border-black bg-black text-[#EEE9E3]'
+                    : 'border-black/15 bg-white/60 text-black hover:bg-white'
+                }`}
+              >
+                {isStarred ? '★ Starred' : '☆ Star'} · {starCount}
+              </button>
+
               <button
                 type="button"
                 onClick={() => setActiveTab('milestones')}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-[#21262d] hover:bg-[#30363d] text-[#ff7b72] border border-[#ff7b72]/40 rounded-md font-semibold transition-colors shadow-xs"
+                className="rounded-full border border-[#ff4d00]/40 bg-white/60 px-4 py-2 text-xs font-semibold text-[#ff4d00] transition hover:bg-[#ff4d00] hover:text-white"
               >
-                <HeartIcon className="w-3.5 h-3.5 fill-current text-[#ff7b72]" />
-                <span>Sponsor</span>
+                ♥ Sponsor
               </button>
 
-              {/* Star Button */}
-              <div className="flex items-center border border-[#3d444d] rounded-md bg-[#21262d] overflow-hidden text-xs shadow-xs">
-                <button
-                  type="button"
-                  onClick={toggleStar}
-                  className={`px-3 py-1.5 hover:bg-[#30363d] font-semibold flex items-center gap-1.5 transition-colors ${
-                    isStarred ? 'text-[#ff7b72]' : 'text-[#f0f6fc]'
-                  }`}
-                >
-                  {isStarred ? (
-                    <StarFillIcon className="w-3.5 h-3.5 fill-current text-[#ff7b72]" />
-                  ) : (
-                    <StarIcon className="w-3.5 h-3.5 fill-current text-[#9198a1]" />
-                  )}
-                  <span>{isStarred ? 'Starred' : 'Star'}</span>
-                </button>
-                <span className="px-2.5 py-1.5 bg-[#151b23] border-l border-[#3d444d] text-[#9198a1] font-mono text-[11px]">
-                  {starCount}
-                </span>
-              </div>
-
-              {/* External GitHub Repo Button */}
               {project.githubUrl && (
                 <a
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 bg-[#21262d] hover:bg-[#30363d] text-[#f0f6fc] border border-[#3d444d] rounded-md font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
-                  title="Open GitHub Codebase"
+                  className="rounded-full border border-black/15 bg-white/60 px-4 py-2 text-xs font-semibold text-black transition hover:bg-white"
                 >
-                  <OctocatIcon className="w-3.5 h-3.5 fill-current text-[#9198a1]" />
-                  <span className="hidden sm:inline">GitHub</span>
-                  <span className="text-[#9198a1]">↗</span>
+                  GitHub ↗
                 </a>
               )}
 
-              {/* Live Demo Button */}
               {project.liveUrl && (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 bg-[#1f6feb] hover:bg-[#2a7aef] text-white rounded-md font-semibold flex items-center gap-1.5 shadow-xs transition-colors"
-                  title="Open Live Deployment"
+                  className="rounded-full bg-black px-5 py-2 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
                 >
-                  <GlobeIcon className="w-3.5 h-3.5 fill-current text-white" />
-                  <span>Live App</span>
-                  <span>↗</span>
+                  Live demo ↗
                 </a>
               )}
-
             </div>
           </div>
 
-          {/* =============================================================== */}
-          {/* 2. SUBNAV TABS (GitHub Primer Design Language)                   */}
-          {/* =============================================================== */}
-          <div className="flex items-center gap-1 overflow-x-auto border-t border-[#3d444d]/50">
-            
-            <button
-              type="button"
-              onClick={() => setActiveTab('overview')}
-              className={tabItemClass('overview')}
-            >
-              <ZapIcon className="w-4 h-4 fill-current text-[#ff7b72]" />
-              <span>Overview & Open Roles</span>
-              <span className="bg-[#30363d] text-[#f0f6fc] rounded-full px-2 py-0.2 text-[10px] font-mono">
-                {activeOpenRoles.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('tasks')}
-              className={tabItemClass('tasks')}
-            >
-              <IssueOpenedIcon className="w-4 h-4 fill-current text-[#79c0ff]" />
-              <span>Starter Tasks</span>
-              <span className="bg-[#30363d] text-[#f0f6fc] rounded-full px-2 py-0.2 text-[10px] font-mono">
-                {project.contributeIssues?.length || 0}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('discussions')}
-              className={tabItemClass('discussions')}
-            >
-              <CommentDiscussionIcon className="w-4 h-4 fill-current text-[#9198a1]" />
-              <span>Discussions & Guidance</span>
-              <span className="bg-[#30363d] text-[#f0f6fc] rounded-full px-2 py-0.2 text-[10px] font-mono">
-                {project.guidanceTopics?.length || 0}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('milestones')}
-              className={tabItemClass('milestones')}
-            >
-              <HeartIcon className="w-4 h-4 fill-current text-[#ff7b72]" />
-              <span>Milestones & Funding</span>
-              {project.fundingGoal && (
-                <span className="bg-[#30363d] text-[#79c0ff] rounded-full px-2 py-0.2 text-[10px] font-mono">
-                  ${project.fundingRaised || 0} / ${project.fundingGoal}
-                </span>
-              )}
-            </button>
-
-          </div>
-
-        </div>
-      </div>
-
-      {/* =================================================================== */}
-      {/* 3. SHOWCASE BODY CONTENT                                            */}
-      {/* =================================================================== */}
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 space-y-6">
-        
-        {/* ================================================================= */}
-        {/* SIGNATURE DEVSNAPZ FEATURE: SKILL-GAP DETECTION MATRIX            */}
-        {/* ================================================================= */}
-        <div className="bg-[#151b23] border border-[#3d444d] rounded-md p-4 sm:p-5 space-y-3.5 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[#3d444d]">
-            <div className="flex items-center gap-2">
-              <ZapIcon className="w-4 h-4 fill-current text-[#ff7b72]" />
-              <h3 className="font-bold text-sm text-[#f0f6fc]">
-                DevSnapz Skill-Gap Detection Matrix
-              </h3>
-            </div>
-            <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-[rgba(248,81,73,0.15)] text-[#ff7b72] border border-[rgba(248,81,73,0.4)] self-start sm:self-auto">
-              {allGapSkills.length} Critical Skill {allGapSkills.length === 1 ? 'Gap' : 'Gaps'} Flagged
-            </span>
-          </div>
-
-          <p className="text-xs text-[#9198a1] leading-relaxed">
-            Automated architectural breakdown comparing project requirements against current maintainer competencies:
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            {/* Team Known Competencies (Dark Tritanopia Cyan) */}
-            <div className="p-3.5 bg-[#010409] border border-[#3d444d] rounded-md space-y-2">
-              <div className="text-xs font-bold text-[#79c0ff] flex items-center gap-1.5">
-                <CheckIcon className="w-3.5 h-3.5 fill-current text-[#79c0ff]" />
-                <span>Team Known Competencies ({knownSkills.length > 0 ? knownSkills.length : project.techStack.length})</span>
+          {/* Interactive Skill-Gap Matrix (modeled on Backend-Engineers StackMap) */}
+          <div className="mt-10 rounded-2xl border border-black/15 bg-white/40 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
+                  Skill-gap detection matrix
+                </p>
+                <h2 className="mt-1 text-lg font-semibold tracking-tight text-black">
+                  Verified stack vs. open team gaps
+                </h2>
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {(knownSkills.length > 0 ? knownSkills : project.techStack).map((s) => (
-                  <span key={s} className="text-xs font-mono px-2 py-0.5 rounded bg-[rgba(56,139,253,0.15)] text-[#79c0ff] border border-[rgba(56,139,253,0.3)] flex items-center gap-1">
-                    <CheckIcon className="w-3 h-3 fill-current" />
-                    <span>{s}</span>
-                  </span>
-                ))}
-              </div>
+              <span className="rounded-full border border-black/15 bg-white px-3 py-1 font-mono text-[11px] font-semibold text-black/75">
+                {knownPercent}% covered · {allGapSkills.length}{' '}
+                {allGapSkills.length === 1 ? 'gap' : 'gaps'} open
+              </span>
             </div>
 
-            {/* Identified Skill Gaps (Dark Tritanopia Coral) */}
-            <div className="p-3.5 bg-[#010409] border border-[rgba(248,81,73,0.4)] rounded-md space-y-2">
-              <div className="text-xs font-bold text-[#ff7b72] flex items-center gap-1.5">
-                <ZapIcon className="w-3.5 h-3.5 fill-current text-[#ff7b72]" />
-                <span>Identified Skill Gaps ({allGapSkills.length})</span>
-              </div>
-              {allGapSkills.length === 0 ? (
-                <span className="text-xs text-[#9198a1]">No open skill gaps currently flagged.</span>
-              ) : (
-                <div className="flex flex-wrap gap-1.5">
-                  {allGapSkills.map((gap) => (
-                    <span key={gap} className="text-xs font-mono px-2 py-0.5 rounded bg-[rgba(248,81,73,0.15)] text-[#ff7b72] border border-[rgba(248,81,73,0.4)] flex items-center gap-1">
-                      <ZapIcon className="w-3 h-3 fill-current" />
-                      <span>Need: {gap}</span>
-                    </span>
+            <div className="mt-6 grid gap-6 md:grid-cols-2">
+              <div>
+                <p className="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-black/45">
+                  Known competencies ({knownSkills.length})
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {knownSkills.map((skill) => (
+                    <button
+                      key={skill}
+                      type="button"
+                      onClick={() => setSelectedMatrixItem(skill)}
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                        (selectedMatrixItem ?? knownSkills[0]) === skill
+                          ? 'border-black bg-black text-[#EEE9E3] shadow-sm'
+                          : 'border-black/15 bg-white text-black/80 hover:border-[#ff4d00]/60'
+                      }`}
+                    >
+                      ✓ {skill}
+                    </button>
                   ))}
                 </div>
-              )}
+              </div>
+
+              <div>
+                <p className="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#ff4d00]">
+                  Identified skill gaps ({allGapSkills.length})
+                </p>
+                {allGapSkills.length === 0 ? (
+                  <p className="text-xs text-black/55">No open skill gaps flagged right now.</p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {allGapSkills.map((gap) => (
+                      <button
+                        key={gap}
+                        type="button"
+                        onClick={() => setSelectedMatrixItem(gap)}
+                        className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                          selectedMatrixItem === gap
+                            ? 'border-[#ff4d00] bg-[#ff4d00] text-white shadow-sm'
+                            : 'border-[#ff4d00]/35 bg-white text-[#ff4d00] hover:border-[#ff4d00]'
+                        }`}
+                      >
+                        Need: {gap}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
+
+            {/* Coverage Ratio Bar */}
+            <div className="mt-6">
+              <div className="flex justify-between font-mono text-[10px] uppercase tracking-wider text-black/50">
+                <span>Covered: {knownPercent}%</span>
+                <span className="text-[#ff4d00]">Missing to ship: {100 - knownPercent}%</span>
+              </div>
+              <div className="mt-1.5 flex h-2 w-full overflow-hidden rounded-full bg-black/10">
+                <div className="h-full bg-black transition-all" style={{ width: `${knownPercent}%` }} />
+                <div
+                  className="h-full bg-[#ff4d00] transition-all"
+                  style={{ width: `${100 - knownPercent}%` }}
+                />
+              </div>
+            </div>
+
+            {activeMatrixDetail && (
+              <div className="mt-5 rounded-xl border border-black/15 bg-white/70 p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#ff4d00]">
+                    {activeMatrixDetail.kind}
+                  </span>
+                  <span className="text-black/20">·</span>
+                  <span className="text-sm font-semibold text-black">
+                    {activeMatrixDetail.name}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-black/65">
+                  {activeMatrixDetail.detail}
+                </p>
+              </div>
+            )}
           </div>
 
-          {/* Skill Coverage Ratio Bar */}
-          <div className="pt-1 space-y-1">
-            <div className="flex justify-between text-[11px] font-mono text-[#9198a1]">
-              <span className="text-[#79c0ff]">Verified Stack: {knownPercent}%</span>
-              <span className="text-[#ff7b72]">Gaps to Ship: {100 - knownPercent}%</span>
-            </div>
-            <div className="w-full bg-[#010409] h-2 rounded-full overflow-hidden flex border border-[#3d444d]">
-              <div className="bg-[#79c0ff] h-full transition-all" style={{ width: `${knownPercent}%` }} />
-              <div className="bg-[#ff7b72] h-full transition-all" style={{ width: `${100 - knownPercent}%` }} />
-            </div>
+          {/* Pill Tab Bar */}
+          <div className="mt-8 flex flex-wrap gap-2">
+            {(
+              [
+                ['overview', `Overview & Roles (${activeOpenRoles.length})`],
+                ['tasks', `Starter Tasks (${project.contributeIssues?.length || 0})`],
+                ['discussions', `Guidance Q&A (${project.guidanceTopics?.length || 0})`],
+                ['milestones', 'Milestones & Funding'],
+              ] as [DevSnapzTab, string][]
+            ).map(([tabKey, label]) => (
+              <button
+                key={tabKey}
+                type="button"
+                onClick={() => setActiveTab(tabKey)}
+                className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
+                  activeTab === tabKey
+                    ? 'border-black bg-black text-[#EEE9E3]'
+                    : 'border-black/15 bg-white/40 text-black/60 hover:border-black/30 hover:text-black'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
+      </section>
 
-        {/* ================================================================= */}
-        {/* TAB 1: OVERVIEW & OPEN ROLES                                      */}
-        {/* ================================================================= */}
-        {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            
-            {/* Left 8 Cols: Project Pitch, About, Architecture & Roles */}
-            <div className="lg:col-span-8 space-y-6">
-              
-              {/* About & Technical Architecture Box */}
-              <div className="border border-[#3d444d] rounded-md bg-[#151b23] p-5 sm:p-6 space-y-5 shadow-xs">
-                <div>
-                  <h2 className="text-base font-bold text-[#f0f6fc] pb-2 border-b border-[#3d444d]">
-                    About this Project
+      {/* Main Content Band */}
+      <section className="border-t border-black/10 bg-white/20 px-5 py-12 sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-6xl">
+          {/* TAB 1: OVERVIEW & OPEN ROLES */}
+          {activeTab === 'overview' && (
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+              <div className="space-y-6 lg:col-span-8">
+                {/* About */}
+                <div className="rounded-[1.75rem] border border-black/10 bg-[#f7f3ee]/85 p-7">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
+                    Architecture &amp; scope
+                  </p>
+                  <h2 className="mt-3 text-2xl font-semibold tracking-tight text-black">
+                    About this project
                   </h2>
-                  <p className="text-xs text-[#9198a1] mt-3 leading-relaxed">
+                  <p className="mt-4 text-sm leading-relaxed text-black/70">
                     {project.description}
                   </p>
-                </div>
-
-                <div>
-                  <h3 className="text-xs font-mono font-bold text-[#79c0ff] uppercase tracking-wider mb-2">
-                    Technical Stack & Ecosystem
-                  </h3>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="mt-6 flex flex-wrap gap-2">
                     {project.techStack.map((tech) => (
                       <span
                         key={tech}
-                        className="px-2.5 py-1 bg-[#21262d] border border-[#3d444d] rounded-md font-mono text-xs text-[#58a6ff]"
+                        className="rounded-full border border-black/10 bg-white px-3 py-1 text-xs font-semibold text-black/70"
                       >
                         {tech}
                       </span>
                     ))}
                   </div>
                 </div>
-              </div>
 
-              {/* Collaborative Application Drawer (if a role is selected) */}
-              {selectedRole && (
-                <div className="border border-[#1f6feb] rounded-md bg-[#151b23] p-6 shadow-xl animate-fade-in">
-                  <div className="flex items-center justify-between pb-3 border-b border-[#3d444d] mb-4">
-                    <div>
-                      <h3 className="font-bold text-base text-[#f0f6fc] flex items-center gap-2">
-                        <GitPullRequestIcon className="w-4 h-4 fill-current text-[#79c0ff]" />
-                        <span>Apply for Role: <span className="text-[#58a6ff]">{selectedRole.roleName}</span></span>
-                      </h3>
-                      <p className="text-xs text-[#9198a1] mt-0.5">Pitch your competencies to join the repository team.</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedRole(null)}
-                      className="text-[#9198a1] hover:text-[#f0f6fc] text-lg font-bold"
-                    >
-                      ✕
-                    </button>
-                  </div>
-
-                  {applicationSuccess ? (
-                    <div className="p-4 bg-[rgba(56,139,253,0.15)] border border-[rgba(56,139,253,0.4)] rounded-md text-center text-xs text-[#79c0ff] font-semibold flex items-center justify-center gap-2">
-                      <CheckIcon className="w-4 h-4 fill-current text-[#79c0ff]" />
-                      <span>Collaboration request submitted! The project maintainer has been notified.</span>
-                    </div>
-                  ) : (
-                    <form onSubmit={handleApplicationSubmit} className="space-y-4 text-xs">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-[#9198a1] uppercase font-mono text-[11px] mb-1">Your Name</label>
-                          <input
-                            type="text"
-                            required
-                            value={applicantName}
-                            onChange={(e) => setApplicantName(e.target.value)}
-                            placeholder="e.g. Maya Patel"
-                            className="w-full px-3 py-2 bg-[#010409] border border-[#3d444d] rounded-md text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff]"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[#9198a1] uppercase font-mono text-[11px] mb-1">GitHub / Contact Handle</label>
-                          <input
-                            type="text"
-                            required
-                            value={applicantEmail}
-                            onChange={(e) => setApplicantEmail(e.target.value)}
-                            placeholder="@maya-dev or maya@student.edu"
-                            className="w-full px-3 py-2 bg-[#010409] border border-[#3d444d] rounded-md text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff]"
-                          />
-                        </div>
-                      </div>
-
+                {/* Inline Application Drawer */}
+                {selectedRole && (
+                  <div className="rounded-[1.75rem] border border-[#ff4d00]/50 bg-white p-7 shadow-lg">
+                    <div className="flex items-start justify-between border-b border-black/10 pb-4">
                       <div>
-                        <label className="block text-[#9198a1] uppercase font-mono text-[11px] mb-1">Matching Competencies</label>
-                        <input
-                          type="text"
-                          required
-                          value={applicantSkills}
-                          onChange={(e) => setApplicantSkills(e.target.value)}
-                          className="w-full px-3 py-2 bg-[#010409] border border-[#3d444d] rounded-md text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff]"
-                        />
+                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#ff4d00]">
+                          Collaborator application
+                        </p>
+                        <h3 className="mt-1 text-xl font-semibold tracking-tight text-black">
+                          Apply for {selectedRole.roleName}
+                        </h3>
                       </div>
-
-                      <div>
-                        <label className="block text-[#9198a1] uppercase font-mono text-[11px] mb-1">Collaboration Pitch / Cover Note</label>
-                        <textarea
-                          rows={3}
-                          required
-                          value={applicantMessage}
-                          onChange={(e) => setApplicantMessage(e.target.value)}
-                          placeholder="Why do you want to collaborate on this repository? What architectural components can you ship?"
-                          className="w-full px-3 py-2 bg-[#010409] border border-[#3d444d] rounded-md text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff] resize-none"
-                        />
-                      </div>
-
-                      <div className="flex justify-end gap-2 pt-2">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedRole(null)}
-                          className="px-3 py-1.5 border border-[#3d444d] rounded-md text-[#9198a1] hover:text-[#f0f6fc]"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="submit"
-                          className="px-4 py-1.5 bg-[#1f6feb] hover:bg-[#2a7aef] text-white font-semibold rounded-md shadow-xs"
-                        >
-                          Submit Collaboration Request ➔
-                        </button>
-                      </div>
-                    </form>
-                  )}
-                </div>
-              )}
-
-              {/* Open Collaboration Roles Section */}
-              <div className="border border-[#3d444d] rounded-md bg-[#151b23] overflow-hidden shadow-xs">
-                <div className="bg-[#151b23] border-b border-[#3d444d] px-4 py-3 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
-                    <ZapIcon className="w-4 h-4 fill-current text-[#ff7b72]" />
-                    <span className="font-bold text-[#f0f6fc]">
-                      Open Collaboration Roles ({openRolesList.length})
-                    </span>
-                  </div>
-                  <span className="text-[11px] font-mono text-[#9198a1]">
-                    Apply to join the maintainer team
-                  </span>
-                </div>
-
-                {openRolesList.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-[#9198a1]">
-                    No open roles currently listed for this project.
-                  </div>
-                ) : (
-                  <div className="divide-y divide-[#3d444d]">
-                    {openRolesList.map((role) => (
-                      <div
-                        key={role.id}
-                        className="p-4 hover:bg-[#21262d]/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                      <button
+                        type="button"
+                        onClick={() => setSelectedRole(null)}
+                        className="grid h-8 w-8 place-items-center rounded-full border border-black/10 text-sm text-black/60 hover:text-black"
                       >
-                        <div className="space-y-1">
-                          <div className="font-bold text-sm text-[#f0f6fc] flex items-center gap-2">
-                            <span>{role.roleName}</span>
-                            <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-[rgba(56,139,253,0.15)] text-[#79c0ff] border border-[rgba(56,139,253,0.3)]">
-                              {role.status}
-                            </span>
+                        ×
+                      </button>
+                    </div>
+
+                    {applicationSuccess ? (
+                      <div className="mt-5 rounded-2xl bg-[#d9ff63] p-5 text-sm font-semibold text-black">
+                        Collaboration request submitted — the project maintainer can review it in the Maintainer Queue.
+                      </div>
+                    ) : (
+                      <form onSubmit={handleApplicationSubmit} className="mt-5 space-y-4 text-xs">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <div>
+                            <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-black/50">
+                              Your name
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={applicantName}
+                              onChange={(e) => setApplicantName(e.target.value)}
+                              placeholder="e.g. Maya Patel"
+                              className="w-full rounded-xl border border-black/15 bg-[#f7f3ee] px-4 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:bg-white focus:outline-none"
+                            />
                           </div>
-                          <p className="text-xs text-[#9198a1] leading-relaxed max-w-xl">
-                            {role.description}
-                          </p>
-                          <div className="flex flex-wrap gap-1.5 pt-1">
-                            {role.skillsNeeded.map((s) => (
-                              <span
-                                key={s}
-                                className="text-xs font-mono px-2 py-0.5 rounded bg-[#21262d] text-[#ff7b72] border border-[#3d444d] flex items-center gap-1"
-                              >
-                                <ZapIcon className="w-3 h-3 fill-current text-[#ff7b72]" />
-                                <span>{s}</span>
-                              </span>
-                            ))}
+                          <div>
+                            <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-black/50">
+                              GitHub or email
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={applicantEmail}
+                              onChange={(e) => setApplicantEmail(e.target.value)}
+                              placeholder="@maya-dev or maya@edu"
+                              className="w-full rounded-xl border border-black/15 bg-[#f7f3ee] px-4 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:bg-white focus:outline-none"
+                            />
                           </div>
                         </div>
 
-                        {role.status === 'open' && (
+                        <div>
+                          <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-black/50">
+                            Matching skills
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={applicantSkills}
+                            onChange={(e) => setApplicantSkills(e.target.value)}
+                            className="w-full rounded-xl border border-black/15 bg-[#f7f3ee] px-4 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-black/50">
+                            Short pitch
+                          </label>
+                          <textarea
+                            rows={3}
+                            required
+                            value={applicantMessage}
+                            onChange={(e) => setApplicantMessage(e.target.value)}
+                            placeholder="Share what you want to help build or ship..."
+                            className="w-full resize-none rounded-xl border border-black/15 bg-[#f7f3ee] px-4 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+
+                        <div className="flex justify-end gap-2 pt-2">
                           <button
                             type="button"
-                            onClick={() => {
-                              setSelectedRole(role);
-                              setApplicantSkills(role.skillsNeeded.join(', '));
-                            }}
-                            className="px-4 py-1.5 bg-[#1f6feb] hover:bg-[#2a7aef] text-white font-semibold rounded-md text-xs shadow-xs whitespace-nowrap self-start sm:self-auto"
+                            onClick={() => setSelectedRole(null)}
+                            className="rounded-full border border-black/15 px-4 py-2 text-xs font-semibold text-black/65 hover:text-black"
                           >
-                            Apply for Role ➔
+                            Cancel
                           </button>
-                        )}
-                      </div>
-                    ))}
+                          <button
+                            type="submit"
+                            className="rounded-full bg-black px-5 py-2 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
+                          >
+                            Submit application →
+                          </button>
+                        </div>
+                      </form>
+                    )}
                   </div>
                 )}
+
+                {/* Open Roles */}
+                <div className="rounded-[1.75rem] border border-black/10 bg-[#f7f3ee]/85 p-7">
+                  <div className="flex items-center justify-between border-b border-black/10 pb-4">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
+                        Open collaboration roles
+                      </p>
+                      <h2 className="mt-1 text-xl font-semibold tracking-tight text-black">
+                        {openRolesList.length} role{openRolesList.length === 1 ? '' : 's'} listed
+                      </h2>
+                    </div>
+                  </div>
+
+                  {openRolesList.length === 0 ? (
+                    <p className="py-8 text-center text-sm text-black/50">
+                      No open roles currently listed for this project.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-black/10">
+                      {openRolesList.map((role) => (
+                        <div
+                          key={role.id}
+                          className="flex flex-col justify-between gap-4 py-6 sm:flex-row sm:items-center"
+                        >
+                          <div className="space-y-2">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <h3 className="text-lg font-semibold text-black">{role.roleName}</h3>
+                              <span
+                                className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                                  role.status === 'open'
+                                    ? 'border-[#ff4d00]/40 text-[#ff4d00]'
+                                    : 'border-black/15 bg-[#d9ff63] text-black'
+                                }`}
+                              >
+                                {role.status}
+                              </span>
+                            </div>
+                            <p className="max-w-xl text-sm leading-relaxed text-black/65">
+                              {role.description}
+                            </p>
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {role.skillsNeeded.map((s) => (
+                                <span
+                                  key={s}
+                                  className="rounded-full border border-black/10 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-black/70"
+                                >
+                                  {s}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+
+                          {role.status === 'open' && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (isSupabaseConfigured && !currentUser) {
+                                  onOpenAuth(
+                                    'Sign in with GitHub, GitLab, or Bitbucket to apply for this role.'
+                                  );
+                                  return;
+                                }
+                                setSelectedRole(role);
+                                setApplicantSkills(role.skillsNeeded.join(', '));
+                                if (currentUser) {
+                                  setApplicantName(currentUser.name);
+                                  setApplicantEmail(`@${currentUser.handle}`);
+                                }
+                              }}
+                              className="shrink-0 self-start rounded-full bg-black px-5 py-2.5 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00] sm:self-auto"
+                            >
+                              Apply for role →
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
-            </div>
-
-            {/* Right 4 Cols: Project Sidebar (Project Lead, Links, Metrics) */}
-            <div className="lg:col-span-4 space-y-5 text-xs text-[#f0f6fc]">
-              
-              {/* Project Lead Profile Card */}
-              <div className="border border-[#3d444d] rounded-md bg-[#151b23] p-4 space-y-3 shadow-xs">
-                <h3 className="font-bold text-xs uppercase tracking-wider text-[#9198a1] font-mono">
-                  Project Lead
-                </h3>
-                <div className="flex items-center gap-3">
-                  <img
-                    src={project.creatorAvatar}
-                    alt={project.creatorName}
-                    className="w-10 h-10 rounded-full object-cover ring-1 ring-[#3d444d]"
-                  />
-                  <div>
-                    <div className="font-bold text-sm text-[#f0f6fc]">{project.creatorName}</div>
-                    <div className="text-[11px] font-mono text-[#58a6ff]">
-                      @{project.creatorGithub || project.creatorName.toLowerCase().replace(/\s+/g, '-')}
+              {/* Sidebar */}
+              <aside className="space-y-5 lg:col-span-4">
+                <div className="rounded-[1.75rem] border border-black/10 bg-white/60 p-6">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-black/45">
+                    Project lead
+                  </p>
+                  <div className="mt-4 flex items-center gap-3.5">
+                    <img
+                      src={project.creatorAvatar}
+                      alt={project.creatorName}
+                      className="h-11 w-11 rounded-full border border-black/15 object-cover"
+                    />
+                    <div>
+                      <p className="text-sm font-semibold text-black">{project.creatorName}</p>
+                      <p className="font-mono text-xs text-[#ff4d00]">@{creatorHandle}</p>
                     </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Direct Codebase & Deployment Links */}
-              <div className="border border-[#3d444d] rounded-md bg-[#151b23] p-4 space-y-2.5 shadow-xs">
-                <h3 className="font-bold text-xs uppercase tracking-wider text-[#9198a1] font-mono">
-                  Codebase & Links
-                </h3>
-                <div className="space-y-2 pt-1">
-                  {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full flex items-center justify-between p-2.5 rounded-md bg-[#010409] hover:bg-[#21262d] border border-[#3d444d] font-semibold text-[#58a6ff] hover:underline"
-                    >
-                      <span className="flex items-center gap-2">
-                        <OctocatIcon className="w-4 h-4 fill-current text-[#9198a1]" />
-                        <span>GitHub Repository</span>
-                      </span>
-                      <span>↗</span>
-                    </a>
-                  )}
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full flex items-center justify-between p-2.5 rounded-md bg-[#010409] hover:bg-[#21262d] border border-[#3d444d] font-semibold text-[#79c0ff] hover:underline"
-                    >
-                      <span className="flex items-center gap-2">
-                        <GlobeIcon className="w-4 h-4 fill-current text-[#79c0ff]" />
-                        <span>Live Deployment</span>
-                      </span>
-                      <span>↗</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              {/* Project Stats Summary */}
-              <div className="border border-[#3d444d] rounded-md bg-[#151b23] p-4 space-y-2.5 shadow-xs">
-                <h3 className="font-bold text-xs uppercase tracking-wider text-[#9198a1] font-mono">
-                  Showcase Metrics
-                </h3>
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <div className="p-2.5 bg-[#010409] border border-[#3d444d] rounded">
-                    <div className="text-lg font-bold text-[#79c0ff]">{knownSkills.length}</div>
-                    <div className="text-[10px] font-mono text-[#9198a1] uppercase">Known Skills</div>
-                  </div>
-                  <div className="p-2.5 bg-[#010409] border border-[rgba(248,81,73,0.4)] rounded">
-                    <div className="text-lg font-bold text-[#ff7b72]">{allGapSkills.length}</div>
-                    <div className="text-[10px] font-mono text-[#ff7b72] uppercase">Open Gaps</div>
-                  </div>
-                  <div className="p-2.5 bg-[#010409] border border-[#3d444d] rounded">
-                    <div className="text-lg font-bold text-[#f0f6fc]">{project.contributeIssues?.length || 0}</div>
-                    <div className="text-[10px] font-mono text-[#9198a1] uppercase">Starter Tasks</div>
-                  </div>
-                  <div className="p-2.5 bg-[#010409] border border-[#3d444d] rounded">
-                    <div className="text-lg font-bold text-[#f0f6fc]">{project.guidanceTopics?.length || 0}</div>
-                    <div className="text-[10px] font-mono text-[#9198a1] uppercase">Discussions</div>
+                <div className="rounded-[1.75rem] border border-black/10 bg-white/60 p-6">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-black/45">
+                    Metrics
+                  </p>
+                  <div className="mt-4 grid grid-cols-2 gap-3">
+                    <div className="rounded-2xl bg-[#d9ff63] p-4">
+                      <div className="text-2xl font-semibold tracking-tight text-black">
+                        {knownSkills.length}
+                      </div>
+                      <div className="mt-1 font-mono text-[10px] uppercase tracking-wider text-black/65">
+                        Known skills
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border border-black/10 bg-white p-4">
+                      <div className="text-2xl font-semibold tracking-tight text-[#ff4d00]">
+                        {allGapSkills.length}
+                      </div>
+                      <div className="mt-1 font-mono text-[10px] uppercase tracking-wider text-black/55">
+                        Open gaps
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border border-black/10 bg-white p-4">
+                      <div className="text-2xl font-semibold tracking-tight text-black">
+                        {project.contributeIssues?.length || 0}
+                      </div>
+                      <div className="mt-1 font-mono text-[10px] uppercase tracking-wider text-black/55">
+                        Starter tasks
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border border-black/10 bg-white p-4">
+                      <div className="text-2xl font-semibold tracking-tight text-black">
+                        {project.guidanceTopics?.length || 0}
+                      </div>
+                      <div className="mt-1 font-mono text-[10px] uppercase tracking-wider text-black/55">
+                        Q&amp;A threads
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Student Project Builder CTA */}
-              <div className="border border-[#3d444d] rounded-md bg-[#151b23] p-4 text-center space-y-2 shadow-xs">
-                <h4 className="font-bold text-sm text-[#f0f6fc]">Building a Project?</h4>
-                <p className="text-xs text-[#9198a1] leading-relaxed">
-                  List your repository on DevSnapz to analyze missing engineering competencies and discover student collaborators.
+                <div className="rounded-[1.75rem] border border-black/10 bg-black p-6 text-[#EEE9E3]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#ff8051]">
+                    Match check
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-white/70">
+                    Compare your verified skills against open project roles on your builder profile.
+                  </p>
+                  <Link
+                    to="/profile"
+                    className="mt-4 inline-block rounded-full bg-[#EEE9E3] px-4 py-2 text-xs font-semibold text-black transition hover:bg-[#ff4d00] hover:text-white"
+                  >
+                    Open my profile →
+                  </Link>
+                </div>
+              </aside>
+            </div>
+          )}
+
+          {/* TAB 2: STARTER TASKS */}
+          {activeTab === 'tasks' && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm text-black/60">
+                  Claim scoped starter issues to make your first contribution cleanly.
                 </p>
-                <Link
-                  to="/profile"
-                  className="w-full inline-block mt-2 py-1.5 px-3 bg-[#21262d] hover:bg-[#30363d] border border-[#3d444d] text-xs font-semibold rounded-md text-[#58a6ff] hover:underline"
-                >
-                  Go to Your Profile ➔
-                </Link>
-              </div>
-
-            </div>
-
-          </div>
-        )}
-
-        {/* ================================================================= */}
-        {/* TAB 2: STARTER TASKS (Good First Issues)                          */}
-        {/* ================================================================= */}
-        {activeTab === 'tasks' && (
-          <div className="space-y-4">
-            
-            {/* Header / Filter Notice */}
-            <div className="flex items-center justify-between text-xs text-[#9198a1]">
-              <span>Claim beginner-friendly tasks to start contributing to this repository.</span>
-              <span className="font-mono">{project.contributeIssues?.length || 0} Open Starter Tasks</span>
-            </div>
-
-            {/* GitHub Issues Style Table */}
-            <div className="border border-[#3d444d] rounded-md bg-[#151b23] overflow-hidden shadow-xs">
-              <div className="bg-[#151b23] border-b border-[#3d444d] px-4 py-3 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-3 font-semibold text-[#f0f6fc]">
-                  <span className="flex items-center gap-1.5 text-[#79c0ff]">
-                    <IssueOpenedIcon className="w-3.5 h-3.5 fill-current text-[#79c0ff]" />
-                    <span>{project.contributeIssues?.length || 0} Open Tasks</span>
-                  </span>
-                  <span className="flex items-center gap-1.5 text-[#9198a1]">
-                    <IssueClosedIcon className="w-3.5 h-3.5 fill-current text-[#9198a1]" />
-                    <span>0 Closed</span>
-                  </span>
-                </div>
-                <div className="text-xs text-[#9198a1] font-mono">
-                  Sort: Newest
-                </div>
+                <span className="font-mono text-xs uppercase tracking-wider text-black/45">
+                  {project.contributeIssues?.length || 0} starter tasks
+                </span>
               </div>
 
               {(project.contributeIssues || []).length === 0 ? (
-                <div className="p-8 text-center text-xs text-[#9198a1]">
-                  No starter tasks currently open for this repository.
+                <div className="rounded-3xl border border-black/10 bg-white/50 p-10 text-center text-sm text-black/55">
+                  No starter tasks currently listed for this project.
                 </div>
               ) : (
-                <div className="divide-y divide-[#3d444d]">
+                <div className="grid gap-3">
                   {project.contributeIssues?.map((issue, idx) => (
                     <div
                       key={issue.id}
-                      className="p-4 hover:bg-[#21262d]/50 transition-colors flex items-center justify-between gap-4 text-xs"
+                      className="flex flex-col justify-between gap-4 rounded-3xl border border-black/12 bg-white/50 p-6 transition hover:bg-white sm:flex-row sm:items-center"
                     >
-                      <div className="flex items-start gap-3">
-                        <IssueOpenedIcon className="w-3.5 h-3.5 fill-current text-[#79c0ff] mt-0.5 shrink-0" />
-                        <div>
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-semibold text-sm text-[#f0f6fc] hover:text-[#58a6ff] cursor-pointer">
-                              {issue.title}
-                            </span>
-                            <span className="text-[10px] font-mono uppercase px-2 py-0.2 rounded-full bg-[rgba(56,139,253,0.15)] text-[#79c0ff] border border-[rgba(56,139,253,0.3)] font-bold">
-                              {issue.difficulty}
-                            </span>
-                            <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-[rgba(248,81,73,0.15)] text-[#ff7b72] border border-[rgba(248,81,73,0.3)]">
-                              good first issue
-                            </span>
-                          </div>
-                          <div className="text-[11px] text-[#9198a1] mt-1 font-mono">
-                            #{idx + 1} opened for students by @{project.creatorGithub || project.creatorName}
-                          </div>
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-xs text-black/45">#{idx + 1}</span>
+                          <h3 className="text-base font-semibold text-black">{issue.title}</h3>
+                          <span className="rounded-full border border-black/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-black/60">
+                            {issue.difficulty}
+                          </span>
+                          <span className="rounded-full border border-[#ff4d00]/35 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#ff4d00]">
+                            good first issue
+                          </span>
                         </div>
+                        <p className="mt-1.5 font-mono text-xs text-black/45">
+                          Opened by @{creatorHandle}
+                        </p>
                       </div>
 
                       <div>
-                        {issue.status === 'open' && (
+                        {issue.status === 'open' ? (
                           <button
                             type="button"
                             onClick={() => onClaimIssue(project.id, issue.id)}
-                            className="px-3.5 py-1.5 bg-[#1f6feb] hover:bg-[#2a7aef] text-white font-semibold rounded-md shadow-xs text-xs whitespace-nowrap"
+                            className="rounded-full bg-black px-5 py-2 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
                           >
-                            Claim Task
+                            Claim task
                           </button>
-                        )}
-                        {issue.status === 'claimed' && (
-                          <span className="px-2.5 py-1 rounded bg-[#21262d] border border-[#3d444d] text-[#ff7b72] font-semibold text-xs flex items-center gap-1">
-                            <CheckIcon className="w-3 h-3 fill-current" />
-                            <span>Claimed</span>
+                        ) : (
+                          <span className="inline-block rounded-full bg-[#d9ff63] px-4 py-1.5 font-mono text-xs font-semibold uppercase text-black">
+                            ✓ {issue.status}
                           </span>
                         )}
                       </div>
@@ -815,210 +768,243 @@ export default function ProjectDetailPage({
                 </div>
               )}
             </div>
+          )}
 
-          </div>
-        )}
-
-        {/* ================================================================= */}
-        {/* TAB 3: DISCUSSIONS (Architecture Guidance & Q&A)                  */}
-        {/* ================================================================= */}
-        {activeTab === 'discussions' && (
-          <div className="space-y-6">
-            
-            {/* Ask Question Box */}
-            <form onSubmit={handleAddQuestionSubmit} className="border border-[#3d444d] rounded-md bg-[#151b23] p-4 flex gap-3 text-xs shadow-xs">
-              <input
-                type="text"
-                placeholder="Ask an engineering, system design, or architecture question..."
-                value={newQuestion}
-                onChange={(e) => setNewQuestion(e.target.value)}
-                className="flex-grow bg-[#010409] border border-[#3d444d] rounded-md px-3 py-2 text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff]"
-              />
-              <button
-                type="submit"
-                className="px-4 py-2 bg-[#1f6feb] hover:bg-[#2a7aef] text-white font-semibold rounded-md shadow-xs whitespace-nowrap"
+          {/* TAB 3: DISCUSSIONS & GUIDANCE */}
+          {activeTab === 'discussions' && (
+            <div className="mx-auto max-w-3xl space-y-6">
+              <form
+                onSubmit={handleAddQuestionSubmit}
+                className="flex flex-col gap-3 rounded-3xl border border-black/15 bg-white/60 p-4 sm:flex-row"
               >
-                Ask Guidance
-              </button>
-            </form>
+                <input
+                  type="text"
+                  placeholder="Ask an architecture, system design, or onboarding question…"
+                  value={newQuestion}
+                  onChange={(e) => setNewQuestion(e.target.value)}
+                  className="flex-1 rounded-full border border-black/10 bg-white px-5 py-2.5 text-sm text-black placeholder:text-black/40 focus:border-[#ff4d00] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="rounded-full bg-black px-5 py-2.5 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
+                >
+                  Ask guidance
+                </button>
+              </form>
 
-            {/* Discussions Thread List */}
-            <div className="space-y-4">
               {(project.guidanceTopics || []).length === 0 ? (
-                <div className="border border-[#3d444d] rounded-md bg-[#151b23] p-8 text-center text-xs text-[#9198a1]">
-                  No architectural discussions started yet. Ask the first engineering question!
+                <div className="rounded-3xl border border-black/10 bg-white/50 p-10 text-center text-sm text-black/55">
+                  No guidance questions yet. Start the first architecture thread above.
                 </div>
               ) : (
-                project.guidanceTopics?.map((topic) => (
-                  <div key={topic.id} className="border border-[#3d444d] rounded-md bg-[#151b23] p-5 space-y-4 text-xs shadow-xs">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-2">
-                        <CommentDiscussionIcon className="w-4 h-4 fill-current text-[#58a6ff] shrink-0" />
-                        <h4 className="font-bold text-sm text-[#f0f6fc]">{topic.question}</h4>
+                <div className="space-y-4">
+                  {project.guidanceTopics?.map((topic) => (
+                    <div
+                      key={topic.id}
+                      className="space-y-4 rounded-3xl border border-black/12 bg-white/60 p-6"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="text-base font-semibold text-black">{topic.question}</h3>
+                        <span className="shrink-0 font-mono text-xs text-black/45">
+                          {new Date(topic.askedAt).toLocaleDateString()}
+                        </span>
                       </div>
-                      <span className="text-[11px] font-mono text-[#9198a1]">
-                        {new Date(topic.askedAt).toLocaleDateString()}
-                      </span>
-                    </div>
 
-                    <div className="space-y-3 pl-4 border-l-2 border-[#1f6feb]/40">
-                      {topic.replies.map((reply) => (
-                        <div key={reply.id} className="p-3 bg-[#010409] border border-[#3d444d] rounded-md space-y-1">
-                          <div className="flex items-center justify-between text-[11px]">
-                            <span className="font-mono text-[#58a6ff] font-semibold flex items-center gap-1.5">
-                              @{reply.repliedBy.toLowerCase()}
-                              {reply.isCreator && (
-                                <span className="px-1.5 py-0.2 rounded bg-[rgba(56,139,253,0.15)] text-[#79c0ff] border border-[rgba(56,139,253,0.3)] text-[10px]">
-                                  Maintainer
-                                </span>
-                              )}
-                            </span>
-                            <span className="text-[#9198a1]">
-                              {new Date(reply.repliedAt).toLocaleDateString()}
-                            </span>
+                      <div className="space-y-3 border-l-2 border-[#ff4d00]/40 pl-4">
+                        {topic.replies.map((reply) => (
+                          <div
+                            key={reply.id}
+                            className="rounded-2xl border border-black/10 bg-white p-4 text-sm"
+                          >
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-mono font-semibold text-[#ff4d00]">
+                                @{reply.repliedBy.toLowerCase()}
+                                {reply.isCreator && (
+                                  <span className="ml-2 rounded-full bg-[#d9ff63] px-2 py-0.5 text-[10px] text-black">
+                                    Maintainer
+                                  </span>
+                                )}
+                              </span>
+                              <span className="text-black/45">
+                                {new Date(reply.repliedAt).toLocaleDateString()}
+                              </span>
+                            </div>
+                            <p className="mt-2 leading-relaxed text-black/75">{reply.replyText}</p>
                           </div>
-                          <p className="text-[#f0f6fc] leading-relaxed">{reply.replyText}</p>
-                        </div>
-                      ))}
+                        ))}
 
-                      {/* Reply Input */}
-                      <div className="flex gap-2 pt-2">
-                        <input
-                          type="text"
-                          placeholder="Reply with guidance or code advice..."
-                          value={replyInput[topic.id] || ''}
-                          onChange={(e) =>
-                            setReplyInput((prev) => ({ ...prev, [topic.id]: e.target.value }))
-                          }
-                          className="flex-grow px-3 py-1.5 bg-[#010409] border border-[#3d444d] rounded-md text-[#f0f6fc] text-xs focus:outline-none focus:border-[#58a6ff]"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleReplySubmit(topic.id)}
-                          className="px-3.5 py-1.5 bg-[#21262d] hover:bg-[#30363d] border border-[#3d444d] rounded-md text-[#f0f6fc] font-semibold"
-                        >
-                          Comment
-                        </button>
+                        <div className="flex gap-2 pt-1">
+                          <input
+                            type="text"
+                            placeholder="Reply with architectural guidance…"
+                            value={replyInput[topic.id] || ''}
+                            onChange={(e) =>
+                              setReplyInput((prev) => ({ ...prev, [topic.id]: e.target.value }))
+                            }
+                            className="flex-1 rounded-full border border-black/15 bg-white px-4 py-2 text-xs text-black focus:border-[#ff4d00] focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleReplySubmit(topic.id)}
+                            className="rounded-full border border-black/15 bg-white px-4 py-2 text-xs font-semibold text-black transition hover:border-black hover:bg-black hover:text-[#EEE9E3]"
+                          >
+                            Reply
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))
+                  ))}
+                </div>
               )}
             </div>
+          )}
 
-          </div>
-        )}
-
-        {/* ================================================================= */}
-        {/* TAB 4: MILESTONES & FUNDING                                       */}
-        {/* ================================================================= */}
-        {activeTab === 'milestones' && (
-          <div className="max-w-2xl mx-auto space-y-6 text-xs">
-            
-            {/* Infrastructure Goal Progress */}
-            {project.fundingGoal && (
-              <div className="border border-[#3d444d] rounded-md bg-[#151b23] p-5 space-y-3 shadow-xs">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="font-bold text-[#f0f6fc]">
-                    Infrastructure & API Funding: ${project.fundingRaised || 0} raised
-                  </span>
-                  <span className="text-[#9198a1]">Target: ${project.fundingGoal}</span>
-                </div>
-                <div className="w-full bg-[#010409] h-2.5 rounded-full overflow-hidden border border-[#3d444d]">
-                  <div
-                    className="bg-[#1f6feb] h-full"
-                    style={{
-                      width: `${Math.min(100, (((project.fundingRaised || 0) / project.fundingGoal) * 100))}%`,
-                    }}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Sponsorship Tiers */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {(project.sponsorshipTiers || []).map((tier) => (
-                <div
-                  key={tier.id}
-                  onClick={() => setSelectedTier(tier)}
-                  className={`p-4 rounded-md border cursor-pointer transition-colors shadow-xs ${
-                    selectedTier?.id === tier.id
-                      ? 'border-[#ff7b72] bg-[rgba(248,81,73,0.15)] ring-1 ring-[#ff7b72]'
-                      : 'border-[#3d444d] bg-[#151b23] hover:border-[#656c76]'
-                  }`}
-                >
-                  <div className="font-bold text-sm text-[#f0f6fc]">{tier.name}</div>
-                  <div className="text-xl font-extrabold text-[#ff7b72] mt-1">${tier.amount}</div>
-                  <p className="text-[#9198a1] mt-2 leading-relaxed">{tier.benefits}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* Sponsor Contribution Form */}
-            <form onSubmit={handleSponsorSubmit} className="border border-[#3d444d] rounded-md bg-[#151b23] p-5 space-y-4 shadow-xs">
-              <h4 className="font-bold text-sm text-[#f0f6fc] flex items-center gap-1.5">
-                <HeartIcon className="w-4 h-4 fill-current text-[#ff7b72]" />
-                <span>Sponsor this Student Project</span>
-              </h4>
-              {sponsorSuccess ? (
-                <div className="p-3 bg-[rgba(56,139,253,0.15)] text-[#79c0ff] rounded-md font-semibold text-center flex items-center justify-center gap-2">
-                  <CheckIcon className="w-4 h-4 fill-current" />
-                  <span>Thank you! Your sponsorship has been recorded.</span>
-                </div>
-              ) : (
-                <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[#9198a1] text-[11px] font-mono uppercase mb-1">Your Name</label>
-                      <input
-                        type="text"
-                        required
-                        value={sponsorName}
-                        onChange={(e) => setSponsorName(e.target.value)}
-                        placeholder="Alex Chen"
-                        className="w-full px-3 py-1.5 bg-[#010409] border border-[#3d444d] rounded-md text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[#9198a1] text-[11px] font-mono uppercase mb-1">Amount ($ USD)</label>
-                      <input
-                        type="number"
-                        required
-                        value={selectedTier ? selectedTier.amount : customAmount}
-                        onChange={(e) => {
-                          setSelectedTier(null);
-                          setCustomAmount(e.target.value);
-                        }}
-                        placeholder="10"
-                        className="w-full px-3 py-1.5 bg-[#010409] border border-[#3d444d] rounded-md text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff]"
-                      />
-                    </div>
+          {/* TAB 4: MILESTONES & FUNDING */}
+          {activeTab === 'milestones' && (
+            <div className="mx-auto max-w-2xl space-y-6">
+              {project.fundingGoal && (
+                <div className="rounded-3xl border border-black/15 bg-white/60 p-6">
+                  <div className="flex items-center justify-between text-sm font-semibold text-black">
+                    <span>Infrastructure &amp; API funding: ${project.fundingRaised || 0}</span>
+                    <span className="font-mono text-xs text-black/50">
+                      Goal: ${project.fundingGoal}
+                    </span>
                   </div>
-                  <div>
-                    <label className="block text-[#9198a1] text-[11px] font-mono uppercase mb-1">Support Note</label>
-                    <input
-                      type="text"
-                      value={sponsorMessage}
-                      onChange={(e) => setSponsorMessage(e.target.value)}
-                      placeholder="Great student architecture! Keep shipping."
-                      className="w-full px-3 py-1.5 bg-[#010409] border border-[#3d444d] rounded-md text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff]"
+                  <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-black/10">
+                    <div
+                      className="h-full bg-[#ff4d00] transition-all"
+                      style={{
+                        width: `${Math.min(
+                          100,
+                          ((project.fundingRaised || 0) / project.fundingGoal) * 100
+                        )}%`,
+                      }}
                     />
                   </div>
-                  <button
-                    type="submit"
-                    className="w-full py-2 bg-[#1f6feb] hover:bg-[#2a7aef] text-white font-semibold rounded-md shadow-xs transition-colors"
-                  >
-                    Confirm Sponsorship ➔
-                  </button>
-                </>
+                </div>
               )}
-            </form>
 
-          </div>
-        )}
+              {(project.sponsorshipTiers || []).length > 0 && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {project.sponsorshipTiers?.map((tier) => (
+                    <button
+                      key={tier.id}
+                      type="button"
+                      onClick={() => setSelectedTier(tier)}
+                      className={`rounded-3xl border p-6 text-left transition ${
+                        selectedTier?.id === tier.id
+                          ? 'border-[#ff4d00] bg-white shadow-sm'
+                          : 'border-black/15 bg-white/50 hover:bg-white'
+                      }`}
+                    >
+                      <p className="text-base font-semibold text-black">{tier.name}</p>
+                      <p className="mt-1 text-2xl font-semibold text-[#ff4d00]">${tier.amount}</p>
+                      <p className="mt-2 text-xs leading-relaxed text-black/60">{tier.benefits}</p>
+                    </button>
+                  ))}
+                </div>
+              )}
 
-      </div>
+              <form
+                onSubmit={handleSponsorSubmit}
+                className="space-y-4 rounded-3xl border border-black/15 bg-white/60 p-6"
+              >
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#ff4d00]">
+                  Back this build
+                </p>
+                <h3 className="text-xl font-semibold tracking-tight text-black">
+                  Sponsor {project.title}
+                </h3>
 
-    </div>
+                {sponsorSuccess ? (
+                  <div className="rounded-2xl bg-[#d9ff63] p-4 text-sm font-semibold text-black">
+                    Thank you! Your sponsorship has been recorded.
+                  </div>
+                ) : (
+                  <>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-black/50">
+                          Your name
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={sponsorName}
+                          onChange={(e) => setSponsorName(e.target.value)}
+                          placeholder="Alex Chen"
+                          className="w-full rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-black/50">
+                          Amount ($ USD)
+                        </label>
+                        <input
+                          type="number"
+                          required
+                          min="1"
+                          value={selectedTier ? selectedTier.amount : customAmount}
+                          onChange={(e) => {
+                            setSelectedTier(null);
+                            setCustomAmount(e.target.value);
+                          }}
+                          placeholder="25"
+                          className="w-full rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-black/50">
+                        Support note
+                      </label>
+                      <input
+                        type="text"
+                        value={sponsorMessage}
+                        onChange={(e) => setSponsorMessage(e.target.value)}
+                        placeholder="Keep shipping!"
+                        className="w-full rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full rounded-full bg-black py-3 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
+                    >
+                      Confirm sponsorship →
+                    </button>
+                  </>
+                )}
+              </form>
+
+              {(project.sponsorsList || []).length > 0 && (
+                <div className="rounded-3xl border border-black/15 bg-white/50 p-6">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-black/45">
+                    Recent sponsors
+                  </p>
+                  <div className="mt-4 space-y-3">
+                    {project.sponsorsList?.map((s, idx) => (
+                      <div
+                        key={`${s.name}-${idx}`}
+                        className="flex items-center justify-between border-b border-black/10 pb-3 last:border-b-0 last:pb-0"
+                      >
+                        <div>
+                          <p className="text-sm font-semibold text-black">{s.name}</p>
+                          {s.message && <p className="text-xs text-black/55">{s.message}</p>}
+                        </div>
+                        <span className="font-mono text-sm font-semibold text-[#ff4d00]">
+                          ${s.amount}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
   );
 }

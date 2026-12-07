@@ -1,320 +1,522 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Hero from '../components/Hero';
-import {
-  SearchIcon,
-  PeopleIcon,
-  ZapIcon,
-  SparkleIcon,
-  RepoIcon,
-  CheckIcon,
-} from '../components/Octicons';
+import HeroVisual from '../components/HeroVisual';
+import { Project, CollaboratorApplication } from '../types';
 
-export default function HomePage() {
-  const features = [
-    {
-      icon: <SearchIcon className="w-5 h-5 fill-current text-[#79c0ff]" />,
-      title: 'Discover Project Showcases',
-      desc: 'Explore meaningful student-built projects across various domains and technical stacks.',
-    },
-    {
-      icon: <PeopleIcon className="w-5 h-5 fill-current text-[#79c0ff]" />,
-      title: 'Find Peer Collaborators',
-      desc: 'Connect with developers who have complementary skills and a passion for building.',
-    },
-    {
-      icon: <ZapIcon className="w-5 h-5 fill-current text-[#ff7b72]" />,
-      title: 'Identify Skill Gaps',
-      desc: 'Understand what technical competencies your project needs to ship to production.',
-    },
-    {
-      icon: <SparkleIcon className="w-5 h-5 fill-current text-[#79c0ff]" />,
-      title: 'Ship Real Software',
-      desc: 'Learn, contribute, and build real-world software alongside other ambitious developers.',
-    },
-  ];
+interface HomePageProps {
+  projects: Project[];
+  applications: CollaboratorApplication[];
+  onOpenCreateWizard: () => void;
+}
 
-  const featuredProjects = [
-    {
-      id: 'campus-recycling',
-      status: 'Open to join',
-      title: 'campus-recycling-app',
-      description: 'Build a smarter recycling telemetry experience for college campuses.',
-      tags: ['react', 'postgresql', 'iot'],
-      role: 'UI/UX Designer',
-    },
-    {
-      id: 'studymate-ai',
-      status: 'Open to join',
-      title: 'studymate-ai',
-      description: 'Personalized study planning and spaced repetition for students.',
-      tags: ['python', 'pytorch', 'fastapi'],
-      role: 'Frontend Developer',
-    },
-    {
-      id: 'openfarm',
-      status: 'Open to join',
-      title: 'openfarm-telemetry',
-      description: 'An open platform for smarter agricultural sensor analytics.',
-      tags: ['typescript', 'node', 'timescaledb'],
-      role: 'Backend Developer',
-    },
-  ];
+const Arrow = () => (
+  <span aria-hidden="true" className="text-lg leading-none">
+    ↗
+  </span>
+);
 
-  const steps = [
+const faqs = [
+  {
+    question: 'Is DevSnapz free for student builders?',
+    answer: 'Yes, all of it — no paywall, no gate to publish showcases or apply for roles.',
+  },
+  {
+    question: 'Do I need a finished product before posting?',
+    answer:
+      'No. Most projects here are early prototypes or campus builds looking for co-builders to fill specific gaps.',
+  },
+  {
+    question: 'How does the skill-gap detection matrix work?',
+    answer:
+      'Each project compares its required tech stack and open roles against existing maintainer competencies so you can see exactly what is covered and what is missing.',
+  },
+  {
+    question: 'What happens after I apply for an open role?',
+    answer:
+      'Your pitch lands in the project’s Maintainer Workspace queue, where the project lead can approve your request and mark the role filled.',
+  },
+];
+
+export default function HomePage({
+  projects,
+  applications,
+  onOpenCreateWizard,
+}: HomePageProps) {
+  const [digestEmail, setDigestEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  const openRolesCount = projects.reduce(
+    (sum, p) => sum + (p.openRoles?.filter((r) => r.status === 'open').length || 0),
+    0
+  );
+  const starterTasksCount = projects.reduce(
+    (sum, p) => sum + (p.contributeIssues?.length || 0),
+    0
+  );
+  const pendingAppsCount = applications.filter((a) => a.status === 'pending').length;
+
+  const mappedPillars = [
     {
       num: '01',
-      title: 'Create your profile',
-      desc: 'List your technical competencies, learning targets, and current availability.',
+      title: 'Project Showcase Gallery',
+      desc: 'Publish technical prototypes, architectural summaries, and live demos in a clean directory built for discovery.',
+      meta: `${projects.length} showcases live`,
+      to: '/explore',
     },
     {
       num: '02',
-      title: 'Discover repositories and skill gaps',
-      desc: 'Explore active student repos seeking collaborators or find peers whose skills bridge your gaps.',
+      title: 'Skill-Gap Detection Matrix',
+      desc: 'Automatically surface missing competencies next to what your founding team already covers.',
+      meta: `${openRolesCount} open role${openRolesCount === 1 ? '' : 's'}`,
+      to: '/explore?filter=Open%20Gaps',
     },
     {
       num: '03',
-      title: 'Collaborate and ship together',
-      desc: 'Submit pull requests, align on architecture, and build impactful software together.',
+      title: 'Maintainer Review Queue',
+      desc: 'Turn scattered collaborator DMs into structured role requests you can approve or decline in one workspace.',
+      meta: `${pendingAppsCount} pending review`,
+      to: '/dashboard',
+    },
+    {
+      num: '04',
+      title: 'Starter Tasks & Mentorship',
+      desc: 'Break big repositories into approachable starter issues and open architecture Q&A threads for new contributors.',
+      meta: `${starterTasksCount} starter task${starterTasksCount === 1 ? '' : 's'}`,
+      to: '/projects/campus-recycling',
     },
   ];
 
+  const workspaceTools = [
+    {
+      to: '/explore',
+      label: `${projects.length} showcases`,
+      title: 'Project Directory',
+      desc: 'Filter student builds by web, AI/ML, tech stack keywords, or teams actively recruiting.',
+    },
+    {
+      to: '/explore?filter=Open%20Gaps',
+      label: `${openRolesCount} open roles`,
+      title: 'Skill-Gap Explorer',
+      desc: 'Inspect what skills a team already has and jump directly into roles where you can contribute.',
+    },
+    {
+      to: '/dashboard',
+      label: 'Maintainer queue',
+      title: 'Collaborations Workspace',
+      desc: 'Review collaborator applications, check applicant competencies, and add teammates cleanly.',
+    },
+    {
+      to: '/profile',
+      label: 'Skill matching',
+      title: 'Builder Profile',
+      desc: 'Manage your verified skills, view contribution activity, and discover roles matched to your stack.',
+    },
+    {
+      to: '/projects/campus-recycling',
+      label: `${starterTasksCount} tasks`,
+      title: 'Starter Issues & Q&A',
+      desc: 'Claim beginner-friendly issues or ask architectural guidance questions before writing code.',
+    },
+    {
+      to: '/projects/openfarm',
+      label: 'Milestones',
+      title: 'Sponsorship & Backing',
+      desc: 'Track infrastructure funding goals and sponsor tiers directly inside active student projects.',
+    },
+  ];
+
+  const featuredShowcases = projects.slice(0, 6);
+  const startHereProjects = projects.slice(0, 3);
+
+  const handleDigestSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!digestEmail.trim()) return;
+    setSubscribed(true);
+    setDigestEmail('');
+  };
+
   return (
-    <div className="space-y-12 sm:space-y-16 pb-16 bg-[#0d1117] text-[#f0f6fc]">
-      
-      {/* Hero Section */}
-      <Hero />
+    <main className="overflow-hidden">
+      {/* 1. Blueprint Hero */}
+      <Hero onOpenCreateWizard={onOpenCreateWizard} />
 
-      {/* SECTION A — WHAT YOU CAN DO (GitHub Primer Cards) */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6">
-        <div className="max-w-xl mb-6 space-y-1">
-          <div className="text-xs font-mono uppercase text-[#58a6ff] font-semibold">
-            Platform Capabilities
-          </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#f0f6fc]">
-            What you can do on DevSnapz
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {features.map((feat) => (
-            <div
-              key={feat.title}
-              className="bg-[#151b23] border border-[#3d444d] rounded-md p-4 flex flex-col justify-between shadow-xs hover:border-[#58a6ff]/50 transition-colors"
-            >
-              <div>
-                <div className="text-xl mb-2">{feat.icon}</div>
-                <h3 className="text-sm font-bold text-[#f0f6fc] mb-1">
-                  {feat.title}
-                </h3>
-                <p className="text-xs text-[#9198a1] leading-relaxed">
-                  {feat.desc}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* SECTION B — FEATURED PROJECT SHOWCASES */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6">
-        <div className="flex items-center justify-between pb-3 border-b border-[#3d444d] mb-4">
-          <div>
-            <h2 className="text-xl font-bold text-[#f0f6fc]">
-              Featured Project Showcases
-            </h2>
-            <p className="text-xs text-[#9198a1] mt-0.5">
-              Explore student projects assembling engineering teams and bridging skill gaps.
+      {/* 2. Dark Architectural Index Band */}
+      <section className="bg-black px-5 py-20 text-[#EEE9E3] sm:px-8 lg:px-12 lg:py-28">
+        <div className="mx-auto max-w-6xl">
+          <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff8051]">
+              DevSnapz workflow, mapped
             </p>
+            <h2 className="max-w-3xl text-balance text-3xl font-medium leading-tight tracking-[-0.045em] sm:text-5xl">
+              We skip the scattered group chats. Let&rsquo;s build stronger software teams together.
+            </h2>
           </div>
-          <Link
-            to="/explore"
-            className="text-xs font-semibold text-[#58a6ff] hover:underline"
-          >
-            View all projects →
-          </Link>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {featuredProjects.map((p) => (
-            <div
-              key={p.id}
-              className="bg-[#151b23] border border-[#3d444d] rounded-md p-4 flex flex-col justify-between shadow-xs hover:border-[#58a6ff]/50 transition-colors"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-1.5 truncate">
-                    <RepoIcon className="w-4 h-4 fill-current text-[#9198a1] shrink-0" />
-                    <Link
-                      to="/explore"
-                      className="font-bold text-sm text-[#58a6ff] hover:underline truncate"
-                    >
-                      {p.title}
-                    </Link>
+          <div className="mt-16 grid border-t border-white/15 md:grid-cols-2">
+            {mappedPillars.map((item) => (
+              <Link
+                key={item.num}
+                to={item.to}
+                className="group grid min-h-[15rem] grid-cols-[auto_1fr] gap-x-6 border-b border-white/15 py-8 transition hover:bg-white/[0.04] md:px-7 md:odd:pl-0 md:even:border-l md:even:pl-7"
+              >
+                <span className="font-mono text-xs text-[#ff8051]">{item.num}</span>
+                <div className="flex flex-col">
+                  <div className="flex items-start justify-between gap-4">
+                    <h3 className="text-2xl font-medium tracking-tight">{item.title}</h3>
+                    <span className="text-[#ff8051] transition-transform group-hover:-translate-y-1 group-hover:translate-x-1">
+                      <Arrow />
+                    </span>
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-0.2 rounded-full bg-[rgba(248,81,73,0.15)] text-[#ff7b72] border border-[rgba(248,81,73,0.4)] flex items-center gap-1">
-                    <ZapIcon className="w-3 h-3 fill-current text-[#ff7b72]" />
-                    <span>Open</span>
+                  <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/60">
+                    {item.desc}
+                  </p>
+                  <span className="mt-auto pt-9 text-xs font-semibold uppercase tracking-wider text-white/75">
+                    {item.meta}
                   </span>
                 </div>
+              </Link>
+            ))}
+          </div>
 
-                <p className="text-xs text-[#9198a1] leading-relaxed min-h-[32px]">
-                  {p.description}
-                </p>
-
-                <div className="flex flex-wrap gap-1 my-3">
-                  {p.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-[10px] font-mono bg-[#21262d] border border-[#3d444d] text-[#f0f6fc] px-2 py-0.5 rounded"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="pt-2.5 border-t border-[#3d444d] flex items-center justify-between text-xs">
-                <span className="text-[#9198a1] text-[11px]">
-                  Need: <strong className="text-[#f0f6fc]">{p.role}</strong>
-                </span>
-                <Link
-                  to="/explore"
-                  className="font-semibold text-xs text-[#58a6ff] hover:underline"
-                >
-                  View ➔
-                </Link>
-              </div>
-            </div>
-          ))}
+          <p className="mt-10 max-w-xl text-sm text-white/40">
+            Every showcase includes a transparent skill coverage breakdown, open roles, starter tasks, and mentorship Q&amp;A.
+          </p>
         </div>
       </section>
 
-      {/* SECTION C — 3-STEP PROCESS */}
-      <section id="how-it-works" className="max-w-[1280px] mx-auto px-4 sm:px-6">
-        <div className="bg-[#151b23] border border-[#3d444d] rounded-md p-6 sm:p-8 space-y-6">
-          <div>
-            <h2 className="text-lg font-bold text-[#f0f6fc]">
-              How DevSnapz works
-            </h2>
-            <p className="text-xs text-[#9198a1] mt-0.5">
-              From project showcase initialization to automated skill-gap matching and student team collaboration.
-            </p>
+      {/* 3. Active Project Showcases (mirrors Company Case Studies grid) */}
+      <section className="px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex flex-col justify-between gap-6 border-b border-black/15 pb-8 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
+                Active student builds
+              </p>
+              <h2 className="mt-3 text-4xl font-semibold tracking-tighter sm:text-5xl">
+                Showcases from builders looking to ship together.
+              </h2>
+            </div>
+            <Link
+              to="/explore"
+              className="group text-sm font-semibold underline decoration-black/25 underline-offset-4 hover:decoration-black"
+            >
+              See every showcase{' '}
+              <span className="inline-block transition-transform group-hover:translate-x-1">
+                →
+              </span>
+            </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {steps.map((st) => (
-              <div key={st.num} className="space-y-1.5 p-3 rounded bg-[#010409] border border-[#3d444d]">
-                <div className="font-mono font-bold text-xs text-[#58a6ff]">
-                  Step {st.num}
-                </div>
-                <h3 className="font-bold text-sm text-[#f0f6fc]">
-                  {st.title}
-                </h3>
-                <p className="text-xs text-[#9198a1] leading-relaxed">
-                  {st.desc}
-                </p>
+          <div className="grid gap-5 pt-8 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredShowcases.map((project) => {
+              const openGaps = project.openRoles?.filter((r) => r.status === 'open').length || 0;
+              return (
+                <Link
+                  key={project.id}
+                  to={`/projects/${project.id}`}
+                  className="group flex min-h-[13rem] flex-col justify-between rounded-4xl border border-black/15 bg-white/60 p-7 transition hover:-translate-y-1 hover:bg-white"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-black/45">
+                        {project.category || 'Engineering'}
+                      </span>
+                      {openGaps > 0 && (
+                        <span className="rounded-full border border-[#ff4d00]/35 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#ff4d00]">
+                          {openGaps} {openGaps === 1 ? 'gap' : 'gaps'}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-4 text-2xl font-semibold tracking-tight text-black">
+                      {project.title}
+                    </h3>
+                    <p className="mt-3 text-sm leading-relaxed text-black/65">
+                      {project.pitch}
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {project.techStack.slice(0, 3).map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-full border border-black/10 bg-black/5 px-2.5 py-0.5 text-[11px] font-semibold text-black/60"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-8 flex items-center justify-between border-t border-black/10 pt-4 text-xs font-semibold uppercase tracking-wider text-black">
+                    <span>Inspect skill gaps</span>
+                    <Arrow />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Interactive Visual + Why DevSnapz */}
+      <section
+        id="how-it-works"
+        className="border-b border-black/5 bg-white/20 px-5 py-20 sm:px-8 lg:px-12 lg:py-28"
+      >
+        <div className="mx-auto max-w-6xl">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
+            <div className="max-w-2xl">
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
+                Why collaborate on DevSnapz
+              </span>
+              <h2 className="mt-4 text-3xl font-semibold tracking-tight text-black sm:text-5xl">
+                Because a clear skill map beats a hundred cold messages.
+              </h2>
+              <p className="mt-6 text-lg leading-relaxed text-black/65">
+                Student projects usually stall not from a lack of ideas, but because teams can&rsquo;t see which skills are missing or who can step in. DevSnapz bridges that gap by mapping known competencies, flagging open roles, and explaining why each match fits.
+              </p>
+            </div>
+
+            <div className="flex justify-center lg:justify-end">
+              <HeroVisual />
+            </div>
+          </div>
+
+          <div className="mt-16 grid gap-8 sm:grid-cols-3">
+            {[
+              [
+                'Visual Skill Matrix',
+                'See known maintainer competencies beside open skill gaps on every project page at a glance.',
+              ],
+              [
+                'Explainable Matching',
+                'Recommendations show both the skills you already match and the growth skills you can learn on the team.',
+              ],
+              [
+                'Always Open',
+                'Built openly under MIT for student innovators across campuses, hackathons, and indie labs.',
+              ],
+            ].map(([title, desc]) => (
+              <div key={title} className="border-t border-black/10 pt-6">
+                <h4 className="font-semibold text-black">{title}</h4>
+                <p className="mt-3 text-sm leading-relaxed text-black/60">{desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* SECTION D — INTELLIGENT MATCHING */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6">
-        <div className="border border-[#3d444d] rounded-md bg-[#151b23] p-6 sm:p-8 grid md:grid-cols-12 gap-6 items-center">
-          
-          <div className="md:col-span-6 space-y-3">
-            <div className="text-xs font-mono uppercase text-[#58a6ff] font-semibold">
-              Skill Alignment Matrix
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#f0f6fc]">
-              Automated skill-gap matching across student projects.
+      {/* 5. More than listings - Workspace tools */}
+      <section className="px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
+        <div className="mx-auto max-w-6xl">
+          <div className="max-w-2xl">
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
+              More than listings
+            </span>
+            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-black sm:text-5xl">
+              A workspace, not just a project list.
             </h2>
-            <p className="text-xs text-[#9198a1] leading-relaxed">
-              DevSnapz inspects project requirements to flag missing engineering proficiencies and connects you directly with matching student collaborators.
-            </p>
-            <div className="pt-1">
-              <Link
-                to="/explore"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1f6feb] hover:bg-[#2a7aef] text-white font-semibold rounded-md text-xs shadow-xs"
-              >
-                <span>Browse Projects</span>
-                <span>→</span>
-              </Link>
-            </div>
           </div>
 
-          {/* Visual Matching Representation */}
-          <div className="md:col-span-6">
-            <div className="bg-[#010409] border border-[#3d444d] rounded-md p-4 space-y-3 text-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-[#3d444d]">
-                <span className="font-bold text-[#f0f6fc]">Architectural Rationale</span>
-                <span className="font-mono text-[10px] text-[#79c0ff] bg-[rgba(56,139,253,0.15)] px-2 py-0.2 rounded">
-                  Explainable
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="p-2.5 rounded bg-[#151b23] border border-[#3d444d]">
-                  <div className="text-[10px] font-mono uppercase text-[#9198a1] mb-1">Repo Need</div>
-                  <div className="font-bold text-[#ff7b72] flex items-center gap-1">
-                    <ZapIcon className="w-3.5 h-3.5 fill-current text-[#ff7b72]" />
-                    <span>PostgreSQL Lead</span>
-                  </div>
-                  <div className="text-[10px] text-[#9198a1]">campus-recycling-app</div>
+          <div className="mt-14 grid gap-5 border-t border-black/15 pt-10 sm:grid-cols-2 lg:grid-cols-3">
+            {workspaceTools.map((tool) => (
+              <Link
+                key={tool.title}
+                to={tool.to}
+                className="group flex flex-col justify-between rounded-4xl border border-black/15 bg-white/35 p-8 transition hover:-translate-y-1 hover:bg-white"
+              >
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#ff4d00]">
+                    {tool.label}
+                  </p>
+                  <h3 className="mt-4 text-2xl font-semibold tracking-tight text-black">
+                    {tool.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-black/65">{tool.desc}</p>
                 </div>
-
-                <div className="p-2.5 rounded bg-[#151b23] border border-[#3d444d]">
-                  <div className="text-[10px] font-mono uppercase text-[#9198a1] mb-1">Collaborator</div>
-                  <div className="font-bold text-[#f0f6fc]">Alex M.</div>
-                  <div className="text-[10px] text-[#79c0ff] flex items-center gap-1">
-                    <CheckIcon className="w-3 h-3 fill-current text-[#79c0ff]" />
-                    <span>Verified Competency</span>
-                  </div>
+                <div className="mt-8 flex items-center justify-between border-t border-black/10 pt-4 text-xs font-semibold uppercase tracking-wider text-black">
+                  <span>Open</span>
+                  <Arrow />
                 </div>
-              </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
-              <p className="text-[11px] text-[#9198a1]">
-                Alex's verified relational database experience complements the existing React frontend maintainer.
+      {/* 6. Why this exists - Dark manifesto band */}
+      <section
+        id="community"
+        className="border-t border-black/10 bg-black px-5 py-20 text-[#EEE9E3] sm:px-8 lg:px-12 lg:py-28"
+      >
+        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff8051]">
+              Why this exists
+            </span>
+            <h2 className="mt-4 text-balance text-3xl font-medium leading-tight tracking-[-0.045em] sm:text-5xl">
+              Built by student builders, for the teammates we couldn&rsquo;t find.
+            </h2>
+          </div>
+          <div className="flex flex-col gap-5 text-base leading-relaxed text-white/65 sm:text-lg">
+            <p>
+              Most student projects live inside scattered Discord messages, hackathon forms, or forgotten GitHub repos. Nobody can tell what tech stack is covered, what roles are missing, or where a new contributor can help first.
+            </p>
+            <p className="text-white/45">
+              DevSnapz brings project discovery, explainable skill-gap matching, starter tasks, mentorship discussions, and maintainer approvals into one cohesive workspace — completely free and open source.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. FAQ */}
+      <section
+        id="faq"
+        className="border-b border-t border-black/10 bg-white/20 px-5 py-20 sm:px-8 lg:px-12 lg:py-28"
+      >
+        <div className="mx-auto max-w-6xl">
+          <div className="max-w-2xl">
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
+              Before you dive in
+            </span>
+            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-black sm:text-5xl">
+              Questions people usually ask first.
+            </h2>
+          </div>
+          <div className="mt-14 grid gap-x-12 gap-y-10 border-t border-black/15 pt-10 md:grid-cols-2">
+            {faqs.map(({ question, answer }) => (
+              <div key={question}>
+                <h3 className="text-lg font-semibold tracking-tight text-black">{question}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-black/60">{answer}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-14 border-t border-black/15 pt-8 text-sm text-black/55">
+            Still have a question?{' '}
+            <a
+              href="mailto:devsnapz@gmail.com"
+              className="font-semibold text-black underline decoration-black/25 underline-offset-4 hover:decoration-black"
+            >
+              devsnapz@gmail.com
+            </a>
+          </p>
+        </div>
+      </section>
+
+      {/* 8. Start here - Signature acid-lime highlight + cream cards */}
+      <section className="px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
+        <div className="mx-auto max-w-6xl">
+          <div className="flex flex-col justify-between gap-6 border-b border-black/15 pb-8 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
+                Start here
               </p>
+              <h2 className="mt-3 text-4xl font-semibold tracking-tighter sm:text-5xl">
+                Three showcases to begin with.
+              </h2>
             </div>
+            <Link
+              to="/explore"
+              className="group text-sm font-semibold underline decoration-black/25 underline-offset-4 hover:decoration-black"
+            >
+              See every showcase{' '}
+              <span className="inline-block transition-transform group-hover:translate-x-1">
+                →
+              </span>
+            </Link>
           </div>
 
-        </div>
-      </section>
-
-      {/* SECTION E — OPEN SOURCE COMMUNITY */}
-      <section id="community" className="max-w-[1280px] mx-auto px-4 sm:px-6">
-        <div className="bg-[#151b23] border border-[#3d444d] rounded-md p-6 sm:p-8 text-center space-y-4">
-          <div className="max-w-xl mx-auto space-y-2">
-            <h2 className="text-xl sm:text-2xl font-bold text-[#f0f6fc]">
-              Built by developers. Open to everyone.
-            </h2>
-            <p className="text-xs text-[#9198a1] leading-relaxed">
-              DevSnapz is a community-driven initiative licensed under MIT. Students from any institution can explore the codebase, report issues, and contribute directly.
-            </p>
-            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href="https://github.com/DevSnapz/web"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 bg-[#21262d] hover:bg-[#30363d] border border-[#3d444d] text-white rounded-md text-xs font-semibold shadow-xs flex items-center gap-2"
-              >
-                <span>Contribute on GitHub ↗</span>
-              </a>
-
+          <div className="grid gap-6 pt-8 md:grid-cols-3">
+            {startHereProjects.map((project, index) => (
               <Link
-                to="/explore"
-                className="px-4 py-2 bg-[#1f6feb] hover:bg-[#2a7aef] text-white rounded-md text-xs font-semibold shadow-xs"
+                key={project.id}
+                to={`/projects/${project.id}`}
+                className={`group flex flex-col justify-between rounded-4xl p-7 transition hover:-translate-y-1 sm:p-10 ${
+                  index === 0
+                    ? 'bg-[#d9ff63]'
+                    : 'border border-black/15 bg-white/35 hover:bg-white'
+                }`}
               >
-                Explore Repositories
+                <div>
+                  <p
+                    className={`text-xs font-semibold uppercase tracking-wider ${
+                      index === 0 ? 'text-black/60' : 'text-[#ff4d00]'
+                    }`}
+                  >
+                    {project.category || 'Engineering'} · @{project.creatorGithub || 'builder'}
+                  </p>
+                  <h3 className="mt-8 text-2xl font-semibold leading-tight tracking-tight text-black">
+                    {project.title}
+                  </h3>
+                </div>
+                <div>
+                  <p className="mt-8 text-sm leading-relaxed text-black/65">
+                    {project.pitch}
+                  </p>
+                  <div className="mt-6 flex items-center justify-between border-t border-black/10 pt-4 text-xs font-semibold text-black">
+                    <span>Open showcase</span>
+                    <Arrow />
+                  </div>
+                </div>
               </Link>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-    </div>
+      {/* 9. Dark Community / Digest CTA */}
+      <section className="border-t border-white/10 bg-black px-5 py-20 text-[#EEE9E3] sm:px-8 lg:px-12 lg:py-24">
+        <div className="mx-auto max-w-4xl text-center">
+          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff8051]">
+            Join the community
+          </span>
+          <h2 className="mt-4 text-3xl font-medium tracking-tight text-white sm:text-4xl">
+            Get weekly open roles and student project highlights.
+          </h2>
+          <p className="mx-auto mt-4 max-w-lg text-sm text-white/60">
+            No spam, no fluff. Just curated builds seeking collaborators and open-source starter issues across DevSnapz.
+          </p>
+          {subscribed ? (
+            <div className="mx-auto mt-8 max-w-md rounded-full border border-[#ff8051]/40 bg-white/10 px-6 py-3 text-sm font-semibold text-[#ff8051]">
+              You&rsquo;re on the list — welcome to DevSnapz.
+            </div>
+          ) : (
+            <form
+              onSubmit={handleDigestSubmit}
+              className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"
+            >
+              <input
+                type="email"
+                value={digestEmail}
+                onChange={(e) => setDigestEmail(e.target.value)}
+                placeholder="Your email address"
+                className="flex-1 rounded-full border border-white/10 bg-white/10 px-5 py-3 text-sm text-white placeholder-white/40 transition focus:border-[#ff8051] focus:outline-none"
+                required
+              />
+              <button
+                type="submit"
+                className="rounded-full bg-[#ff8051] px-6 py-3 text-sm font-semibold text-black transition hover:bg-[#ff4d00] hover:text-white"
+              >
+                Subscribe
+              </button>
+            </form>
+          )}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs font-mono text-white/50">
+            <button
+              type="button"
+              onClick={onOpenCreateWizard}
+              className="underline decoration-white/25 underline-offset-4 transition hover:text-white hover:decoration-white"
+            >
+              + Publish your project now
+            </button>
+            <span>·</span>
+            <Link
+              to="/explore"
+              className="underline decoration-white/25 underline-offset-4 transition hover:text-white hover:decoration-white"
+            >
+              Browse {projects.length} active repositories →
+            </Link>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

@@ -1,3 +1,5 @@
+export type GitOAuthProvider = 'github' | 'gitlab' | 'bitbucket';
+
 export interface OpenRole {
   id: string;
   roleName: string;
@@ -50,6 +52,7 @@ export interface CollaboratorApplication {
   projectId: string;
   projectTitle: string;
   roleName: string;
+  applicantId?: string;
   applicantName: string;
   applicantEmail: string;
   skills: string;
@@ -60,13 +63,14 @@ export interface CollaboratorApplication {
 
 export interface Project {
   id: string;
+  ownerId?: string | null;
   title: string;
   pitch: string;
   description: string;
   creatorName: string;
   creatorAvatar: string;
   creatorGithub?: string;
-  bannerGradient: string; // CSS gradient class or string
+  bannerGradient: string;
   icon?: string;
   category?: 'Web Development' | 'AI / ML' | 'Open Source' | 'Mobile' | 'Other';
   techStack: string[];
@@ -74,6 +78,8 @@ export interface Project {
   liveUrl?: string;
   fundingGoal?: number;
   fundingRaised?: number;
+  starCount?: number;
+  isStarredByMe?: boolean;
   helpNeeded: {
     sponsor: boolean;
     collaborate: boolean;
@@ -85,6 +91,28 @@ export interface Project {
   sponsorsList?: Sponsor[];
   guidanceTopics?: GuidanceTopic[];
   contributeIssues?: ContributeIssue[];
+}
+
+export interface BuilderProfile {
+  id: string;
+  name: string;
+  avatar: string;
+  handle: string;
+  institution: string;
+  department: string;
+  year: string;
+  bio: string;
+  github: string;
+  portfolio: string;
+  discord: string;
+  location: string;
+  provider: GitOAuthProvider;
+  availability:
+    | 'Available for Hackathons & Projects'
+    | 'Busy / Focused on Exams'
+    | 'Open for Mentorship';
+  skills: string[];
+  learningInterests: string[];
 }
 
 export interface Notification {

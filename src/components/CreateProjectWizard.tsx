@@ -1,43 +1,49 @@
 import React, { useState } from 'react';
-import { Project, OpenRole, ContributeIssue } from '../types';
-import { ZapIcon, IssueOpenedIcon } from './Octicons';
+import type { BuilderProfile, ContributeIssue, OpenRole, Project } from '../types';
 
 interface CreateProjectWizardProps {
+  currentUser: BuilderProfile | null;
   onClose: () => void;
-  onSubmit: (project: Project) => void;
+  onSubmit: (project: Project) => Promise<void> | void;
 }
 
-export default function CreateProjectWizard({ onClose, onSubmit }: CreateProjectWizardProps) {
-  // Step 1: Repo details
+export default function CreateProjectWizard({
+  currentUser,
+  onClose,
+  onSubmit,
+}: CreateProjectWizardProps) {
   const [repoName, setRepoName] = useState('');
   const [pitch, setPitch] = useState('');
   const [description, setDescription] = useState('');
-  const [creatorName, setCreatorName] = useState('Frozen');
-  const [creatorGithub, setCreatorGithub] = useState('frozenofcl');
-  const [creatorAvatar] = useState('https://avatars.githubusercontent.com/u/174297688?s=96&v=4');
+  const creatorName = currentUser?.name || 'Frozen';
+  const creatorGithub = currentUser?.handle || 'frozenofcl';
+  const creatorAvatar =
+    currentUser?.avatar || 'https://avatars.githubusercontent.com/u/174297688?s=96&v=4';
 
-  // Tech & Links
   const [techInput, setTechInput] = useState('React, TypeScript, Tailwind CSS');
   const [githubUrl, setGithubUrl] = useState('');
   const [liveUrl, setLiveUrl] = useState('');
 
-  // Skill-Gap Roles
   const [rolesList, setRolesList] = useState<OpenRole[]>([]);
   const [newRoleName, setNewRoleName] = useState('');
   const [newRoleDesc, setNewRoleDesc] = useState('');
   const [newRoleSkills, setNewRoleSkills] = useState('');
 
-  // Starter Task Issue
   const [newIssueTitle, setNewIssueTitle] = useState('');
   const [issuesList, setIssuesList] = useState<ContributeIssue[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const addRole = () => {
     if (!newRoleName.trim()) return;
     const newRole: OpenRole = {
       id: `role-${Date.now()}`,
       roleName: newRoleName,
-      description: newRoleDesc,
-      skillsNeeded: newRoleSkills.split(',').map((s) => s.trim()).filter((s) => s),
+      description: newRoleDesc || `Collaborate on ${newRoleName} components and reviews.`,
+      skillsNeeded: newRoleSkills
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
       status: 'open',
     };
     setRolesList([...rolesList, newRole]);
@@ -54,7 +60,7 @@ export default function CreateProjectWizard({ onClose, onSubmit }: CreateProject
     if (!newIssueTitle.trim()) return;
     const count = issuesList.length + 1;
     const newIssue: ContributeIssue = {
-      id: `issue-${count}`,
+      id: `issue-${Date.now()}-${count}`,
       title: newIssueTitle,
       difficulty: 'easy',
       link: githubUrl ? `${githubUrl}/issues/${count}` : '#',
@@ -68,29 +74,30 @@ export default function CreateProjectWizard({ onClose, onSubmit }: CreateProject
     setIssuesList(issuesList.filter((i) => i.id !== id));
   };
 
-  const handleFinalSubmit = (e: React.FormEvent) => {
+  const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!repoName.trim() || !pitch.trim()) {
-      alert('Please fill out repository name and description');
-      return;
-    }
+    if (!repoName.trim() || !pitch.trim() || submitting) return;
+    setSubmitError(null);
 
     const techStack = techInput
       .split(',')
       .map((t) => t.trim())
-      .filter((t) => t);
+      .filter(Boolean);
 
-    const projectId = repoName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const projectId = repoName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
 
     const newProject: Project = {
-      id: projectId,
+      id: projectId || `project-${Date.now()}`,
       title: repoName,
       pitch,
       description: description || pitch,
       creatorName,
       creatorAvatar,
       creatorGithub: creatorGithub || undefined,
-      bannerGradient: 'from-blue-600 via-indigo-600 to-violet-700',
+      bannerGradient: 'from-black to-neutral-800',
       techStack: techStack.length > 0 ? techStack : ['React', 'TypeScript'],
       githubUrl: githubUrl || `https://github.com/DevSnapz/${projectId}`,
       liveUrl: liveUrl || undefined,
@@ -102,256 +109,269 @@ export default function CreateProjectWizard({ onClose, onSubmit }: CreateProject
       },
       openRoles: rolesList,
       sponsorshipTiers: [
-        { id: 't-1', name: 'Student Coffee Sponsor', amount: 5, benefits: 'Name in README' },
-        { id: 't-2', name: 'Server Supporter', amount: 25, benefits: 'Featured spot in repository' },
+        { id: 't-1', name: 'Coffee Sponsor', amount: 5, benefits: 'Name in README' },
+        { id: 't-2', name: 'Infra Supporter', amount: 25, benefits: 'Featured in showcase' },
       ],
       sponsorsList: [],
       guidanceTopics: [],
       contributeIssues: issuesList,
     };
 
-    onSubmit(newProject);
+    try {
+      setSubmitting(true);
+      await onSubmit(newProject);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Unable to publish showcase.');
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-black/75 backdrop-blur-xs">
-      <div className="relative w-full max-w-2xl bg-[#151b23] border border-[#3d444d] rounded-md shadow-2xl overflow-hidden flex flex-col my-8 text-xs text-[#f0f6fc]">
-        
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/55 p-4 backdrop-blur-sm">
+      <div className="my-8 flex w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-black/15 bg-[#EEE9E3] text-xs shadow-2xl">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-[#3d444d] flex justify-between items-center bg-[#151b23]">
+        <div className="flex items-start justify-between border-b border-black/10 px-7 py-5">
           <div>
-            <h2 className="font-bold text-base text-[#f0f6fc]">Publish a new project showcase</h2>
-            <p className="text-[#9198a1] text-xs mt-0.5">
-              Publish your student project to analyze architectural skill gaps, find collaborators, and list starter tasks.
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
+              New showcase
+            </p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-black">
+              Publish a project showcase
+            </h2>
+            <p className="mt-1 text-xs text-black/60">
+              Surface your stack, flag missing roles, and invite student collaborators.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-[#9198a1] hover:text-[#f0f6fc] text-lg font-bold"
+            className="grid h-8 w-8 place-items-center rounded-full border border-black/15 text-base text-black/60 hover:text-black"
           >
-            ✕
+            ×
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleFinalSubmit} className="p-6 overflow-y-auto max-h-[75vh] space-y-5">
-          
-          {/* Owner / Project Name */}
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <div>
-                <label className="block text-[11px] font-mono text-[#9198a1] mb-1">Owner</label>
-                <div className="px-3 py-1.5 bg-[#21262d] border border-[#3d444d] rounded-md font-semibold text-xs flex items-center gap-1.5">
-                  <span>{creatorName}</span>
-                  <span className="text-[10px] text-[#9198a1]">▾</span>
-                </div>
-              </div>
-
-              <span className="text-base text-[#9198a1] mt-5">/</span>
-
-              <div className="flex-grow">
-                <label className="block text-[11px] font-mono text-[#9198a1] mb-1">
-                  Project name <span className="text-[#ff7b72]">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. campus-recycling-app"
-                  value={repoName}
-                  onChange={(e) => setRepoName(e.target.value)}
-                  className="w-full px-3 py-1.5 bg-[#010409] border border-[#3d444d] rounded-md text-xs text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff]"
-                />
+        <form onSubmit={handleFinalSubmit} className="max-h-[75vh] space-y-5 overflow-y-auto p-7">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase text-black/50">
+                Owner
+              </label>
+              <div className="rounded-xl border border-black/10 bg-white/60 px-3.5 py-2.5 text-sm font-semibold text-black/75">
+                @{creatorGithub}
               </div>
             </div>
-            <p className="text-[11px] text-[#9198a1]">
-              Great project names are short and memorable.
-            </p>
+            <div className="sm:col-span-2">
+              <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase text-black/50">
+                Project title <span className="text-[#ff4d00]">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Campus Energy Telemetry"
+                value={repoName}
+                onChange={(e) => setRepoName(e.target.value)}
+                className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
+              />
+            </div>
           </div>
 
-          {/* One-line Pitch */}
           <div>
-            <label className="block text-[11px] font-mono text-[#9198a1] mb-1">
-              One-sentence Pitch <span className="text-[#ff7b72]">*</span>
+            <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase text-black/50">
+              One-sentence pitch <span className="text-[#ff4d00]">*</span>
             </label>
             <input
               type="text"
               required
-              placeholder="e.g. Real-time IoT campus recycling telemetry and student rewards"
+              placeholder="e.g. Real-time telemetry and student rewards for campus recycling"
               value={pitch}
               onChange={(e) => setPitch(e.target.value)}
-              className="w-full px-3 py-1.5 bg-[#010409] border border-[#3d444d] rounded-md text-xs text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff]"
+              className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
             />
           </div>
 
-          {/* Description */}
           <div>
-            <label className="block text-[11px] font-mono text-[#9198a1] mb-1">
-              Description / Architecture details
+            <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase text-black/50">
+              Architecture &amp; context
             </label>
             <textarea
               rows={3}
-              placeholder="Explain problem statement, system architecture, and tech decisions..."
+              placeholder="Describe the problem, architecture choices, and what you want to ship next…"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-1.5 bg-[#010409] border border-[#3d444d] rounded-md text-xs text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff] resize-none"
+              className="w-full resize-none rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
             />
           </div>
 
-          {/* Technical Stack */}
           <div>
-            <label className="block text-[11px] font-mono text-[#9198a1] mb-1">
-              Technical Stack (comma separated) <span className="text-[#ff7b72]">*</span>
+            <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase text-black/50">
+              Technical stack (comma separated) <span className="text-[#ff4d00]">*</span>
             </label>
             <input
               type="text"
               required
-              placeholder="React, TypeScript, Node.js, PostgreSQL"
               value={techInput}
               onChange={(e) => setTechInput(e.target.value)}
-              className="w-full px-3 py-1.5 bg-[#010409] border border-[#3d444d] rounded-md text-xs text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff]"
+              className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
             />
           </div>
 
-          {/* URLs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-[11px] font-mono text-[#9198a1] mb-1">GitHub Repo URL</label>
+              <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase text-black/50">
+                GitHub repo URL
+              </label>
               <input
                 type="url"
                 placeholder="https://github.com/frozenofcl/my-repo"
                 value={githubUrl}
                 onChange={(e) => setGithubUrl(e.target.value)}
-                className="w-full px-3 py-1.5 bg-[#010409] border border-[#3d444d] rounded-md text-xs text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff]"
+                className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-mono text-[#9198a1] mb-1">Live Demo URL</label>
+              <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase text-black/50">
+                Live demo URL
+              </label>
               <input
                 type="url"
                 placeholder="https://demo.devsnapz.org"
                 value={liveUrl}
                 onChange={(e) => setLiveUrl(e.target.value)}
-                className="w-full px-3 py-1.5 bg-[#010409] border border-[#3d444d] rounded-md text-xs text-[#f0f6fc] focus:outline-none focus:border-[#58a6ff]"
+                className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
               />
             </div>
           </div>
 
-          {/* Visibility Section */}
-          <div className="border-t border-[#3d444d] pt-3 space-y-2">
-            <div className="flex items-start gap-2.5 p-2 rounded bg-[#010409] border border-[#3d444d]">
-              <input type="radio" checked readOnly className="mt-1" />
-              <div>
-                <span className="font-bold text-xs text-[#f0f6fc]">Public</span>
-                <p className="text-[11px] text-[#9198a1]">
-                  Anyone in the student network can view this repository and apply for open skill gaps.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Skill-Gap Configuration */}
-          <div className="border-t border-[#3d444d] pt-3 space-y-3">
+          {/* Open Roles / Skill Gaps */}
+          <div className="space-y-3 border-t border-black/10 pt-4">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-xs text-[#f0f6fc] flex items-center gap-1.5">
-                <ZapIcon className="w-3.5 h-3.5 fill-current text-[#ff7b72]" />
-                <span>Open Collaboration Roles (Skill Gaps)</span>
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#ff4d00]">
+                Open collaboration roles (skill gaps)
               </span>
-              <span className="text-[11px] font-mono text-[#9198a1]">
-                {rolesList.length} role(s) configured
+              <span className="font-mono text-[10px] text-black/45">
+                {rolesList.length} added
               </span>
             </div>
 
             {rolesList.map((r) => (
-              <div key={r.id} className="p-2.5 bg-[#010409] border border-[#3d444d] rounded flex justify-between items-center text-xs">
+              <div
+                key={r.id}
+                className="flex items-center justify-between rounded-2xl border border-black/10 bg-white/70 px-4 py-2.5"
+              >
                 <div>
-                  <span className="font-bold text-[#f0f6fc]">{r.roleName}</span>
-                  <span className="text-[#9198a1] ml-2 font-mono text-[11px]">{r.skillsNeeded.join(', ')}</span>
+                  <span className="font-semibold text-black">{r.roleName}</span>
+                  <span className="ml-2 font-mono text-[11px] text-black/50">
+                    {r.skillsNeeded.join(', ')}
+                  </span>
                 </div>
-                <button type="button" onClick={() => removeRole(r.id)} className="text-[#ff7b72] hover:underline">
+                <button
+                  type="button"
+                  onClick={() => removeRole(r.id)}
+                  className="font-semibold text-[#ff4d00] hover:underline"
+                >
                   Remove
                 </button>
               </div>
             ))}
 
-            <div className="p-3 bg-[#010409] border border-[#3d444d] rounded space-y-2">
-              <div className="grid grid-cols-2 gap-2">
+            <div className="space-y-2 rounded-2xl border border-black/10 bg-white/50 p-4">
+              <div className="grid gap-2 sm:grid-cols-2">
                 <input
                   type="text"
-                  placeholder="Role Name (e.g. Frontend Dev)"
+                  placeholder="Role name (e.g. Backend Dev)"
                   value={newRoleName}
                   onChange={(e) => setNewRoleName(e.target.value)}
-                  className="px-2.5 py-1 bg-[#151b23] border border-[#3d444d] rounded text-xs text-[#f0f6fc]"
+                  className="rounded-xl border border-black/15 bg-white px-3 py-2 text-xs text-black focus:border-[#ff4d00] focus:outline-none"
                 />
                 <input
                   type="text"
-                  placeholder="Skills Needed (e.g. React, Tailwind)"
+                  placeholder="Skills needed (e.g. Go, PostgreSQL)"
                   value={newRoleSkills}
                   onChange={(e) => setNewRoleSkills(e.target.value)}
-                  className="px-2.5 py-1 bg-[#151b23] border border-[#3d444d] rounded text-xs text-[#f0f6fc]"
+                  className="rounded-xl border border-black/15 bg-white px-3 py-2 text-xs text-black focus:border-[#ff4d00] focus:outline-none"
                 />
               </div>
+              <input
+                type="text"
+                placeholder="Role summary (optional)"
+                value={newRoleDesc}
+                onChange={(e) => setNewRoleDesc(e.target.value)}
+                className="w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs text-black focus:border-[#ff4d00] focus:outline-none"
+              />
               <button
                 type="button"
                 onClick={addRole}
-                className="px-3 py-1 bg-[#21262d] hover:bg-[#30363d] border border-[#3d444d] rounded font-semibold text-[#f0f6fc]"
+                className="rounded-full border border-black/15 bg-white px-4 py-1.5 text-xs font-semibold text-black transition hover:border-black"
               >
-                + Add Role to Requirements
+                + Add open role
               </button>
             </div>
           </div>
 
-          {/* Starter Tasks Issues */}
-          <div className="border-t border-[#3d444d] pt-3 space-y-2">
-            <span className="font-bold text-xs text-[#f0f6fc] flex items-center gap-1.5">
-              <IssueOpenedIcon className="w-3.5 h-3.5 fill-current text-[#79c0ff]" />
-              <span>Starter Task Issue (Optional)</span>
+          {/* Starter Task */}
+          <div className="space-y-2 border-t border-black/10 pt-4">
+            <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-black/50">
+              Starter task issue (optional)
             </span>
             <div className="flex gap-2">
               <input
                 type="text"
-                placeholder="e.g. Add responsive navbar toggle"
+                placeholder="e.g. Add responsive filter chips"
                 value={newIssueTitle}
                 onChange={(e) => setNewIssueTitle(e.target.value)}
-                className="flex-grow px-2.5 py-1 bg-[#010409] border border-[#3d444d] rounded text-xs text-[#f0f6fc]"
+                className="flex-1 rounded-xl border border-black/15 bg-white px-3.5 py-2 text-xs text-black focus:border-[#ff4d00] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={addIssue}
-                className="px-3 py-1 bg-[#21262d] hover:bg-[#30363d] border border-[#3d444d] rounded font-semibold text-[#f0f6fc]"
+                className="rounded-full border border-black/15 bg-white px-4 py-2 text-xs font-semibold text-black transition hover:border-black"
               >
-                + Add Issue
+                + Add issue
               </button>
             </div>
             {issuesList.map((i) => (
-              <div key={i.id} className="p-2 bg-[#010409] border border-[#3d444d] rounded flex justify-between items-center text-xs">
-                <span>{i.title}</span>
-                <button type="button" onClick={() => removeIssue(i.id)} className="text-[#ff7b72] hover:underline">
+              <div
+                key={i.id}
+                className="flex items-center justify-between rounded-2xl border border-black/10 bg-white/70 px-4 py-2"
+              >
+                <span className="text-black">{i.title}</span>
+                <button
+                  type="button"
+                  onClick={() => removeIssue(i.id)}
+                  className="font-semibold text-[#ff4d00] hover:underline"
+                >
                   Remove
                 </button>
               </div>
             ))}
           </div>
 
+          {submitError && (
+            <div className="rounded-2xl border border-[#ff4d00]/40 bg-white p-3.5 text-xs text-[#ff4d00]">
+              {submitError}
+            </div>
+          )}
+
           {/* Footer Submit */}
-          <div className="pt-4 border-t border-[#3d444d] flex justify-end gap-2">
+          <div className="flex justify-end gap-2 border-t border-black/10 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-1.5 border border-[#3d444d] rounded-md text-[#9198a1] hover:text-[#f0f6fc]"
+              className="rounded-full border border-black/15 px-5 py-2.5 text-xs font-semibold text-black/65 hover:text-black"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 bg-[#1f6feb] hover:bg-[#2a7aef] text-white font-semibold rounded-md shadow-xs"
+              disabled={submitting}
+              className="rounded-full bg-black px-6 py-2.5 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00] disabled:opacity-60"
             >
-              Publish Project Showcase
+              {submitting ? 'Publishing…' : 'Publish showcase →'}
             </button>
           </div>
-
         </form>
-
       </div>
     </div>
   );

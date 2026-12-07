@@ -1,32 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="h-full antialiased">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DevSnapz — Project Showcase & Collaboration Hub</title>
-    <meta name="description" content="An interactive platform to showcase developer projects, find co-builders, request mentoring guidance, and collect milestone sponsorships." />
-    <link rel="icon" type="image/png" href="/logo.png" />
-    <script>
-      (function() {
-        try {
-          var saved = localStorage.getItem('theme') || localStorage.getItem('devsnapz_theme');
-          if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-            document.documentElement.setAttribute('data-color-mode', 'dark');
-            document.documentElement.setAttribute('data-dark-theme', 'dark_tritanopia');
-          } else {
-            document.documentElement.classList.remove('dark');
-            document.documentElement.setAttribute('data-color-mode', 'light');
-            document.documentElement.removeAttribute('data-dark-theme');
-          }
-        } catch (e) {}
-      })();
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <title>DevSnapz — Student Projects &amp; Skill Matching, Made Clear</title>
+    <meta
+      name="description"
+      content="A visual-first developer showcase and collaboration hub for discovering projects, detecting skill gaps, and shipping with peers."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/logo.svg"
+    />
   </head>
-  <body>
+  <body class="min-h-full flex flex-col">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

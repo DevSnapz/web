@@ -6,9 +6,14 @@ import { Project } from '../types';
 interface ExplorePageProps {
   projects: Project[];
   onOpenCreateWizard: () => void;
+  onToggleStar: (projectId: string) => void;
 }
 
-export default function ExplorePage({ projects, onOpenCreateWizard }: ExplorePageProps) {
+export default function ExplorePage({
+  projects,
+  onOpenCreateWizard,
+  onToggleStar,
+}: ExplorePageProps) {
   const navigate = useNavigate();
 
   const handleSelectProject = (project: Project) => {
@@ -20,6 +25,7 @@ export default function ExplorePage({ projects, onOpenCreateWizard }: ExplorePag
       projects={projects}
       onSelectProject={handleSelectProject}
       onOpenCreateWizard={onOpenCreateWizard}
+      onToggleStar={onToggleStar}
     />
   );
 }

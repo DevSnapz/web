@@ -1,142 +1,96 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { RepoIcon, ZapIcon, CheckIcon, StarIcon, ForkIcon } from './Octicons';
 
-export default function Hero() {
-  const handleHowItWorksClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const el = document.getElementById('how-it-works');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+interface HeroProps {
+  onOpenCreateWizard?: () => void;
+}
 
+const CornerMark = ({ className }: { className: string }) => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 16 16"
+    className={`absolute h-3.5 w-3.5 text-black/25 ${className}`}
+  >
+    <path d="M8 1V15M1 8H15" stroke="currentColor" strokeWidth="1" />
+  </svg>
+);
+
+export default function Hero({ onOpenCreateWizard }: HeroProps) {
   return (
-    <section className="max-w-[1280px] mx-auto px-4 sm:px-6 py-12 sm:py-16 grid md:grid-cols-12 gap-10 items-center">
-      
-      {/* LEFT COLUMN: Headings, Value Prop & GitHub Primer CTAs */}
-      <div className="md:col-span-7 space-y-5">
-        
-        {/* Eyebrow Label: GitHub-style release badge */}
-        <div className="inline-flex items-center gap-2 text-xs text-[#58a6ff] bg-[#151b23] border border-[#3d444d] rounded-full px-3 py-1 font-semibold">
-          <span className="w-2 h-2 rounded-full bg-[#79c0ff]" />
-          <span>DevSnapz Studio for Student Software Engineers</span>
+    <section className="relative overflow-hidden px-5 pb-16 pt-32 sm:px-8 lg:px-12 lg:pb-20 lg:pt-36">
+      {/* Blueprint sheet texture - fine dot grid, fills the flat cream areas */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: 'radial-gradient(circle, rgba(0,0,0,0.19) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+        }}
+      />
+
+      <div className="relative mx-auto w-full max-w-5xl px-6 py-8 sm:px-10 sm:py-10">
+        <CornerMark className="left-0 top-0 -translate-x-1/2 -translate-y-1/2" />
+        <CornerMark className="right-0 top-0 translate-x-1/2 -translate-y-1/2" />
+        <CornerMark className="bottom-0 left-0 -translate-x-1/2 translate-y-1/2" />
+        <CornerMark className="bottom-0 right-0 translate-x-1/2 translate-y-1/2" />
+
+        <div className="flex items-center justify-center">
+          <span className="text-center font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-black/55">
+            Project collaboration — mapped visually
+          </span>
         </div>
 
-        {/* Large heading */}
-        <h1 className="font-sans font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight text-[#f0f6fc] leading-[1.1]">
-          Where student builders <br />
-          <span className="text-[#58a6ff]">assemble teams.</span>
+        <h1 className="mx-auto mt-12 max-w-4xl text-balance text-center text-[clamp(2.75rem,7vw,5.5rem)] font-medium leading-[0.95] tracking-[-0.04em] text-black">
+          Make the right team{' '}
+          <em className="font-serif font-normal text-[#ff4d00]">click.</em>
         </h1>
 
-        {/* Description */}
-        <p className="text-[#9198a1] text-sm sm:text-base leading-relaxed max-w-[520px]">
-          Discover inspiring student repositories, analyze technical skill gaps, and collaborate on software architectures that matter.
+        <p className="mx-auto mt-8 max-w-2xl text-pretty text-center text-lg leading-relaxed text-black/60">
+          A builder&rsquo;s library for showcasing student software, surfacing
+          missing technical skills, and finding co-builders - from the first
+          idea, to open issues, to the shipped release.
         </p>
 
-        {/* Action Buttons (Primer Buttons) */}
-        <div className="flex flex-wrap items-center gap-3 pt-2">
+        <div className="mt-11 flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-8">
           <Link
             to="/explore"
-            className="text-xs font-semibold bg-[#1f6feb] hover:bg-[#2a7aef] text-white px-5 py-2.5 rounded-md shadow-xs transition-colors flex items-center gap-2"
+            className="rounded-full bg-black px-7 py-3.5 text-sm font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
           >
-            <span>Explore Projects</span>
-            <span>→</span>
+            Start exploring <span className="ml-2">→</span>
           </Link>
-
-          <a
-            href="#how-it-works"
-            onClick={handleHowItWorksClick}
-            className="text-xs font-semibold bg-[#21262d] hover:bg-[#30363d] text-[#f0f6fc] border border-[#3d444d] px-4 py-2.5 rounded-md shadow-xs transition-colors"
-          >
-            How it works
-          </a>
-        </div>
-
-        <div className="text-[11px] text-[#656c76] font-mono pt-1">
-          student project showcases · automated skill-gap matrix · peer collaboration
-        </div>
-      </div>
-
-      {/* RIGHT COLUMN: GitHub Repository Preview Card */}
-      <div className="md:col-span-5">
-        <div className="bg-[#151b23] border border-[#3d444d] rounded-md shadow-2xl p-5 space-y-4">
-          
-          {/* GitHub Repo Card Header */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <RepoIcon className="w-4 h-4 fill-current text-[#9198a1]" />
-                <span className="font-bold text-sm text-[#58a6ff]">
-                  campus-recycling-app
-                </span>
-              </div>
-              <span className="text-[10px] font-mono font-semibold text-[#ff7b72] bg-[rgba(248,81,73,0.15)] border border-[rgba(248,81,73,0.4)] px-2 py-0.2 rounded-full flex items-center gap-1">
-                <ZapIcon className="w-3 h-3 fill-current text-[#ff7b72]" />
-                <span>2 Gaps Open</span>
-              </span>
-            </div>
-
-            <p className="text-xs text-[#9198a1] leading-relaxed mt-1.5">
-              Smart IoT campus recycling bin sensors and real-time student rewards telemetry dashboard.
-            </p>
-
-            {/* GitHub Topic Pills */}
-            <div className="flex flex-wrap gap-1.5 mt-3">
-              {['react', 'postgresql', 'iot-telemetry'].map((tag) => (
-                <span
-                  key={tag}
-                  className="text-[11px] font-semibold bg-[rgba(56,139,253,0.15)] text-[#58a6ff] rounded-full px-2.5 py-0.5"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="border-t border-[#3d444d]" />
-
-          {/* Mini Skill-Gap Visualizer Box inside Hero */}
-          <div className="bg-[#010409] border border-[#3d444d] rounded-md p-3.5 space-y-2 text-xs">
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="text-[#79c0ff] font-semibold flex items-center gap-1">
-                <CheckIcon className="w-3 h-3 fill-current" />
-                <span>Known: React, Node.js</span>
-              </span>
-              <span className="text-[#ff7b72] font-semibold flex items-center gap-1">
-                <ZapIcon className="w-3 h-3 fill-current" />
-                <span>Need: Embedded C++</span>
-              </span>
-            </div>
-            <div className="w-full bg-[#151b23] h-1.5 rounded-full overflow-hidden flex">
-              <div className="bg-[#79c0ff] h-full" style={{ width: '65%' }} />
-              <div className="bg-[#ff7b72] h-full" style={{ width: '35%' }} />
-            </div>
-          </div>
-
-          <div className="pt-1 flex items-center justify-between text-xs">
-            <div className="flex items-center gap-3 text-[#9198a1] font-mono text-[11px]">
-              <span className="flex items-center gap-1">
-                <StarIcon className="w-3.5 h-3.5 fill-current" />
-                <span>42</span>
-              </span>
-              <span className="flex items-center gap-1">
-                <ForkIcon className="w-3.5 h-3.5 fill-current" />
-                <span>9</span>
-              </span>
-              <span>Updated today</span>
-            </div>
-            <Link
-              to="/projects/campus-recycling-app"
-              className="font-semibold text-xs text-[#58a6ff] hover:underline"
+          {onOpenCreateWizard ? (
+            <button
+              type="button"
+              onClick={onOpenCreateWizard}
+              className="text-sm font-semibold text-black/70 underline decoration-black/25 underline-offset-[6px] transition hover:text-black hover:decoration-black"
             >
-              View Project ➔
-            </Link>
-          </div>
+              Publish a showcase
+            </button>
+          ) : (
+            <a
+              href="#how-it-works"
+              className="text-sm font-semibold text-black/70 underline decoration-black/25 underline-offset-[6px] transition hover:text-black hover:decoration-black"
+            >
+              See how matching works
+            </a>
+          )}
+        </div>
 
+        <div className="mx-auto mt-16 grid max-w-3xl grid-cols-1 gap-y-8 border-t border-black/10 pt-10 sm:grid-cols-3 sm:gap-y-0">
+          {[
+            ['Skill-Gap', 'detection matrix'],
+            ['No guesswork', 'role matching'],
+            ['Always', 'open source'],
+          ].map(([stat, label]) => (
+            <div key={stat} className="text-center">
+              <div className="text-xl font-medium tracking-tight text-black">{stat}</div>
+              <div className="mt-1.5 text-[11px] uppercase tracking-[0.16em] text-black/50">
+                {label}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
-
     </section>
   );
 }

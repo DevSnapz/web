@@ -1,23 +1,44 @@
-import React, { useState, useEffect } from 'react';
-import { Routes, Route, useNavigate, Navigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import type { User } from '@supabase/supabase-js';
 import Nav from './components/Nav';
 import Footer from './components/Footer';
+import AuthModal from './components/AuthModal';
+import CreateProjectWizard from './components/CreateProjectWizard';
 
-// Page components
+// Pages
 import HomePage from './pages/HomePage';
 import ExplorePage from './pages/ExplorePage';
 import ProjectDetailPage from './pages/ProjectDetailPage';
 import DashboardPage from './pages/DashboardPage';
 import ProfilePage from './pages/ProfilePage';
 
-// Modals
-import CreateProjectWizard from './components/CreateProjectWizard';
-
-// Data & Types
+// Data, DB & Types
 import { initialProjects } from './data/initialData';
-import { Project, CollaboratorApplication, GuidanceTopic } from './types';
+import { isSupabaseConfigured, signOutUser, supabase } from './lib/supabase';
+import {
+  addGuidanceReplyInDb,
+  addGuidanceTopicInDb,
+  claimIssueInDb,
+  closeIssueInDb,
+  createProjectInDb,
+  fetchApplications,
+  fetchMyProfile,
+  fetchProjects,
+  profileFromAuthUser,
+  sponsorProjectInDb,
+  submitApplicationInDb,
+  toggleStarInDb,
+  updateApplicationStatusInDb,
+  upsertMyProfile,
+} from './lib/db';
+import type {
+  BuilderProfile,
+  CollaboratorApplication,
+  GuidanceTopic,
+  Project,
+} from './types';
 
-// Mock initial applications to seed the dashboard
 const initialAppsSeed: CollaboratorApplication[] = [
   {
     id: 'app-seed-1',
@@ -27,46 +48,41 @@ const initialAppsSeed: CollaboratorApplication[] = [
     applicantName: 'David Miller',
     applicantEmail: 'david.miller@code.io',
     skills: 'React, Tailwind CSS, Framer Motion, Canvas API (3 years)',
-    message: 'Hey Frozen! I have been building multi-agent dashboards and custom layout grids. I would love to help build out the real-time canvas visualization editor.',
+    message:
+      'Hey Frozen! I have been building multi-agent dashboards and custom layout grids. I would love to help build out the real-time canvas visualization editor.',
     status: 'pending',
     appliedAt: '2026-06-12T10:00:00Z',
-  }
+  },
 ];
 
 export default function App() {
   const navigate = useNavigate();
   const [showCreateWizard, setShowCreateWizard] = useState(false);
+  const [authModalReason, setAuthModalReason] = useState<string | null>(null);
 
-  // Core Platform States
-  const [projects, setProjects] = useState<Project[]>([]);
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [currentProfile, setCurrentProfile] = useState<BuilderProfile | null>(null);
+  const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [applications, setApplications] = useState<CollaboratorApplication[]>([]);
 
-  // Initialize data from localStorage or seed files
-  useEffect(() => {
-    // Theme setup
-    try {
-      const savedTheme = localStorage.getItem('theme');
-      if (savedTheme === 'light') document.documentElement.classList.add('light');
-      else if (savedTheme === 'dark') document.documentElement.classList.remove('light');
-      else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-        document.documentElement.classList.add('light');
-      }
-    } catch (e) { /* ignore */ }
-
-    // Projects setup
+  const loadLocalState = useCallback(() => {
     try {
       const savedProjects = localStorage.getItem('devsnapz_projects');
-      if (savedProjects && savedProjects.includes('campus-recycling') && !savedProjects.includes('commit-flow') && !savedProjects.includes('words-museum')) {
+      if (
+        savedProjects &&
+        savedProjects.includes('campus-recycling') &&
+        !savedProjects.includes('commit-flow') &&
+        !savedProjects.includes('words-museum')
+      ) {
         setProjects(JSON.parse(savedProjects));
       } else {
         setProjects(initialProjects);
         localStorage.setItem('devsnapz_projects', JSON.stringify(initialProjects));
       }
-    } catch (e) {
+    } catch {
       setProjects(initialProjects);
     }
 
-    // Applications setup
     try {
       const savedApps = localStorage.getItem('devsnapz_applications');
       if (savedApps) {
@@ -75,33 +91,167 @@ export default function App() {
         setApplications(initialAppsSeed);
         localStorage.setItem('devsnapz_applications', JSON.stringify(initialAppsSeed));
       }
-    } catch (e) {
+    } catch {
       setApplications(initialAppsSeed);
     }
   }, []);
 
-  // Utility helper to persist projects state
-  const saveProjectsToStorage = (updatedProjects: Project[]) => {
+  const refreshFromSupabase = useCallback(
+    async (user: User | null) => {
+      if (!isSupabaseConfigured) {
+        loadLocalState();
+        return;
+      }
+
+      try {
+        const dbProjects = await fetchProjects(user?.id);
+        if (dbProjects && dbProjects.length > 0) {
+          setProjects(dbProjects);
+        } else {
+          setProjects(initialProjects);
+        }
+      } catch {
+        // Fallback cleanly if tables haven't been created yet
+        loadLocalState();
+      }
+
+      if (user) {
+        try {
+          const [prof, dbApps] = await Promise.all([
+            fetchMyProfile(user),
+            fetchApplications(),
+          ]);
+          setCurrentProfile(prof);
+          if (dbApps) setApplications(dbApps);
+        } catch {
+          setCurrentProfile(profileFromAuthUser(user));
+        }
+      } else {
+        setCurrentProfile(null);
+        setApplications([]);
+      }
+    },
+    [loadLocalState]
+  );
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) {
+      loadLocalState();
+      return;
+    }
+
+    let active = true;
+
+    supabase.auth.getUser().then(({ data }) => {
+      if (!active) return;
+      const user = data.user ?? null;
+      setAuthUser(user);
+      refreshFromSupabase(user);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      const user = session?.user ?? null;
+      setAuthUser(user);
+      refreshFromSupabase(user);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [loadLocalState, refreshFromSupabase]);
+
+  const saveProjectsLocal = (updatedProjects: Project[]) => {
     setProjects(updatedProjects);
-    localStorage.setItem('devsnapz_projects', JSON.stringify(updatedProjects));
+    if (!isSupabaseConfigured) {
+      localStorage.setItem('devsnapz_projects', JSON.stringify(updatedProjects));
+    }
   };
 
-  // Utility helper to persist applications state
-  const saveApplicationsToStorage = (updatedApps: CollaboratorApplication[]) => {
+  const saveAppsLocal = (updatedApps: CollaboratorApplication[]) => {
     setApplications(updatedApps);
-    localStorage.setItem('devsnapz_applications', JSON.stringify(updatedApps));
+    if (!isSupabaseConfigured) {
+      localStorage.setItem('devsnapz_applications', JSON.stringify(updatedApps));
+    }
   };
 
-  // Callback: Add new project from creation wizard
-  const handleAddProject = (newProject: Project) => {
+  const openCreateWizard = () => {
+    if (isSupabaseConfigured && !authUser) {
+      setAuthModalReason(
+        'Sign in with GitHub, GitLab, or Bitbucket to publish a new showcase to DevSnapz.'
+      );
+      return;
+    }
+    setShowCreateWizard(true);
+  };
+
+  const handleSignOut = async () => {
+    await signOutUser();
+    setAuthUser(null);
+    setCurrentProfile(null);
+    refreshFromSupabase(null);
+  };
+
+  const handleAddProject = async (newProject: Project) => {
+    if (isSupabaseConfigured && supabase) {
+      if (!authUser) {
+        setAuthModalReason('Sign in with GitHub, GitLab, or Bitbucket to publish a showcase.');
+        return;
+      }
+      await createProjectInDb(newProject, authUser.id);
+      await refreshFromSupabase(authUser);
+      setShowCreateWizard(false);
+      navigate(`/projects/${newProject.id}`);
+      return;
+    }
+
     const updated = [newProject, ...projects];
-    saveProjectsToStorage(updated);
+    saveProjectsLocal(updated);
     setShowCreateWizard(false);
     navigate(`/projects/${newProject.id}`);
   };
 
-  // Callback: Submit collaborator application
-  const handleApplyToCollaborate = (application: {
+  const handleToggleStar = async (projectId: string) => {
+    const target = projects.find((p) => p.id === projectId);
+    if (!target) return;
+    const currentlyStarred = Boolean(target.isStarredByMe);
+
+    if (isSupabaseConfigured && supabase) {
+      if (!authUser) {
+        setAuthModalReason('Sign in with GitHub, GitLab, or Bitbucket to star showcases.');
+        return;
+      }
+      setProjects((prev) =>
+        prev.map((p) =>
+          p.id === projectId
+            ? {
+                ...p,
+                isStarredByMe: !currentlyStarred,
+                starCount: (p.starCount ?? 38) + (currentlyStarred ? -1 : 1),
+              }
+            : p
+        )
+      );
+      await toggleStarInDb(projectId, authUser.id, currentlyStarred);
+      return;
+    }
+
+    const updated = projects.map((p) =>
+      p.id === projectId
+        ? {
+            ...p,
+            isStarredByMe: !currentlyStarred,
+            starCount: (p.starCount ?? 38) + (currentlyStarred ? -1 : 1),
+          }
+        : p
+    );
+    saveProjectsLocal(updated);
+  };
+
+  const handleApplyToCollaborate = async (application: {
     projectId: string;
     roleName: string;
     applicantName: string;
@@ -110,10 +260,31 @@ export default function App() {
     message: string;
   }) => {
     const targetProject = projects.find((p) => p.id === application.projectId);
+    const projectTitle = targetProject ? targetProject.title : 'Project Showcase';
+
+    if (isSupabaseConfigured && supabase) {
+      if (!authUser) {
+        setAuthModalReason('Sign in with GitHub, GitLab, or Bitbucket to apply for an open role.');
+        return;
+      }
+      await submitApplicationInDb({
+        projectId: application.projectId,
+        projectTitle,
+        roleName: application.roleName,
+        applicantId: authUser.id,
+        applicantName: application.applicantName,
+        applicantEmail: application.applicantEmail,
+        skills: application.skills,
+        message: application.message,
+      });
+      await refreshFromSupabase(authUser);
+      return;
+    }
+
     const newApp: CollaboratorApplication = {
       id: `app-${Date.now()}`,
       projectId: application.projectId,
-      projectTitle: targetProject ? targetProject.title : 'Project Showcase',
+      projectTitle,
       roleName: application.roleName,
       applicantName: application.applicantName,
       applicantEmail: application.applicantEmail,
@@ -122,61 +293,90 @@ export default function App() {
       status: 'pending',
       appliedAt: new Date().toISOString(),
     };
-
-    const updated = [newApp, ...applications];
-    saveApplicationsToStorage(updated);
+    saveAppsLocal([newApp, ...applications]);
   };
 
-  // Callback: Approve collaborator application
-  const handleApproveApplication = (appId: string) => {
+  const handleApproveApplication = async (appId: string) => {
+    const targetApp = applications.find((a) => a.id === appId);
+    if (isSupabaseConfigured && supabase && authUser) {
+      await updateApplicationStatusInDb(
+        appId,
+        'approved',
+        targetApp?.projectId,
+        targetApp?.roleName
+      );
+      await refreshFromSupabase(authUser);
+      return;
+    }
+
     const updatedApps = applications.map((app) =>
       app.id === appId ? { ...app, status: 'approved' as const } : app
     );
-    saveApplicationsToStorage(updatedApps);
+    saveAppsLocal(updatedApps);
 
-    // Mark corresponding role in project as filled
-    const targetApp = applications.find((a) => a.id === appId);
     if (targetApp) {
       const updatedProjects = projects.map((p) => {
         if (p.id === targetApp.projectId && p.openRoles) {
-          const updatedRoles = p.openRoles.map((r) =>
-            r.roleName === targetApp.roleName ? { ...r, status: 'filled' as const } : r
-          );
-          return { ...p, openRoles: updatedRoles };
+          return {
+            ...p,
+            openRoles: p.openRoles.map((r) =>
+              r.roleName === targetApp.roleName ? { ...r, status: 'filled' as const } : r
+            ),
+          };
         }
         return p;
       });
-      saveProjectsToStorage(updatedProjects);
+      saveProjectsLocal(updatedProjects);
     }
   };
 
-  // Callback: Decline collaborator application
-  const handleDeclineApplication = (appId: string) => {
-    const updatedApps = applications.map((app) =>
-      app.id === appId ? { ...app, status: 'declined' as const } : app
+  const handleDeclineApplication = async (appId: string) => {
+    if (isSupabaseConfigured && supabase && authUser) {
+      await updateApplicationStatusInDb(appId, 'declined');
+      await refreshFromSupabase(authUser);
+      return;
+    }
+
+    saveAppsLocal(
+      applications.map((app) => (app.id === appId ? { ...app, status: 'declined' as const } : app))
     );
-    saveApplicationsToStorage(updatedApps);
   };
 
-  // Callback: Sponsor a project
-  const handleSponsorProject = (sponsorship: {
+  const handleSponsorProject = async (sponsorship: {
     projectId: string;
     amount: number;
     sponsorName: string;
     message: string;
   }) => {
+    if (isSupabaseConfigured && supabase) {
+      if (!authUser) {
+        setAuthModalReason('Sign in with GitHub, GitLab, or Bitbucket to sponsor a project.');
+        return;
+      }
+      await sponsorProjectInDb({
+        projectId: sponsorship.projectId,
+        sponsorId: authUser.id,
+        sponsorName: sponsorship.sponsorName,
+        amount: sponsorship.amount,
+        message: sponsorship.message,
+      });
+      await refreshFromSupabase(authUser);
+      return;
+    }
+
     const updatedProjects = projects.map((p) => {
       if (p.id === sponsorship.projectId) {
-        const sponsorsList = p.sponsorsList || [];
         const updatedSponsors = [
           {
             name: sponsorship.sponsorName,
-            avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(sponsorship.sponsorName)}`,
+            avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(
+              sponsorship.sponsorName
+            )}`,
             amount: sponsorship.amount,
             message: sponsorship.message || undefined,
             sponsoredAt: new Date().toISOString(),
           },
-          ...sponsorsList,
+          ...(p.sponsorsList || []),
         ];
         return {
           ...p,
@@ -186,109 +386,179 @@ export default function App() {
       }
       return p;
     });
-
-    saveProjectsToStorage(updatedProjects);
+    saveProjectsLocal(updatedProjects);
   };
 
-  // Callback: Ask new guidance question
-  const handleAddGuidanceTopic = (projectId: string, question: string) => {
+  const handleAddGuidanceTopic = async (projectId: string, question: string) => {
+    if (isSupabaseConfigured && supabase) {
+      if (!authUser) {
+        setAuthModalReason('Sign in with GitHub, GitLab, or Bitbucket to ask guidance questions.');
+        return;
+      }
+      await addGuidanceTopicInDb({
+        projectId,
+        authorId: authUser.id,
+        askedBy: currentProfile?.name || currentProfile?.handle || 'Builder',
+        question,
+      });
+      await refreshFromSupabase(authUser);
+      return;
+    }
+
     const updatedProjects = projects.map((p) => {
       if (p.id === projectId) {
-        const topics = p.guidanceTopics || [];
         const newTopic: GuidanceTopic = {
           id: `g-${Date.now()}`,
           question,
-          askedBy: 'Anonymous Dev',
+          askedBy: currentProfile?.name || 'Anonymous Dev',
           askedAt: new Date().toISOString(),
           replies: [],
         };
-        return { ...p, guidanceTopics: [newTopic, ...topics] };
+        return { ...p, guidanceTopics: [newTopic, ...(p.guidanceTopics || [])] };
       }
       return p;
     });
-
-    saveProjectsToStorage(updatedProjects);
+    saveProjectsLocal(updatedProjects);
   };
 
-  // Callback: Post answer reply to guidance topic
-  const handleReplyToGuidance = (projectId: string, topicId: string, replyText: string, isCreatorResponse: boolean = false) => {
+  const handleReplyToGuidance = async (
+    projectId: string,
+    topicId: string,
+    replyText: string,
+    isCreatorResponse: boolean = false
+  ) => {
+    if (isSupabaseConfigured && supabase) {
+      if (!authUser) {
+        setAuthModalReason('Sign in with GitHub, GitLab, or Bitbucket to reply to Q&A threads.');
+        return;
+      }
+      const targetProj = projects.find((p) => p.id === projectId);
+      const isOwner = Boolean(targetProj && targetProj.ownerId === authUser.id);
+      await addGuidanceReplyInDb({
+        topicId,
+        authorId: authUser.id,
+        repliedBy: currentProfile?.handle || currentProfile?.name || 'Builder',
+        replyText,
+        isCreator: isCreatorResponse || isOwner,
+      });
+      await refreshFromSupabase(authUser);
+      return;
+    }
+
     const updatedProjects = projects.map((p) => {
       if (p.id === projectId && p.guidanceTopics) {
-        const updatedTopics = p.guidanceTopics.map((topic) => {
-          if (topic.id === topicId) {
-            const replies = topic.replies || [];
-            const newReply = {
-              id: `r-${Date.now()}`,
-              repliedBy: isCreatorResponse ? p.creatorName : 'Technical Guide',
-              replyText,
-              repliedAt: new Date().toISOString(),
-              isCreator: isCreatorResponse,
-            };
-            return { ...topic, replies: [...replies, newReply] };
-          }
-          return topic;
-        });
-        return { ...p, guidanceTopics: updatedTopics };
+        return {
+          ...p,
+          guidanceTopics: p.guidanceTopics.map((topic) =>
+            topic.id === topicId
+              ? {
+                  ...topic,
+                  replies: [
+                    ...(topic.replies || []),
+                    {
+                      id: `r-${Date.now()}`,
+                      repliedBy: isCreatorResponse ? p.creatorName : 'Technical Guide',
+                      replyText,
+                      repliedAt: new Date().toISOString(),
+                      isCreator: isCreatorResponse,
+                    },
+                  ],
+                }
+              : topic
+          ),
+        };
       }
       return p;
     });
-
-    saveProjectsToStorage(updatedProjects);
+    saveProjectsLocal(updatedProjects);
   };
 
-  // Callback: Claim recommended issue
-  const handleClaimIssue = (projectId: string, issueId: string) => {
-    const updatedProjects = projects.map((p) => {
-      if (p.id === projectId && p.contributeIssues) {
-        const updatedIssues = p.contributeIssues.map((issue) =>
-          issue.id === issueId ? { ...issue, status: 'claimed' as const } : issue
-        );
-        return { ...p, contributeIssues: updatedIssues };
+  const handleClaimIssue = async (projectId: string, issueId: string) => {
+    if (isSupabaseConfigured && supabase) {
+      if (!authUser) {
+        setAuthModalReason('Sign in with GitHub, GitLab, or Bitbucket to claim starter tasks.');
+        return;
       }
-      return p;
-    });
+      await claimIssueInDb(issueId, authUser.id);
+      await refreshFromSupabase(authUser);
+      return;
+    }
 
-    saveProjectsToStorage(updatedProjects);
+    saveProjectsLocal(
+      projects.map((p) =>
+        p.id === projectId && p.contributeIssues
+          ? {
+              ...p,
+              contributeIssues: p.contributeIssues.map((issue) =>
+                issue.id === issueId ? { ...issue, status: 'claimed' as const } : issue
+              ),
+            }
+          : p
+      )
+    );
   };
 
-  // Callback: Close issue
-  const handleCloseIssue = (projectId: string, issueId: string) => {
-    const updatedProjects = projects.map((p) => {
-      if (p.id === projectId && p.contributeIssues) {
-        const updatedIssues = p.contributeIssues.map((issue) =>
-          issue.id === issueId ? { ...issue, status: 'merged' as const } : issue
-        );
-        return { ...p, contributeIssues: updatedIssues };
-      }
-      return p;
-    });
+  const handleCloseIssue = async (projectId: string, issueId: string) => {
+    if (isSupabaseConfigured && supabase && authUser) {
+      await closeIssueInDb(issueId);
+      await refreshFromSupabase(authUser);
+      return;
+    }
 
-    saveProjectsToStorage(updatedProjects);
+    saveProjectsLocal(
+      projects.map((p) =>
+        p.id === projectId && p.contributeIssues
+          ? {
+              ...p,
+              contributeIssues: p.contributeIssues.map((issue) =>
+                issue.id === issueId ? { ...issue, status: 'merged' as const } : issue
+              ),
+            }
+          : p
+      )
+    );
+  };
+
+  const handleSaveProfile = async (updated: BuilderProfile) => {
+    setCurrentProfile(updated);
+    if (isSupabaseConfigured && supabase && authUser) {
+      await upsertMyProfile({ ...updated, id: authUser.id });
+    } else {
+      localStorage.setItem('devsnapz_student_profile', JSON.stringify(updated));
+    }
   };
 
   const pendingAppsCount = applications.filter((app) => app.status === 'pending').length;
 
   return (
-    <div className="min-h-screen font-dmsans text-ink0 bg-bg0 relative flex flex-col justify-between">
-      {/* Noise background overlays */}
-      <div className="glow-orb" />
-      <div className="glow-orb2" />
-
-      {/* Navigation bar */}
+    <div className="relative flex min-h-screen flex-col justify-between bg-[#eee9e3] text-[#050505]">
       <Nav
-        onOpenCreateWizard={() => setShowCreateWizard(true)}
+        onOpenCreateWizard={openCreateWizard}
         pendingNotifications={pendingAppsCount}
+        currentUser={currentProfile}
+        onOpenAuth={() => setAuthModalReason('')}
+        onSignOut={handleSignOut}
       />
 
-      <main className="flex-grow pt-4">
+      <div className="flex-grow">
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route
+            path="/"
+            element={
+              <HomePage
+                projects={projects}
+                applications={applications}
+                onOpenCreateWizard={openCreateWizard}
+              />
+            }
+          />
           <Route
             path="/explore"
             element={
               <ExplorePage
                 projects={projects}
-                onOpenCreateWizard={() => setShowCreateWizard(true)}
+                onOpenCreateWizard={openCreateWizard}
+                onToggleStar={handleToggleStar}
               />
             }
           />
@@ -297,10 +567,15 @@ export default function App() {
             element={
               <ProjectDetailPage
                 projects={projects}
+                currentUser={currentProfile}
+                onOpenAuth={(reason) => setAuthModalReason(reason)}
+                onToggleStar={handleToggleStar}
                 onApplyToCollaborate={handleApplyToCollaborate}
                 onSponsorProject={handleSponsorProject}
                 onAddGuidanceTopic={handleAddGuidanceTopic}
-                onReplyToGuidance={(pId, tId, rTxt) => handleReplyToGuidance(pId, tId, rTxt, false)}
+                onReplyToGuidance={(pId, tId, rTxt) =>
+                  handleReplyToGuidance(pId, tId, rTxt, false)
+                }
                 onClaimIssue={handleClaimIssue}
               />
             }
@@ -311,9 +586,17 @@ export default function App() {
               <DashboardPage
                 projects={projects}
                 applications={applications}
+                currentUser={currentProfile}
+                onOpenAuth={() =>
+                  setAuthModalReason(
+                    'Sign in with GitHub, GitLab, or Bitbucket to review applications in your workspace.'
+                  )
+                }
                 onApproveApplication={handleApproveApplication}
                 onDeclineApplication={handleDeclineApplication}
-                onReplyToGuidance={(pId, tId, rTxt, isC) => handleReplyToGuidance(pId, tId, rTxt, isC)}
+                onReplyToGuidance={(pId, tId, rTxt, isC) =>
+                  handleReplyToGuidance(pId, tId, rTxt, isC)
+                }
                 onCloseIssue={handleCloseIssue}
               />
             }
@@ -324,21 +607,35 @@ export default function App() {
               <ProfilePage
                 projects={projects}
                 applications={applications}
-                onOpenCreateWizard={() => setShowCreateWizard(true)}
+                currentUser={currentProfile}
+                onSaveProfile={handleSaveProfile}
+                onOpenAuth={() =>
+                  setAuthModalReason(
+                    'Connect GitHub, GitLab, or Bitbucket to sync your builder profile with Supabase.'
+                  )
+                }
+                onOpenCreateWizard={openCreateWizard}
               />
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </main>
+      </div>
 
       <Footer />
 
-      {/* Showcase creation form overlay */}
       {showCreateWizard && (
         <CreateProjectWizard
+          currentUser={currentProfile}
           onClose={() => setShowCreateWizard(false)}
           onSubmit={handleAddProject}
+        />
+      )}
+
+      {authModalReason !== null && (
+        <AuthModal
+          reason={authModalReason || undefined}
+          onClose={() => setAuthModalReason(null)}
         />
       )}
     </div>
