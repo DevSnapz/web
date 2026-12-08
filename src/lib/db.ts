@@ -408,6 +408,92 @@ export async function closeIssueInDb(issueId: string) {
   if (error) throw error;
 }
 
+interface ContribPrefsCache {
+  githubUsername?: string;
+  gitlabUsername?: string;
+  showGithubContributions?: boolean;
+  showGitlabContributions?: boolean;
+}
+
+const CONTRIB_PREFS_PREFIX = 'devsnapz_contrib_prefs_';
+
+function readContribPrefs(userId: string): ContribPrefsCache {
+  try {
+    const raw = localStorage.getItem(`${CONTRIB_PREFS_PREFIX}${userId}`);
+    if (raw) return JSON.parse(raw) as ContribPrefsCache;
+  } catch {
+    /* ignore */
+  }
+  return {};
+}
+
+function writeContribPrefs(userId: string, profile: BuilderProfile): void {
+  try {
+    const cache: ContribPrefsCache = {
+      githubUsername: profile.githubUsername ?? '',
+      gitlabUsername: profile.gitlabUsername ?? '',
+      showGithubContributions: profile.showGithubContributions ?? true,
+      showGitlabContributions: profile.showGitlabContributions ?? true,
+    };
+    localStorage.setItem(`${CONTRIB_PREFS_PREFIX}${userId}`, JSON.stringify(cache));
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Extract a clean provider username from a raw `@handle` or full GitHub/GitLab URL. */
+export function parseExternalGitUsername(raw: string, provider: 'github' | 'gitlab'): string {
+  const trimmed = raw.trim().replace(/^@+/, '');
+  if (!trimmed) return '';
+
+  const expectedHost = provider === 'github' ? 'github.com' : 'gitlab.com';
+  const otherHosts = provider === 'github' ? ['gitlab.com', 'bitbucket.org'] : ['github.com', 'bitbucket.org'];
+  const lower = trimmed.toLowerCase();
+
+  if (otherHosts.some((h) => lower.includes(h))) {
+    return '';
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    const escaped = expectedHost.replace('.', '\\.');
+    const urlMatch = trimmed.match(new RegExp(`^https?:\\/\\/(?:www\\.)?${escaped}\\/([^/?#]+)`, 'i'));
+    return urlMatch ? urlMatch[1].replace(/[^a-zA-Z0-9._-]/g, '') : '';
+  }
+
+  if (lower.startsWith(`${expectedHost}/`)) {
+    return trimmed
+      .slice(expectedHost.length + 1)
+      .split(/[/?#\s]/)[0]
+      .replace(/[^a-zA-Z0-9._-]/g, '');
+  }
+
+  return trimmed.split(/[/?#\s]/)[0].replace(/[^a-zA-Z0-9._-]/g, '');
+}
+
+function extractIdentityUsername(
+  user: User,
+  targetProvider: 'github' | 'gitlab'
+): string {
+  const match = user.identities?.find((id) => id.provider === targetProvider);
+  const data = (match?.identity_data || {}) as Record<string, unknown>;
+  const fromIdentity =
+    (typeof data.user_name === 'string' && data.user_name) ||
+    (typeof data.preferred_username === 'string' && data.preferred_username) ||
+    (typeof data.username === 'string' && data.username) ||
+    '';
+  if (fromIdentity) return parseExternalGitUsername(fromIdentity, targetProvider);
+
+  const primary = (user.app_metadata?.provider as string | undefined) || '';
+  if (primary === targetProvider) {
+    const meta = (user.user_metadata || {}) as Record<string, string | undefined>;
+    return parseExternalGitUsername(
+      meta.user_name || meta.preferred_username || meta.nickname || '',
+      targetProvider
+    );
+  }
+  return '';
+}
+
 export function profileFromAuthUser(user: User): BuilderProfile {
   const meta = (user.user_metadata || {}) as Record<string, string | undefined>;
   const providerRaw = (user.app_metadata?.provider as string | undefined) || 'github';
@@ -427,6 +513,10 @@ export function profileFromAuthUser(user: User): BuilderProfile {
         ? `https://bitbucket.org/${handle}`
         : `https://github.com/${handle}`;
 
+  const cached = readContribPrefs(user.id);
+  const detectedGh = extractIdentityUsername(user, 'github');
+  const detectedGl = extractIdentityUsername(user, 'gitlab');
+
   return {
     id: user.id,
     name,
@@ -442,6 +532,10 @@ export function profileFromAuthUser(user: User): BuilderProfile {
     discord: '',
     location: '',
     provider,
+    githubUsername: cached.githubUsername ?? detectedGh,
+    gitlabUsername: cached.gitlabUsername ?? detectedGl,
+    showGithubContributions: cached.showGithubContributions ?? true,
+    showGitlabContributions: cached.showGitlabContributions ?? true,
     availability: 'Available for Hackathons & Projects',
     skills: [],
     learningInterests: [],
@@ -460,6 +554,26 @@ export async function fetchMyProfile(user: User): Promise<BuilderProfile> {
 
   if (error || !data) return fallback;
 
+  const provider: GitOAuthProvider =
+    data.provider === 'gitlab' || data.provider === 'bitbucket' ? data.provider : 'github';
+  const cached = readContribPrefs(user.id);
+  const githubFromUrl = parseExternalGitUsername(data.github_url || '', 'github');
+  const gitlabFromUrl = parseExternalGitUsername(data.github_url || '', 'gitlab');
+
+  const githubUsername =
+    (typeof data.github_username === 'string' && data.github_username) ||
+    cached.githubUsername ||
+    fallback.githubUsername ||
+    githubFromUrl ||
+    '';
+
+  const gitlabUsername =
+    (typeof data.gitlab_username === 'string' && data.gitlab_username) ||
+    cached.gitlabUsername ||
+    fallback.gitlabUsername ||
+    gitlabFromUrl ||
+    '';
+
   return {
     id: data.id,
     name: data.name || fallback.name,
@@ -477,8 +591,17 @@ export async function fetchMyProfile(user: User): Promise<BuilderProfile> {
     portfolio: data.portfolio_url || '',
     discord: '',
     location: data.location || '',
-    provider:
-      data.provider === 'gitlab' || data.provider === 'bitbucket' ? data.provider : 'github',
+    provider,
+    githubUsername,
+    gitlabUsername,
+    showGithubContributions:
+      typeof data.show_github_contributions === 'boolean'
+        ? data.show_github_contributions
+        : (cached.showGithubContributions ?? true),
+    showGitlabContributions:
+      typeof data.show_gitlab_contributions === 'boolean'
+        ? data.show_gitlab_contributions
+        : (cached.showGitlabContributions ?? true),
     availability:
       (data.availability as BuilderProfile['availability']) ||
       'Available for Hackathons & Projects',
@@ -557,7 +680,9 @@ export async function checkHandleAvailability(
 }
 
 export async function upsertMyProfile(profile: BuilderProfile): Promise<void> {
+  writeContribPrefs(profile.id, profile);
   if (!supabase) throw new Error('Supabase is not configured');
+
   const payload = {
     id: profile.id,
     handle: profile.handle.trim().toLowerCase(),
@@ -572,6 +697,10 @@ export async function upsertMyProfile(profile: BuilderProfile): Promise<void> {
     portfolio_url: profile.portfolio,
     github_url: profile.github,
     provider: profile.provider,
+    github_username: profile.githubUsername ?? '',
+    gitlab_username: profile.gitlabUsername ?? '',
+    show_github_contributions: profile.showGithubContributions ?? true,
+    show_gitlab_contributions: profile.showGitlabContributions ?? true,
     availability: profile.availability,
     skills: profile.skills,
     learning_interests: profile.learningInterests,
@@ -580,9 +709,23 @@ export async function upsertMyProfile(profile: BuilderProfile): Promise<void> {
 
   const { error } = await supabase.from('profiles').upsert(payload);
   if (error) {
-    // Gracefully retry if database was initialized before username_set column was added
-    if (error.message && error.message.includes('username_set')) {
-      const { username_set: _omit, ...legacyPayload } = payload;
+    // Gracefully retry if database has not been migrated with newer profile columns yet
+    const msg = error.message || '';
+    if (
+      msg.includes('username_set') ||
+      msg.includes('github_username') ||
+      msg.includes('gitlab_username') ||
+      msg.includes('show_github_contributions') ||
+      msg.includes('show_gitlab_contributions')
+    ) {
+      const {
+        username_set: _u,
+        github_username: _gh,
+        gitlab_username: _gl,
+        show_github_contributions: _sg,
+        show_gitlab_contributions: _sl,
+        ...legacyPayload
+      } = payload;
       const { error: retryErr } = await supabase.from('profiles').upsert(legacyPayload);
       if (retryErr) throw retryErr;
       return;

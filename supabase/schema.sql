@@ -18,6 +18,10 @@ create table if not exists public.profiles (
   portfolio_url text not null default '',
   github_url text not null default '',
   provider text not null default 'github',
+  github_username text not null default '',
+  gitlab_username text not null default '',
+  show_github_contributions boolean not null default true,
+  show_gitlab_contributions boolean not null default true,
   availability text not null default 'Available for Hackathons & Projects',
   skills text[] not null default '{}',
   learning_interests text[] not null default '{}',
@@ -27,6 +31,14 @@ create table if not exists public.profiles (
 
 alter table public.profiles
   add column if not exists username_set boolean not null default false;
+alter table public.profiles
+  add column if not exists github_username text not null default '';
+alter table public.profiles
+  add column if not exists gitlab_username text not null default '';
+alter table public.profiles
+  add column if not exists show_github_contributions boolean not null default true;
+alter table public.profiles
+  add column if not exists show_gitlab_contributions boolean not null default true;
 
 -- 2. PROJECTS
 create table if not exists public.projects (
@@ -470,6 +482,8 @@ begin
     name,
     avatar_url,
     provider,
+    github_username,
+    gitlab_username,
     github_url
   )
   values (
@@ -479,6 +493,8 @@ begin
     display_name,
     avatar,
     oauth_provider,
+    case when oauth_provider = 'github' then base_handle else '' end,
+    case when oauth_provider = 'gitlab' then base_handle else '' end,
     case
       when oauth_provider = 'github' then 'https://github.com/' || base_handle
       when oauth_provider = 'gitlab' then 'https://gitlab.com/' || base_handle
@@ -491,8 +507,26 @@ begin
   return new;
 exception
   when unique_violation then
-    insert into public.profiles (id, handle, username_set, name, avatar_url, provider)
-    values (new.id, base_handle || '-' || left(new.id::text, 4), false, display_name, avatar, oauth_provider)
+    insert into public.profiles (
+      id,
+      handle,
+      username_set,
+      name,
+      avatar_url,
+      provider,
+      github_username,
+      gitlab_username
+    )
+    values (
+      new.id,
+      base_handle || '-' || left(new.id::text, 4),
+      false,
+      display_name,
+      avatar,
+      oauth_provider,
+      case when oauth_provider = 'github' then base_handle else '' end,
+      case when oauth_provider = 'gitlab' then base_handle else '' end
+    )
     on conflict (id) do nothing;
     return new;
 end;

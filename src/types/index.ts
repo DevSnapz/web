@@ -108,6 +108,10 @@ export interface BuilderProfile {
   discord: string;
   location: string;
   provider: GitOAuthProvider;
+  githubUsername?: string;
+  gitlabUsername?: string;
+  showGithubContributions?: boolean;
+  showGitlabContributions?: boolean;
   availability:
     | 'Available for Hackathons & Projects'
     | 'Busy / Focused on Exams'
