@@ -46,6 +46,9 @@ export function SiteFooter({ note }: { note?: React.ReactNode }) {
         </div>
         <span>{note ?? 'Project collaboration, skill-gap matching, and peer mentorship in one place.'}</span>
         <div className="flex items-center gap-4">
+          <Link to="/flows" className="text-[#ff4d00] transition hover:underline">
+            Flow blueprints
+          </Link>
           <a
             href={DEVSNAPZ_REPO_URL}
             target="_blank"
@@ -134,6 +137,11 @@ export function HomeDarkFooter() {
               <li>
                 <Link to="/profile" className="transition hover:text-white">
                   Builder profile
+                </Link>
+              </li>
+              <li>
+                <Link to="/flows" className="transition hover:text-white">
+                  Visual flow blueprints
                 </Link>
               </li>
               <li>

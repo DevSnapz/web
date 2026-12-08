@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import FlowExplainer from './FlowExplainer';
 import { Project } from '../types';
 
 interface ShowcaseFeedProps {
@@ -165,6 +166,12 @@ export default function ShowcaseFeed({
       {/* Cards Section */}
       <section className="border-t border-black/10 bg-white/20 px-5 py-12 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-6xl">
+          <FlowExplainer
+            flowId="discovery-search-filtering"
+            label="Discovery flow"
+            className="mb-8"
+          />
+
           <div className="mb-8 flex items-center justify-between text-xs font-mono uppercase tracking-[0.14em] text-black/45">
             <span>
               {filteredProjects.length} showcase{filteredProjects.length === 1 ? '' : 's'} live

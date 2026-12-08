@@ -153,6 +153,14 @@ export default function CreateProjectWizard({
 
         {/* Form Body */}
         <form onSubmit={handleFinalSubmit} className="max-h-[75vh] space-y-5 overflow-y-auto p-7">
+          <div className="overflow-hidden rounded-xl border border-black/10 bg-white">
+            <img
+              src="/flows/strips/strip-publish.svg"
+              alt="Four-stage publish pipeline: Stack and Slug, Flag Open Roles, Starter Tasks, Live Project Hub"
+              className="block h-auto w-full"
+            />
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase text-black/50">

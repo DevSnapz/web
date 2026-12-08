@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" fill="none" role="img" aria-label="DevSnapz Flow 02: Exploded 3-layer wizard stack feeding an atomic dispatcher hub into 4 database tables and live project hub">
+  <defs>
+    <pattern id="bp-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.9" fill="#050505" fill-opacity="0.14"/>
+    </pattern>
+    <style>
+      .sans { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+
+      @keyframes dashRun { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+      @keyframes beaconPing { 0% { transform: scale(0.95); opacity: 0.65; } 70% { transform: scale(1.75); opacity: 0; } 100% { transform: scale(1.75); opacity: 0; } }
+      @keyframes dotBreathe { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.16); opacity: 1; } }
+      @keyframes hubSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes popTarget { 0%, 70%, 100% { transform: scale(1); } 85% { transform: scale(1.03); } }
+
+      .dash-run    { stroke-dasharray: 4 4; animation: dashRun 1.1s linear infinite; }
+      .beacon-ring { transform-box: fill-box; transform-origin: center; animation: beaconPing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .logo-dot    { transform-box: fill-box; transform-origin: center; animation: dotBreathe 3.2s ease-in-out infinite; }
+      .hub-orbit   { transform-box: fill-box; transform-origin: center; animation: hubSpin 18s linear infinite; }
+      .live-pop    { transform-box: fill-box; transform-origin: center; animation: popTarget 5s ease-in-out infinite; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .dash-run, .beacon-ring, .logo-dot, .hub-orbit, .live-pop { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="640" rx="20" fill="#EEE9E3"/>
+  <rect width="1200" height="640" rx="20" fill="url(#bp-dots)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="638.5" rx="19.25" stroke="#050505" stroke-opacity="0.14" stroke-width="1.5"/>
+
+  <g stroke="#050505" stroke-opacity="0.3" stroke-width="1.25" stroke-linecap="round">
+    <path d="M16 22 H28 M22 16 V28"/>
+    <path d="M1172 22 H1184 M1178 16 V28"/>
+    <path d="M16 618 H28 M22 612 V624"/>
+    <path d="M1172 618 H1184 M1178 612 V624"/>
+  </g>
+
+  <g transform="translate(48, 40) scale(0.95)">
+    <path
+      d="M19.5 7.5 C16.0 13.0, 11.5 20.5, 8.8 25.8 C7.6 28.0, 9.4 28.8, 11.8 26.4 C15.4 22.6, 19.2 17.6, 22.2 14.8 C24.0 13.0, 24.6 14.8, 22.6 18.4 C20.4 22.2, 18.6 25.4, 19.2 27.0 C19.8 28.5, 22.2 27.2, 24.4 24.2 C26.6 21.2, 28.6 19.2, 30.2 19.8 C31.8 20.4, 30.2 24.8, 32.0 26.6 C33.2 27.8, 35.0 27.0, 36.2 25.5"
+      stroke="#050505" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"
+    />
+    <circle cx="35.8" cy="11.2" r="3.4" fill="#ff4d00" class="logo-dot"/>
+  </g>
+  <text x="104" y="57" class="sans" font-size="21" font-weight="800" letter-spacing="-0.4" fill="#050505">Publish Wizard &amp; Multi-Table Fan-Out</text>
+  <text x="104" y="76" class="mono" font-size="11" font-weight="600" letter-spacing="0.8" fill="#050505" fill-opacity="0.58">3-LAYER MODAL INPUT · ATOMIC DISPATCHER HUB · 4-TABLE FAN-OUT · LIVE ROUTE REDIRECT</text>
+
+  <rect x="960" y="41" width="192" height="32" rx="16" fill="#050505"/>
+  <circle cx="980" cy="57" r="6" stroke="#ff4d00" stroke-width="1.5" class="beacon-ring"/>
+  <circle cx="980" cy="57" r="3.2" fill="#ff4d00"/>
+  <text x="996" y="61" class="mono" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#EEE9E3">FLOW 02 · PUBLISH</text>
+
+  <line x1="48" y1="102" x2="1152" y2="102" stroke="#050505" stroke-opacity="0.12" stroke-width="1"/>
+
+  <!-- LEFT: EXPLODED 3-LAYER WIZARD STACK -->
+  <!-- Layer 1 -->
+  <rect x="48" y="124" width="318" height="122" rx="16" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16" stroke-width="1.5"/>
+  <rect x="66" y="140" width="54" height="18" rx="9" fill="#050505"/>
+  <text x="93" y="152" text-anchor="middle" class="mono" font-size="8.5" font-weight="700" fill="#d9ff63">LAYER 1</text>
+  <text x="130" y="153" class="mono" font-size="11" font-weight="700" fill="#050505">METADATA &amp; SLUGIFIER</text>
+  <text x="66" y="178" class="sans" font-size="12" font-weight="700" fill="#050505">Campus Telemetry Grid</text>
+  <text x="66" y="196" class="mono" font-size="9.2" fill="#ff4d00">id: campus-telemetry-grid</text>
+  <rect x="66" y="208" width="52" height="20" rx="6" fill="#EEE9E3"/>
+  <text x="92" y="221" text-anchor="middle" class="mono" font-size="8.8" fill="#050505">React</text>
+  <rect x="124" y="208" width="70" height="20" rx="6" fill="#EEE9E3"/>
+  <text x="159" y="221" text-anchor="middle" class="mono" font-size="8.8" fill="#050505">TypeScript</text>
+  <rect x="200" y="208" width="90" height="20" rx="6" fill="#EEE9E3"/>
+  <text x="245" y="221" text-anchor="middle" class="mono" font-size="8.8" fill="#050505">GitHub + Demo</text>
+
+  <!-- Layer 2 -->
+  <rect x="68" y="262" width="318" height="122" rx="16" fill="#F7F3EE" stroke="#ff4d00" stroke-opacity="0.45" stroke-width="1.5"/>
+  <rect x="86" y="278" width="54" height="18" rx="9" fill="#ff4d00"/>
+  <text x="113" y="290" text-anchor="middle" class="mono" font-size="8.5" font-weight="700" fill="#FFFFFF">LAYER 2</text>
+  <text x="150" y="291" class="mono" font-size="11" font-weight="700" fill="#050505">OPEN ROLES BUILDER</text>
+  <rect x="86" y="306" width="282" height="34" rx="8" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.1"/>
+  <text x="98" y="327" class="sans" font-size="11" font-weight="700" fill="#050505">Backend Telemetry Dev</text>
+  <text x="272" y="327" class="mono" font-size="9" font-weight="700" fill="#ff4d00">Go, Timescale</text>
+  <text x="86" y="364" class="mono" font-size="9" fill="#050505" fill-opacity="0.62">Sets helpNeeded.collaborate = true automatically</text>
+
+  <!-- Layer 3 -->
+  <rect x="88" y="400" width="318" height="124" rx="16" fill="#050505"/>
+  <rect x="106" y="416" width="54" height="18" rx="9" fill="#d9ff63"/>
+  <text x="133" y="428" text-anchor="middle" class="mono" font-size="8.5" font-weight="700" fill="#050505">LAYER 3</text>
+  <text x="170" y="429" class="mono" font-size="11" font-weight="700" fill="#EEE9E3">ISSUES &amp; DEFAULT TIERS</text>
+  <text x="106" y="458" class="sans" font-size="11" fill="#EEE9E3">+ Starter Task: “Add sensor chart filter” (easy)</text>
+  <text x="106" y="480" class="mono" font-size="9.5" fill="#ff8051">+ Tiers: $5 Coffee · $25 Infra Supporter</text>
+  <rect x="106" y="492" width="160" height="20" rx="10" fill="#d9ff63"/>
+  <text x="186" y="505" text-anchor="middle" class="mono" font-size="8.8" font-weight="700" fill="#050505">PUBLISH SHOWCASE →</text>
+
+  <!-- Converging Bezier Arrows from 3 layers into Center Hub (540, 324) -->
+  <g stroke="#ff4d00" stroke-width="1.8" fill="none">
+    <path d="M366 185 C430 185, 430 296, 476 314" class="dash-run"/>
+    <path d="M386 323 L474 323" class="dash-run"/>
+    <path d="M406 462 C445 462, 445 352, 476 334" class="dash-run"/>
+  </g>
+
+  <!-- CENTER: ATOMIC DISPATCHER HUB -->
+  <circle cx="546" cy="324" r="76" stroke="#ff4d00" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="6 5" class="hub-orbit"/>
+  <circle cx="546" cy="324" r="62" fill="#050505"/>
+  <circle cx="546" cy="324" r="56" stroke="#d9ff63" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="546" y="312" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#ff8051">DISPATCHER</text>
+  <text x="546" y="330" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#EEE9E3">createProject</text>
+  <text x="546" y="346" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#d9ff63">InDb()</text>
+
+  <!-- Fan-Out Curves from Hub (610, 324) to 4 Parallel Postgres Tables -->
+  <g stroke="#ff4d00" stroke-width="1.8" fill="none">
+    <path d="M610 304 C648 280, 644 166, 688 166" class="dash-run"/>
+    <path d="M612 316 C648 308, 648 258, 688 258" class="dash-run"/>
+    <path d="M612 332 C648 340, 648 350, 688 350" class="dash-run"/>
+    <path d="M610 344 C648 370, 644 442, 688 442" class="dash-run"/>
+  </g>
+
+  <!-- 4 STACKED TABLE WRITE BLOCKS -->
+  <g>
+    <rect x="692" y="132" width="218" height="68" rx="12" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16"/>
+    <text x="708" y="154" class="mono" font-size="9.5" font-weight="700" fill="#ff4d00">1. PUBLIC.PROJECTS</text>
+    <text x="708" y="172" class="mono" font-size="9" fill="#050505">owner_id = authUser.id</text>
+    <text x="708" y="187" class="mono" font-size="8.5" fill="#050505" fill-opacity="0.55">base_star_count: 1</text>
+
+    <rect x="692" y="224" width="218" height="68" rx="12" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16"/>
+    <text x="708" y="246" class="mono" font-size="9.5" font-weight="700" fill="#050505">2. PUBLIC.OPEN_ROLES</text>
+    <text x="708" y="264" class="mono" font-size="9" fill="#050505" fill-opacity="0.75">role_name + skills_needed[]</text>
+    <text x="708" y="279" class="mono" font-size="8.5" fill="#ff4d00">FK → project_id (cascade)</text>
+
+    <rect x="692" y="316" width="218" height="68" rx="12" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16"/>
+    <text x="708" y="338" class="mono" font-size="9.5" font-weight="700" fill="#050505">3. CONTRIBUTE_ISSUES</text>
+    <text x="708" y="356" class="mono" font-size="9" fill="#050505" fill-opacity="0.75">title + difficulty + status</text>
+    <text x="708" y="371" class="mono" font-size="8.5" fill="#050505" fill-opacity="0.55">Ready for first PR claim</text>
+
+    <rect x="692" y="408" width="218" height="68" rx="12" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16"/>
+    <text x="708" y="430" class="mono" font-size="9.5" font-weight="700" fill="#050505">4. SPONSORSHIP_TIERS</text>
+    <text x="708" y="448" class="mono" font-size="9" fill="#050505" fill-opacity="0.75">${project.id}-t-1 / t-2</text>
+    <text x="708" y="463" class="mono" font-size="8.5" fill="#050505" fill-opacity="0.55">Seeded $5 &amp; $25 tiers</text>
+
+    <!-- LocalStorage Note -->
+    <rect x="692" y="488" width="218" height="36" rx="10" fill="#FFF4EF" stroke="#ff4d00" stroke-dasharray="3 2"/>
+    <text x="801" y="510" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#ff4d00">Offline? → devsnapz_projects</text>
+  </g>
+
+  <!-- Converge to Live Route -->
+  <g stroke="#050505" stroke-width="1.6" fill="none">
+    <path d="M910 166 C936 166, 932 300, 956 308"/>
+    <path d="M910 258 H954"/>
+    <path d="M910 350 H954"/>
+    <path d="M910 442 C936 442, 932 340, 956 332"/>
+  </g>
+
+  <!-- RIGHT: LIVE ROUTE RESULT -->
+  <g class="live-pop">
+    <rect x="958" y="182" width="194" height="294" rx="18" fill="#d9ff63" stroke="#050505" stroke-width="1.6"/>
+    <rect x="976" y="202" width="84" height="22" rx="11" fill="#050505"/>
+    <text x="1018" y="217" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#d9ff63">LIVE ROUTE</text>
+    <text x="976" y="252" class="sans" font-size="16" font-weight="800" fill="#050505">/projects/</text>
+    <text x="976" y="272" class="mono" font-size="11" font-weight="700" fill="#050505">:projectId</text>
+
+    <line x1="976" y1="292" x2="1134" y2="292" stroke="#050505" stroke-opacity="0.18"/>
+    <text x="976" y="316" class="sans" font-size="11.5" font-weight="700" fill="#050505">✓ Skill Matrix Live</text>
+    <text x="976" y="340" class="sans" font-size="11.5" font-weight="700" fill="#050505">✓ In /explore Grid</text>
+    <text x="976" y="364" class="sans" font-size="11.5" font-weight="700" fill="#050505">✓ Pinned on /profile</text>
+    <text x="976" y="388" class="sans" font-size="11.5" font-weight="700" fill="#050505">✓ Ready for Applies</text>
+
+    <rect x="976" y="414" width="158" height="42" rx="10" fill="#050505"/>
+    <text x="1055" y="432" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#ff8051">navigate()</text>
+    <text x="1055" y="446" text-anchor="middle" class="mono" font-size="8.5" fill="#EEE9E3">Wizard auto-closes</text>
+  </g>
+
+  <rect x="48" y="556" width="1104" height="48" rx="12" fill="#050505"/>
+  <text x="70" y="584" class="mono" font-size="11" font-weight="700" letter-spacing="1" fill="#ff4d00">WIZARD</text>
+  <line x1="134" y1="570" x2="134" y2="590" stroke="#EEE9E3" stroke-opacity="0.22" stroke-width="1"/>
+  <text x="150" y="584" class="mono" font-size="11.5" font-weight="500" fill="#EEE9E3">CreateProjectWizard.tsx  ·  handleAddProject()  ·  createProjectInDb()  ·  4 Postgres inserts</text>
+  <circle cx="944" cy="580" r="3.5" fill="#d9ff63"/>
+  <text x="956" y="584" class="mono" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#EEE9E3" fill-opacity="0.72">INSTANT HUB REDIRECT</text>
+</svg>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import FlowExplainer from './FlowExplainer';
 import { isSupabaseConfigured } from '../lib/supabase';
 import type { BuilderProfile, CollaboratorApplication, Project } from '../types';
 
@@ -116,12 +117,20 @@ export default function CreatorDashboard({
                 >
                   Builder profile →
                 </Link>
+                <Link
+                  to="/flows?flow=supabase-rls-fallback"
+                  className="block rounded-xl px-3 py-2 font-medium text-[#ff4d00] transition hover:bg-white"
+                >
+                  RLS &amp; schema blueprint →
+                </Link>
               </div>
             </div>
           </aside>
 
           {/* Main Queue */}
           <div className="space-y-6 md:col-span-8 lg:col-span-9">
+            <FlowExplainer flowId="collaborator-application-queue" label="Queue & RLS flow" />
+
             <div className="flex items-center justify-between border-b border-black/10 pb-4">
               <h2 className="text-xl font-semibold tracking-tight text-black">
                 Incoming collaboration applications

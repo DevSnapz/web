@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 108" width="760" height="108" fill="none" role="img" aria-label="Inline milestones backing flow: Choose tier or custom USD to sponsor ledger insert to live progress bar">
+  <defs>
+    <style>
+      .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+      .sans { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+      @keyframes runDash { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
+      .s-dash { stroke-dasharray: 4 3; animation: runDash 1s linear infinite; }
+      @media (prefers-reduced-motion: reduce) { .s-dash { animation: none !important; } }
+    </style>
+  </defs>
+  <rect width="760" height="108" rx="14" fill="#F7F3EE" stroke="#050505" stroke-opacity="0.14"/>
+  <text x="18" y="23" class="mono" font-size="8.8" font-weight="700" letter-spacing="0.9" fill="#ff4d00">INFRASTRUCTURE FUNDING &amp; SPONSOR LEDGER</text>
+
+  <rect x="18" y="40" width="180" height="46" rx="10" fill="#FFFFFF" stroke="#ff4d00" stroke-opacity="0.45"/>
+  <text x="108" y="59" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#050505">$ Tier or Custom</text>
+  <text x="108" y="75" text-anchor="middle" class="mono" font-size="8" fill="#ff4d00">amount &gt; 0 + note</text>
+
+  <line x1="198" y1="63" x2="236" y2="63" stroke="#ff4d00" stroke-width="1.8" class="s-dash"/>
+
+  <rect x="240" y="40" width="194" height="46" rx="10" fill="#050505"/>
+  <text x="337" y="59" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#d9ff63">public.sponsors</text>
+  <text x="337" y="75" text-anchor="middle" class="mono" font-size="8" fill="#EEE9E3">sponsor_id = auth.uid()</text>
+
+  <line x1="434" y1="63" x2="472" y2="63" stroke="#ff4d00" stroke-width="1.8" class="s-dash"/>
+
+  <rect x="476" y="40" width="266" height="46" rx="10" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16"/>
+  <text x="492" y="57" class="mono" font-size="9" font-weight="700" fill="#050505">fundingRaised + sum(sponsors)</text>
+  <rect x="492" y="66" width="234" height="8" rx="4" fill="#EEE9E3"/>
+  <rect x="492" y="66" width="142" height="8" rx="4" fill="#ff4d00"/>
+</svg>

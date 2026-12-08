@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" fill="none" role="img" aria-label="DevSnapz Flow 08: Branching Q and A conversation tree with Maintainer badge verification turning questions into permanent hub docs">
+  <defs>
+    <pattern id="bp-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.9" fill="#050505" fill-opacity="0.14"/>
+    </pattern>
+    <style>
+      .sans { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+
+      @keyframes treeDash { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+      @keyframes beaconPing { 0% { transform: scale(0.95); opacity: 0.65; } 70% { transform: scale(1.75); opacity: 0; } 100% { transform: scale(1.75); opacity: 0; } }
+      @keyframes dotBreathe { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.16); opacity: 1; } }
+      @keyframes badgeGlow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+      .tree-dash   { stroke-dasharray: 4 4; animation: treeDash 1.1s linear infinite; }
+      .beacon-ring { transform-box: fill-box; transform-origin: center; animation: beaconPing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .logo-dot    { transform-box: fill-box; transform-origin: center; animation: dotBreathe 3.2s ease-in-out infinite; }
+      .maint-badge { transform-box: fill-box; transform-origin: center; animation: badgeGlow 2.8s ease-in-out infinite; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .tree-dash, .beacon-ring, .logo-dot, .maint-badge { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="640" rx="20" fill="#EEE9E3"/>
+  <rect width="1200" height="640" rx="20" fill="url(#bp-dots)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="638.5" rx="19.25" stroke="#050505" stroke-opacity="0.14" stroke-width="1.5"/>
+
+  <g stroke="#050505" stroke-opacity="0.3" stroke-width="1.25" stroke-linecap="round">
+    <path d="M16 22 H28 M22 16 V28"/>
+    <path d="M1172 22 H1184 M1178 16 V28"/>
+    <path d="M16 618 H28 M22 612 V624"/>
+    <path d="M1172 618 H1184 M1178 612 V624"/>
+  </g>
+
+  <g transform="translate(48, 40) scale(0.95)">
+    <path
+      d="M19.5 7.5 C16.0 13.0, 11.5 20.5, 8.8 25.8 C7.6 28.0, 9.4 28.8, 11.8 26.4 C15.4 22.6, 19.2 17.6, 22.2 14.8 C24.0 13.0, 24.6 14.8, 22.6 18.4 C20.4 22.2, 18.6 25.4, 19.2 27.0 C19.8 28.5, 22.2 27.2, 24.4 24.2 C26.6 21.2, 28.6 19.2, 30.2 19.8 C31.8 20.4, 30.2 24.8, 32.0 26.6 C33.2 27.8, 35.0 27.0, 36.2 25.5"
+      stroke="#050505" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"
+    />
+    <circle cx="35.8" cy="11.2" r="3.4" fill="#ff4d00" class="logo-dot"/>
+  </g>
+  <text x="104" y="57" class="sans" font-size="21" font-weight="800" letter-spacing="-0.4" fill="#050505">Guidance Thread Tree &amp; Knowledge Base</text>
+  <text x="104" y="76" class="mono" font-size="11" font-weight="600" letter-spacing="0.8" fill="#050505" fill-opacity="0.58">BRANCHING THREAD SPINE · OWNER VERIFICATION GATE · PERMANENT PROJECT ARCHITECTURE DOCS</text>
+
+  <rect x="960" y="41" width="192" height="32" rx="16" fill="#050505"/>
+  <circle cx="980" cy="57" r="6" stroke="#ff4d00" stroke-width="1.5" class="beacon-ring"/>
+  <circle cx="980" cy="57" r="3.2" fill="#ff4d00"/>
+  <text x="996" y="61" class="mono" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#EEE9E3">FLOW 08 · THREADS</text>
+
+  <line x1="48" y1="102" x2="1152" y2="102" stroke="#050505" stroke-opacity="0.12" stroke-width="1"/>
+
+  <!-- LEFT / CENTER: BRANCHING CONVERSATION TREE -->
+  <rect x="48" y="120" width="702" height="416" rx="18" fill="#F7F3EE" stroke="#050505" stroke-opacity="0.14" stroke-width="1.5"/>
+
+  <!-- Root Question Node -->
+  <rect x="72" y="138" width="654" height="80" rx="14" fill="#FFFFFF" stroke="#050505" stroke-width="1.6"/>
+  <rect x="90" y="152" width="136" height="20" rx="10" fill="#050505"/>
+  <text x="158" y="165" text-anchor="middle" class="mono" font-size="8.8" font-weight="700" fill="#EEE9E3">ROOT QUESTION TOPIC</text>
+  <text x="242" y="166" class="mono" font-size="9.5" fill="#ff4d00" font-weight="700">guidance_topics · asked_by: @alex-dev</text>
+  <text x="90" y="196" class="sans" font-size="13" font-weight="700" fill="#050505">“How should we handle timezone conversions across student cohorts?”</text>
+
+  <!-- Vertical Branching Spine -->
+  <line x1="112" y1="218" x2="112" y2="480" stroke="#ff4d00" stroke-width="2.4" class="tree-dash"/>
+
+  <!-- Branch 1: Peer Reply -->
+  <path d="M112 272 H152" stroke="#ff4d00" stroke-width="2"/>
+  <circle cx="112" cy="272" r="5" fill="#FFFFFF" stroke="#ff4d00" stroke-width="2"/>
+  <rect x="156" y="236" width="570" height="72" rx="12" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.14"/>
+  <text x="176" y="258" class="mono" font-size="9.5" font-weight="700" fill="#050505">@maya-patel (Peer Contributor)</text>
+  <text x="706" y="258" text-anchor="end" class="mono" font-size="8.8" fill="#050505" fill-opacity="0.5">is_creator: false</text>
+  <text x="176" y="284" class="sans" font-size="11.5" fill="#050505" fill-opacity="0.78">“Store ISO-8601 UTC strings in PostgreSQL and format locally in browser.”</text>
+
+  <!-- Branch 2: Owner Verification Gate + Verified Reply -->
+  <path d="M112 374 H152" stroke="#ff4d00" stroke-width="2"/>
+  <circle cx="112" cy="374" r="5" fill="#d9ff63" stroke="#050505" stroke-width="2"/>
+  <rect x="156" y="324" width="570" height="106" rx="12" fill="#050505"/>
+  <text x="176" y="346" class="mono" font-size="9.5" font-weight="700" fill="#ff8051">@davidmiller-dev</text>
+
+  <g class="maint-badge">
+    <rect x="304" y="332" width="104" height="20" rx="10" fill="#d9ff63"/>
+    <text x="356" y="345.5" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#050505">Maintainer ✓</text>
+  </g>
+  <text x="706" y="346" text-anchor="end" class="mono" font-size="8.8" fill="#d9ff63">ownerId === authUser.id</text>
+
+  <text x="176" y="376" class="sans" font-size="11.5" fill="#EEE9E3">“Confirmed! Use Intl.DateTimeFormat().resolvedOptions().timeZone</text>
+  <text x="176" y="394" class="sans" font-size="11.5" fill="#EEE9E3">inside StudyCalendar.tsx and pass IANA zone to FastAPI.”</text>
+  <text x="176" y="416" class="mono" font-size="8.8" fill="#EEE9E3" fill-opacity="0.6">is_creator = true persisted in public.guidance_replies</text>
+
+  <!-- Branch 3: Live Reply Composer -->
+  <path d="M112 480 H152" stroke="#050505" stroke-opacity="0.3" stroke-width="2"/>
+  <circle cx="112" cy="480" r="4" fill="#050505"/>
+  <rect x="156" y="452" width="570" height="58" rx="29" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16"/>
+  <text x="184" y="486" class="sans" font-size="11.5" fill="#050505" fill-opacity="0.45">Reply with architectural guidance…</text>
+  <rect x="614" y="464" width="96" height="34" rx="17" fill="#050505"/>
+  <text x="662" y="485" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#EEE9E3">REPLY →</text>
+
+  <!-- Connector to Right Comparison -->
+  <line x1="750" y1="328" x2="788" y2="328" stroke="#ff4d00" stroke-width="2" class="tree-dash"/>
+  <path d="M784 323 L792 328 L784 333" stroke="#ff4d00" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- RIGHT: WHY NOT CHAT VS PERMANENT DOCS -->
+  <rect x="794" y="120" width="358" height="176" rx="16" fill="#FFF4EF" stroke="#ff4d00" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="816" y="148" class="mono" font-size="9.5" font-weight="700" fill="#ff4d00">REPLACES EPHEMERAL DMs</text>
+  <text x="816" y="176" class="sans" font-size="15" font-weight="800" fill="#050505">Why not Discord threads?</text>
+  <text x="816" y="204" class="sans" font-size="11.5" fill="#050505" fill-opacity="0.72">× Design answers bury in chat scrollback</text>
+  <text x="816" y="228" class="sans" font-size="11.5" fill="#050505" fill-opacity="0.72">× New contributors repeat the same questions</text>
+  <text x="816" y="252" class="sans" font-size="11.5" fill="#050505" fill-opacity="0.72">× No visual distinction for repo owners</text>
+
+  <rect x="794" y="314" width="358" height="222" rx="16" fill="#d9ff63" stroke="#050505" stroke-width="1.6"/>
+  <text x="816" y="344" class="mono" font-size="9.5" font-weight="700" fill="#050505">HUB ARCHITECTURE KNOWLEDGE</text>
+  <text x="816" y="372" class="sans" font-size="16" font-weight="800" fill="#050505">Permanent Q&amp;A Ledger</text>
+  <text x="816" y="402" class="sans" font-size="11.5" font-weight="600" fill="#050505">✓ Lives directly on /projects/:id</text>
+  <text x="816" y="426" class="sans" font-size="11.5" font-weight="600" fill="#050505">✓ Sorted chronologically for readability</text>
+  <text x="816" y="450" class="sans" font-size="11.5" font-weight="600" fill="#050505">✓ Auto-verified Maintainer badge</text>
+  <rect x="816" y="472" width="314" height="42" rx="10" fill="#050505"/>
+  <text x="973" y="497" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#d9ff63">guidance_topics + guidance_replies</text>
+
+  <rect x="48" y="556" width="1104" height="48" rx="12" fill="#050505"/>
+  <text x="70" y="584" class="mono" font-size="11" font-weight="700" letter-spacing="1" fill="#ff4d00">GUIDANCE</text>
+  <line x1="148" y1="570" x2="148" y2="590" stroke="#EEE9E3" stroke-opacity="0.22" stroke-width="1"/>
+  <text x="164" y="584" class="mono" font-size="11.5" font-weight="500" fill="#EEE9E3">ProjectDetailPage.tsx (Q&amp;A Tab) · addGuidanceTopicInDb() · addGuidanceReplyInDb()</text>
+  <circle cx="944" cy="580" r="3.5" fill="#d9ff63"/>
+  <text x="956" y="584" class="mono" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#EEE9E3" fill-opacity="0.72">PERMANENT ONBOARDING DOCS</text>
+</svg>

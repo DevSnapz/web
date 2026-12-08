@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const visualSteps = [
   {
@@ -255,6 +256,17 @@ export default function HeroVisual() {
         <p className="mt-2 min-h-[54px] text-xs leading-relaxed text-black/65 transition-all duration-300">
           {currentStep.description}
         </p>
+        <div className="mt-3 flex items-center justify-between border-t border-black/10 pt-3">
+          <span className="font-mono text-[9px] text-black/45">
+            {currentIndex + 1} / {visualSteps.length} live interactive schematics
+          </span>
+          <Link
+            to="/flows"
+            className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#ff4d00] hover:underline"
+          >
+            All 12 SVG blueprints →
+          </Link>
+        </div>
       </div>
     </div>
   );

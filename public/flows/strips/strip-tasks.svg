@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 108" width="760" height="108" fill="none" role="img" aria-label="Inline starter tasks state machine: Open to RLS-claimed to Merged">
+  <defs>
+    <style>
+      .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+      .sans { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+      @keyframes runDash { from { stroke-dashoffset: 14; } to { stroke-dashoffset: 0; } }
+      .t-dash { stroke-dasharray: 4 3; animation: runDash 1s linear infinite; }
+      @media (prefers-reduced-motion: reduce) { .t-dash { animation: none !important; } }
+    </style>
+  </defs>
+  <rect width="760" height="108" rx="14" fill="#F7F3EE" stroke="#050505" stroke-opacity="0.14"/>
+  <text x="18" y="23" class="mono" font-size="8.8" font-weight="700" letter-spacing="0.9" fill="#ff4d00">STARTER ISSUE STATE MACHINE (CONCURRENCY SAFE)</text>
+
+  <rect x="18" y="40" width="168" height="46" rx="23" fill="#FFFFFF" stroke="#050505" stroke-width="1.6"/>
+  <text x="102" y="59" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#050505">01 · OPEN</text>
+  <text x="102" y="74" text-anchor="middle" class="mono" font-size="8" fill="#050505" fill-opacity="0.58">good first issue</text>
+
+  <line x1="186" y1="63" x2="278" y2="63" stroke="#ff4d00" stroke-width="1.8" class="t-dash"/>
+  <text x="232" y="54" text-anchor="middle" class="mono" font-size="8" font-weight="700" fill="#ff4d00">Claim (RLS)</text>
+
+  <rect x="282" y="40" width="184" height="46" rx="23" fill="#FFF4EF" stroke="#ff4d00" stroke-width="1.6"/>
+  <text x="374" y="59" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ff4d00">02 · CLAIMED</text>
+  <text x="374" y="74" text-anchor="middle" class="mono" font-size="8" fill="#050505" fill-opacity="0.65">claimed_by = uid</text>
+
+  <line x1="466" y1="63" x2="558" y2="63" stroke="#050505" stroke-width="1.8" class="t-dash"/>
+  <text x="512" y="54" text-anchor="middle" class="mono" font-size="8" font-weight="700" fill="#050505">PR Merged</text>
+
+  <rect x="562" y="40" width="180" height="46" rx="23" fill="#d9ff63" stroke="#050505" stroke-width="1.6"/>
+  <text x="652" y="59" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#050505">✓ 03 · MERGED</text>
+  <text x="652" y="74" text-anchor="middle" class="mono" font-size="8" fill="#050505" fill-opacity="0.72">closeIssueInDb()</text>
+</svg>

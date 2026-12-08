@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" fill="none" role="img" aria-label="DevSnapz Flow 01: Sequence diagram of Git OAuth PKCE authentication, Postgres handle_new_user trigger, and localStorage fallback">
+  <defs>
+    <pattern id="bp-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.9" fill="#050505" fill-opacity="0.14"/>
+    </pattern>
+    <style>
+      .sans { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+
+      @keyframes msgFlow { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+      @keyframes beaconPing { 0% { transform: scale(0.95); opacity: 0.65; } 70% { transform: scale(1.75); opacity: 0; } 100% { transform: scale(1.75); opacity: 0; } }
+      @keyframes dotBreathe { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.16); opacity: 1; } }
+
+      @keyframes stepPulse1 { 0%, 20%, 100% { opacity: 1; } 30%, 90% { opacity: 0.55; } }
+      @keyframes stepPulse2 { 0%, 20% { opacity: 0.55; } 25%, 45% { opacity: 1; } 55%, 100% { opacity: 0.55; } }
+      @keyframes stepPulse3 { 0%, 45% { opacity: 0.55; } 50%, 70% { opacity: 1; } 80%, 100% { opacity: 0.55; } }
+      @keyframes stepPulse4 { 0%, 70% { opacity: 0.55; } 75%, 95% { opacity: 1; } 100% { opacity: 0.55; } }
+      @keyframes travelX {
+        0%   { transform: translateX(0px); opacity: 0; }
+        15%  { opacity: 1; }
+        85%  { opacity: 1; }
+        100% { transform: translateX(370px); opacity: 0; }
+      }
+
+      .seq-dash    { stroke-dasharray: 4 4; animation: msgFlow 1.1s linear infinite; }
+      .beacon-ring { transform-box: fill-box; transform-origin: center; animation: beaconPing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .logo-dot    { transform-box: fill-box; transform-origin: center; animation: dotBreathe 3.2s ease-in-out infinite; }
+      .seq-1 { animation: stepPulse1 8s ease-in-out infinite; }
+      .seq-2 { animation: stepPulse2 8s ease-in-out infinite; }
+      .seq-3 { animation: stepPulse3 8s ease-in-out infinite; }
+      .seq-4 { animation: stepPulse4 8s ease-in-out infinite; }
+      .packet { transform-box: fill-box; transform-origin: center; animation: travelX 2.6s ease-in-out infinite; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .seq-dash, .beacon-ring, .logo-dot, .seq-1, .seq-2, .seq-3, .seq-4, .packet {
+          animation: none !important;
+        }
+      }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1200" height="640" rx="20" fill="#EEE9E3"/>
+  <rect width="1200" height="640" rx="20" fill="url(#bp-dots)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="638.5" rx="19.25" stroke="#050505" stroke-opacity="0.14" stroke-width="1.5"/>
+
+  <g stroke="#050505" stroke-opacity="0.3" stroke-width="1.25" stroke-linecap="round">
+    <path d="M16 22 H28 M22 16 V28"/>
+    <path d="M1172 22 H1184 M1178 16 V28"/>
+    <path d="M16 618 H28 M22 612 V624"/>
+    <path d="M1172 618 H1184 M1178 612 V624"/>
+  </g>
+
+  <!-- Header -->
+  <g transform="translate(48, 40) scale(0.95)">
+    <path
+      d="M19.5 7.5 C16.0 13.0, 11.5 20.5, 8.8 25.8 C7.6 28.0, 9.4 28.8, 11.8 26.4 C15.4 22.6, 19.2 17.6, 22.2 14.8 C24.0 13.0, 24.6 14.8, 22.6 18.4 C20.4 22.2, 18.6 25.4, 19.2 27.0 C19.8 28.5, 22.2 27.2, 24.4 24.2 C26.6 21.2, 28.6 19.2, 30.2 19.8 C31.8 20.4, 30.2 24.8, 32.0 26.6 C33.2 27.8, 35.0 27.0, 36.2 25.5"
+      stroke="#050505" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"
+    />
+    <circle cx="35.8" cy="11.2" r="3.4" fill="#ff4d00" class="logo-dot"/>
+  </g>
+  <text x="104" y="57" class="sans" font-size="21" font-weight="800" letter-spacing="-0.4" fill="#050505">Git OAuth &amp; Identity Sequence</text>
+  <text x="104" y="76" class="mono" font-size="11" font-weight="600" letter-spacing="0.8" fill="#050505" fill-opacity="0.58">3-ACTOR SEQUENCE DIAGRAM · PKCE CHALLENGE · TRIGGER + @USERNAME · FALLBACK</text>
+
+  <rect x="964" y="41" width="188" height="32" rx="16" fill="#050505"/>
+  <circle cx="984" cy="57" r="6" stroke="#ff4d00" stroke-width="1.5" class="beacon-ring"/>
+  <circle cx="984" cy="57" r="3.2" fill="#ff4d00"/>
+  <text x="1000" y="61" class="mono" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#EEE9E3">FLOW 01 · SEQUENCE</text>
+
+  <line x1="48" y1="102" x2="1152" y2="102" stroke="#050505" stroke-opacity="0.12" stroke-width="1"/>
+
+  <!-- 3 LIFELINES -->
+  <!-- Vertical dashed lifelines -->
+  <line x1="196" y1="168" x2="196" y2="438" stroke="#050505" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <line x1="600" y1="168" x2="600" y2="438" stroke="#050505" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <line x1="1004" y1="168" x2="1004" y2="438" stroke="#050505" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="5 5"/>
+
+  <!-- Actor Headers -->
+  <rect x="70" y="118" width="252" height="50" rx="12" fill="#F7F3EE" stroke="#050505" stroke-opacity="0.18" stroke-width="1.5"/>
+  <circle cx="94" cy="143" r="6" fill="#ff4d00"/>
+  <text x="110" y="139" class="mono" font-size="11" font-weight="700" fill="#050505">BROWSER · DRAWERS</text>
+  <text x="110" y="155" class="mono" font-size="9" fill="#050505" fill-opacity="0.58">AuthModal + UsernameDrawer</text>
+
+  <rect x="474" y="118" width="252" height="50" rx="12" fill="#050505"/>
+  <text x="600" y="139" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#d9ff63">GIT OAUTH PROVIDER</text>
+  <text x="600" y="155" text-anchor="middle" class="mono" font-size="9" fill="#EEE9E3" fill-opacity="0.7">GitHub · GitLab · Bitbucket</text>
+
+  <rect x="878" y="118" width="252" height="50" rx="12" fill="#F7F3EE" stroke="#050505" stroke-opacity="0.18" stroke-width="1.5"/>
+  <circle cx="902" cy="143" r="6" fill="#050505"/>
+  <text x="918" y="139" class="mono" font-size="11" font-weight="700" fill="#050505">SUPABASE + POSTGRES</text>
+  <text x="918" y="155" class="mono" font-size="9" fill="#050505" fill-opacity="0.58">Auth JWT + handle_new_user()</text>
+
+  <!-- MESSAGE 1: Browser -> Provider -->
+  <g class="seq-1">
+    <rect x="228" y="182" width="340" height="22" rx="6" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.1"/>
+    <text x="398" y="197" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#050505">1. signInWithOAuth({ provider, flowType: 'pkce' })</text>
+    <line x1="202" y1="212" x2="590" y2="212" stroke="#ff4d00" stroke-width="2"/>
+    <path d="M584 207 L594 212 L584 217" stroke="#ff4d00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="208" cy="212" r="3.5" fill="#d9ff63" stroke="#ff4d00" stroke-width="1.2" class="packet"/>
+  </g>
+
+  <!-- MESSAGE 2: Provider -> Browser (PKCE Code) -->
+  <g class="seq-2">
+    <rect x="228" y="232" width="340" height="22" rx="6" fill="#FFF4EF" stroke="#ff4d00" stroke-opacity="0.35"/>
+    <text x="398" y="247" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#ff4d00">2. User grants scope → Redirect ?code=... to origin</text>
+    <line x1="594" y1="262" x2="206" y2="262" stroke="#050505" stroke-width="1.8" class="seq-dash"/>
+    <path d="M212 257 L202 262 L212 267" stroke="#050505" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- MESSAGE 3: Browser -> Supabase -->
+  <g class="seq-3">
+    <rect x="330" y="282" width="540" height="22" rx="6" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.1"/>
+    <text x="600" y="297" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#050505">3. PKCE code_verifier exchange → detectSessionInUrl → auth.users row + JWT</text>
+    <line x1="202" y1="312" x2="994" y2="312" stroke="#ff4d00" stroke-width="2"/>
+    <path d="M988 307 L998 312 L988 317" stroke="#ff4d00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- MESSAGE 4: Self-Loop Trigger on Postgres -->
+  <g class="seq-4">
+    <path d="M1004 322 H1142 V376 H1014" stroke="#ff4d00" stroke-width="1.8" class="seq-dash"/>
+    <path d="M1020 371 L1010 376 L1020 381" stroke="#ff4d00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="782" y="328" width="348" height="42" rx="9" fill="#050505"/>
+    <text x="956" y="346" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#d9ff63">4. TRIGGER: handle_new_user()</text>
+    <text x="956" y="361" text-anchor="middle" class="mono" font-size="8.8" fill="#EEE9E3">INSERT public.profiles (handle, avatar, provider)</text>
+  </g>
+
+  <!-- MESSAGE 5: Supabase -> Browser -->
+  <g>
+    <rect x="310" y="390" width="580" height="22" rx="6" fill="#d9ff63"/>
+    <text x="600" y="405" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#050505">5. onAuthStateChange → fetchMyProfile() → claim @username if unset → RLS</text>
+    <line x1="998" y1="422" x2="206" y2="422" stroke="#050505" stroke-width="2"/>
+    <path d="M212 417 L202 422 L212 427" stroke="#050505" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- BOTTOM DUAL OUTCOME BRANCH -->
+  <rect x="48" y="454" width="538" height="84" rx="14" fill="#050505"/>
+  <circle cx="74" cy="482" r="5" fill="#d9ff63"/>
+  <text x="90" y="486" class="mono" font-size="10.5" font-weight="700" fill="#d9ff63">CLOUD RLS + @USERNAME ACTIVE (isSupabaseConfigured)</text>
+  <text x="70" y="508" class="sans" font-size="11.5" fill="#EEE9E3" fill-opacity="0.82">First OAuth login opens UsernameOnboardingDrawer; (select auth.uid()) guards writes.</text>
+  <text x="70" y="525" class="mono" font-size="9.5" fill="#ff8051">Handle availability check + UUID suffix collision guard on unique_violation</text>
+
+  <rect x="614" y="454" width="538" height="84" rx="14" fill="#FFF4EF" stroke="#ff4d00" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <circle cx="640" cy="482" r="5" fill="#ff4d00"/>
+  <text x="656" y="486" class="mono" font-size="10.5" font-weight="700" fill="#ff4d00">ZERO-CONFIG DEMO FALLBACK (No .env keys)</text>
+  <text x="636" y="508" class="sans" font-size="11.5" fill="#050505" fill-opacity="0.8">AuthModal notes setup steps; App loads defaultStudent (@frozenofcl) &amp; localStorage.</text>
+  <text x="636" y="525" class="mono" font-size="9.5" fill="#050505" fill-opacity="0.6">Publish, Apply, Star, Claim &amp; Profile edits remain testable offline</text>
+
+  <!-- Bottom Bar -->
+  <rect x="48" y="556" width="1104" height="48" rx="12" fill="#050505"/>
+  <text x="70" y="584" class="mono" font-size="11" font-weight="700" letter-spacing="1" fill="#ff4d00">AUTH</text>
+  <line x1="120" y1="570" x2="120" y2="590" stroke="#EEE9E3" stroke-opacity="0.22" stroke-width="1"/>
+  <text x="136" y="584" class="mono" font-size="11.5" font-weight="500" fill="#EEE9E3">AuthModal.tsx · UsernameOnboardingDrawer.tsx · lib/db.ts · schema.sql</text>
+  <circle cx="940" cy="580" r="3.5" fill="#d9ff63"/>
+  <text x="952" y="584" class="mono" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#EEE9E3" fill-opacity="0.72">PKCE + @HANDLE + RLS</text>
+</svg>

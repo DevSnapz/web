@@ -7,6 +7,7 @@
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   handle text unique,
+  username_set boolean not null default false,
   name text not null default 'Builder',
   avatar_url text not null default '',
   bio text not null default '',
@@ -23,6 +24,9 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.profiles
+  add column if not exists username_set boolean not null default false;
 
 -- 2. PROJECTS
 create table if not exists public.projects (
@@ -462,6 +466,7 @@ begin
   insert into public.profiles (
     id,
     handle,
+    username_set,
     name,
     avatar_url,
     provider,
@@ -470,6 +475,7 @@ begin
   values (
     new.id,
     base_handle,
+    false,
     display_name,
     avatar,
     oauth_provider,
@@ -485,8 +491,8 @@ begin
   return new;
 exception
   when unique_violation then
-    insert into public.profiles (id, handle, name, avatar_url, provider)
-    values (new.id, base_handle || '-' || left(new.id::text, 4), display_name, avatar, oauth_provider)
+    insert into public.profiles (id, handle, username_set, name, avatar_url, provider)
+    values (new.id, base_handle || '-' || left(new.id::text, 4), false, display_name, avatar, oauth_provider)
     on conflict (id) do nothing;
     return new;
 end;

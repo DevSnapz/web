@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" fill="none" role="img" aria-label="DevSnapz Flow 10: Split architecture showing runtime Supabase env check routing between 10-table PostgreSQL RLS cluster and offline localStorage fallback">
+  <defs>
+    <pattern id="bp-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.9" fill="#050505" fill-opacity="0.14"/>
+    </pattern>
+    <style>
+      .sans { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+
+      @keyframes erFlow { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+      @keyframes beaconPing { 0% { transform: scale(0.95); opacity: 0.65; } 70% { transform: scale(1.75); opacity: 0; } 100% { transform: scale(1.75); opacity: 0; } }
+      @keyframes dotBreathe { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.16); opacity: 1; } }
+
+      .er-dash     { stroke-dasharray: 4 4; animation: erFlow 1.2s linear infinite; }
+      .beacon-ring { transform-box: fill-box; transform-origin: center; animation: beaconPing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .logo-dot    { transform-box: fill-box; transform-origin: center; animation: dotBreathe 3.2s ease-in-out infinite; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .er-dash, .beacon-ring, .logo-dot { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="640" rx="20" fill="#EEE9E3"/>
+  <rect width="1200" height="640" rx="20" fill="url(#bp-dots)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="638.5" rx="19.25" stroke="#050505" stroke-opacity="0.14" stroke-width="1.5"/>
+
+  <g stroke="#050505" stroke-opacity="0.3" stroke-width="1.25" stroke-linecap="round">
+    <path d="M16 22 H28 M22 16 V28"/>
+    <path d="M1172 22 H1184 M1178 16 V28"/>
+    <path d="M16 618 H28 M22 612 V624"/>
+    <path d="M1172 618 H1184 M1178 612 V624"/>
+  </g>
+
+  <g transform="translate(48, 40) scale(0.95)">
+    <path
+      d="M19.5 7.5 C16.0 13.0, 11.5 20.5, 8.8 25.8 C7.6 28.0, 9.4 28.8, 11.8 26.4 C15.4 22.6, 19.2 17.6, 22.2 14.8 C24.0 13.0, 24.6 14.8, 22.6 18.4 C20.4 22.2, 18.6 25.4, 19.2 27.0 C19.8 28.5, 22.2 27.2, 24.4 24.2 C26.6 21.2, 28.6 19.2, 30.2 19.8 C31.8 20.4, 30.2 24.8, 32.0 26.6 C33.2 27.8, 35.0 27.0, 36.2 25.5"
+      stroke="#050505" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"
+    />
+    <circle cx="35.8" cy="11.2" r="3.4" fill="#ff4d00" class="logo-dot"/>
+  </g>
+  <text x="104" y="57" class="sans" font-size="21" font-weight="800" letter-spacing="-0.4" fill="#050505">Dual-Mode Persistence &amp; 10-Table RLS</text>
+  <text x="104" y="76" class="mono" font-size="11" font-weight="600" letter-spacing="0.8" fill="#050505" fill-opacity="0.58">RUNTIME ENV SWITCH · POSTGRES 17 ER CLUSTER · LEAST-PRIVILEGE GRANTS · LOCALSTORAGE ENGINE</text>
+
+  <rect x="944" y="41" width="208" height="32" rx="16" fill="#050505"/>
+  <circle cx="964" cy="57" r="6" stroke="#ff4d00" stroke-width="1.5" class="beacon-ring"/>
+  <circle cx="964" cy="57" r="3.2" fill="#ff4d00"/>
+  <text x="980" y="61" class="mono" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#EEE9E3">FLOW 10 · SCHEMA</text>
+
+  <line x1="48" y1="102" x2="1152" y2="102" stroke="#050505" stroke-opacity="0.12" stroke-width="1"/>
+
+  <!-- TOP RUNTIME ENV ROUTER -->
+  <rect x="48" y="116" width="1104" height="58" rx="14" fill="#050505"/>
+  <rect x="66" y="131" width="196" height="28" rx="14" fill="#ff4d00"/>
+  <text x="164" y="149" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#FFFFFF">isSupabaseConfigured</text>
+  <text x="282" y="149" class="mono" font-size="10.5" fill="#EEE9E3">Checks VITE_SUPABASE_URL &amp; PUBLISHABLE_KEY (rejects placeholders)</text>
+  <text x="900" y="149" class="mono" font-size="10" font-weight="700" fill="#d9ff63">TRUE → Cloud | FALSE → Local</text>
+
+  <!-- Branch Arrows from Switch -->
+  <path d="M430 174 V200" stroke="#050505" stroke-width="2" class="er-dash"/>
+  <path d="M990 174 V200" stroke="#ff4d00" stroke-width="2" class="er-dash"/>
+
+  <!-- LEFT 70%: 10-TABLE POSTGRES ER CLUSTER -->
+  <rect x="48" y="202" width="766" height="334" rx="18" fill="#F7F3EE" stroke="#050505" stroke-width="1.6"/>
+  <rect x="66" y="218" width="244" height="22" rx="11" fill="#050505"/>
+  <text x="188" y="233" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#d9ff63">CLOUD · 10-TABLE POSTGRES ER</text>
+
+  <!-- Root ER Nodes: profiles & projects -->
+  <rect x="66" y="256" width="160" height="62" rx="10" fill="#FFFFFF" stroke="#050505" stroke-width="1.4"/>
+  <text x="80" y="276" class="mono" font-size="9.5" font-weight="700" fill="#050505">1. profiles</text>
+  <text x="80" y="293" class="mono" font-size="8.2" fill="#050505" fill-opacity="0.6">id → auth.users</text>
+  <text x="80" y="306" class="mono" font-size="8.2" fill="#ff4d00">skills[], handle</text>
+
+  <line x1="226" y1="287" x2="254" y2="287" stroke="#ff4d00" stroke-width="1.8" class="er-dash"/>
+
+  <rect x="256" y="252" width="174" height="72" rx="10" fill="#050505"/>
+  <text x="270" y="274" class="mono" font-size="10" font-weight="700" fill="#d9ff63">2. projects</text>
+  <text x="270" y="292" class="mono" font-size="8.5" fill="#EEE9E3">owner_id → profiles</text>
+  <text x="270" y="308" class="mono" font-size="8.5" fill="#ff8051">tech_stack[], goal</text>
+
+  <!-- ER Fan lines from projects (430, 288) to all Child Tables -->
+  <g stroke="#050505" stroke-opacity="0.45" stroke-width="1.3">
+    <path d="M430 288 H446"/>
+    <path d="M446 268 V431"/>
+    <path d="M446 268 H464"/>
+    <path d="M446 321 H464"/>
+    <path d="M446 376 H464"/>
+    <path d="M446 431 H464"/>
+    <!-- Top Bus from projects to Column B (tables 7..10) -->
+    <path d="M343 252 V234 H632 V431"/>
+    <path d="M632 268 H638"/>
+    <path d="M632 321 H638"/>
+    <path d="M632 375 H638"/>
+    <path d="M632 431 H638"/>
+  </g>
+
+  <!-- Child Column A (x=464, w=162) -->
+  <rect x="464" y="246" width="164" height="44" rx="8" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16"/>
+  <text x="476" y="265" class="mono" font-size="9" font-weight="700" fill="#050505">3. project_stars</text>
+  <text x="476" y="280" class="mono" font-size="8" fill="#050505" fill-opacity="0.58">PK (proj, user)</text>
+
+  <rect x="464" y="298" width="164" height="46" rx="8" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16"/>
+  <text x="476" y="317" class="mono" font-size="9" font-weight="700" fill="#050505">4. open_roles</text>
+  <text x="476" y="332" class="mono" font-size="8" fill="#ff4d00">status: open|filled</text>
+
+  <rect x="464" y="352" width="164" height="48" rx="8" fill="#FFF4EF" stroke="#ff4d00" stroke-width="1.2"/>
+  <text x="476" y="371" class="mono" font-size="8.8" font-weight="700" fill="#ff4d00">5. applications 🔒</text>
+  <text x="476" y="387" class="mono" font-size="8" fill="#050505">Private RLS Only</text>
+
+  <rect x="464" y="408" width="164" height="46" rx="8" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16"/>
+  <text x="476" y="427" class="mono" font-size="9" font-weight="700" fill="#050505">6. contribute_issues</text>
+  <text x="476" y="442" class="mono" font-size="8" fill="#050505" fill-opacity="0.58">open|claimed|merged</text>
+
+  <!-- Child Column B (x=638, w=162) -->
+  <rect x="638" y="246" width="162" height="44" rx="8" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16"/>
+  <text x="650" y="265" class="mono" font-size="9" font-weight="700" fill="#050505">7. guidance_topics</text>
+  <text x="650" y="280" class="mono" font-size="8" fill="#050505" fill-opacity="0.58">question, asked_by</text>
+
+  <rect x="638" y="298" width="162" height="46" rx="8" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16"/>
+  <text x="650" y="317" class="mono" font-size="9" font-weight="700" fill="#050505">8. guidance_replies</text>
+  <text x="650" y="332" class="mono" font-size="8" fill="#050505" fill-opacity="0.58">FK topic + is_creator</text>
+
+  <rect x="638" y="352" width="162" height="46" rx="8" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16"/>
+  <text x="650" y="371" class="mono" font-size="9" font-weight="700" fill="#050505">9. sponsor_tiers</text>
+  <text x="650" y="386" class="mono" font-size="8" fill="#050505" fill-opacity="0.58">amount &gt; 0 check</text>
+
+  <rect x="638" y="408" width="162" height="46" rx="8" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16"/>
+  <text x="650" y="427" class="mono" font-size="9" font-weight="700" fill="#050505">10. sponsors</text>
+  <text x="650" y="442" class="mono" font-size="8" fill="#050505" fill-opacity="0.58">sponsor_id ledger</text>
+
+  <!-- Least Privilege RLS Bar inside Cloud Cluster -->
+  <rect x="66" y="468" width="734" height="52" rx="10" fill="#050505"/>
+  <text x="84" y="490" class="mono" font-size="9.5" font-weight="700" fill="#d9ff63">LEAST-PRIVILEGE GRANTS:</text>
+  <text x="274" y="490" class="mono" font-size="9" fill="#EEE9E3">anon → SELECT 9 public tables (0 access to applications)</text>
+  <text x="84" y="508" class="mono" font-size="9" fill="#ff8051">authenticated → CRUD gated by (select auth.uid()) = owner_id / applicant_id</text>
+
+  <!-- RIGHT 30%: LOCALSTORAGE FALLBACK ENGINE -->
+  <rect x="832" y="202" width="320" height="334" rx="18" fill="#FFF4EF" stroke="#ff4d00" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="850" y="218" width="212" height="22" rx="11" fill="#ff4d00"/>
+  <text x="956" y="233" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#FFFFFF">OFFLINE · LOCAL FALLBACK</text>
+
+  <text x="850" y="266" class="sans" font-size="14" font-weight="800" fill="#050505">Zero-Config Resilience</text>
+  <text x="850" y="286" class="sans" font-size="10.8" fill="#050505" fill-opacity="0.72">Runs if env keys are missing or</text>
+  <text x="850" y="302" class="sans" font-size="10.8" fill="#050505" fill-opacity="0.72">DB tables aren&apos;t seeded yet:</text>
+
+  <rect x="850" y="320" width="284" height="48" rx="9" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.12"/>
+  <text x="866" y="340" class="mono" font-size="9.5" font-weight="700" fill="#050505">devsnapz_projects</text>
+  <text x="866" y="356" class="mono" font-size="8.5" fill="#050505" fill-opacity="0.6">Seeded with 6 initialProjects</text>
+
+  <rect x="850" y="378" width="284" height="48" rx="9" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.12"/>
+  <text x="866" y="398" class="mono" font-size="9.5" font-weight="700" fill="#050505">devsnapz_applications</text>
+  <text x="866" y="414" class="mono" font-size="8.5" fill="#050505" fill-opacity="0.6">Seeded with David Miller pitch</text>
+
+  <rect x="850" y="436" width="284" height="48" rx="9" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.12"/>
+  <text x="866" y="456" class="mono" font-size="9.5" font-weight="700" fill="#050505">devsnapz_student_profile</text>
+  <text x="866" y="472" class="mono" font-size="8.5" fill="#050505" fill-opacity="0.6">Stores edited builder stack</text>
+
+  <text x="992" y="512" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#ff4d00">100% interactive without setup</text>
+
+  <rect x="48" y="556" width="1104" height="48" rx="12" fill="#050505"/>
+  <text x="70" y="584" class="mono" font-size="11" font-weight="700" letter-spacing="1" fill="#ff4d00">DATA</text>
+  <line x1="120" y1="570" x2="120" y2="590" stroke="#EEE9E3" stroke-opacity="0.22" stroke-width="1"/>
+  <text x="136" y="584" class="mono" font-size="11.5" font-weight="500" fill="#EEE9E3">App.tsx (loadLocalState) · lib/db.ts (fetchProjects) · supabase/schema.sql</text>
+  <circle cx="944" cy="580" r="3.5" fill="#d9ff63"/>
+  <text x="956" y="584" class="mono" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#EEE9E3" fill-opacity="0.72">CLOUD + OFFLINE PARITY</text>
+</svg>

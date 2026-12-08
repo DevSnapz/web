@@ -34,7 +34,7 @@ Projects often rely on scattered posts, chat groups, and forums to find help. De
 | :--- | :--- | :--- |
 | **Frontend** | React 18, TypeScript, Vite | Component-driven single-page application |
 | **Styling** | Tailwind CSS 3.4, CSS Variables | Responsive, theme-aware interface |
-| **Hosting** | Cloudflare Pages or Netlify | Deployment options |
+| **Hosting** | Vercel | Vite SPA hosting with `vercel.json` rewrites |
 | **Backend & Database** | Supabase, PostgreSQL | Database and backend services |
 | **Vector Similarity** | Supabase `pgvector` | Similarity search in PostgreSQL |
 | **AI Requirement Inference** | Groq Cloud API (`llama-3.1-8b`) | Automated skill extraction |

@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Hero from '../components/Hero';
 import HeroVisual from '../components/HeroVisual';
+import FlowExplorer from '../components/FlowExplorer';
 import { Project, CollaboratorApplication } from '../types';
 
 interface HomePageProps {
   projects: Project[];
   applications: CollaboratorApplication[];
   onOpenCreateWizard: () => void;
+  onOpenAuth?: () => void;
 }
 
 const Arrow = () => (
@@ -15,6 +17,72 @@ const Arrow = () => (
     ↗
   </span>
 );
+
+const WorkspaceMiniGraphic = ({ kind }: { kind: string }) => {
+  switch (kind) {
+    case 'directory':
+      return (
+        <svg viewBox="0 0 80 28" className="h-7 w-20" fill="none" aria-hidden="true">
+          <rect x="1" y="5" width="22" height="18" rx="4" stroke="#050505" strokeWidth="1.4" />
+          <path d="M27 14H37" stroke="#ff4d00" strokeWidth="1.5" strokeDasharray="3 2" />
+          <polygon points="39,6 55,10 55,18 39,22" fill="#050505" />
+          <path d="M59 14H66" stroke="#ff4d00" strokeWidth="1.5" />
+          <circle cx="72" cy="14" r="5" fill="#d9ff63" stroke="#050505" strokeWidth="1.3" />
+        </svg>
+      );
+    case 'matrix':
+      return (
+        <svg viewBox="0 0 80 28" className="h-7 w-20" fill="none" aria-hidden="true">
+          <circle cx="24" cy="14" r="10" stroke="#050505" strokeWidth="1.5" />
+          <circle cx="38" cy="14" r="10" fill="#ff4d00" fillOpacity="0.16" stroke="#ff4d00" strokeWidth="1.5" strokeDasharray="3 2" />
+          <rect x="54" y="9" width="24" height="10" rx="5" fill="#050505" />
+          <rect x="66" y="9" width="12" height="10" rx="5" fill="#ff4d00" />
+        </svg>
+      );
+    case 'queue':
+      return (
+        <svg viewBox="0 0 80 28" className="h-7 w-20" fill="none" aria-hidden="true">
+          <rect x="2" y="6" width="20" height="16" rx="4" fill="#fff" stroke="#050505" strokeWidth="1.3" />
+          <path d="M24 14H34" stroke="#ff4d00" strokeWidth="1.5" />
+          <rect x="35" y="4" width="16" height="20" rx="4" fill="#050505" />
+          <circle cx="43" cy="14" r="3" fill="#d9ff63" />
+          <path d="M53 14H62" stroke="#ff4d00" strokeWidth="1.5" />
+          <circle cx="70" cy="14" r="6" fill="#d9ff63" stroke="#050505" strokeWidth="1.3" />
+        </svg>
+      );
+    case 'profile':
+      return (
+        <svg viewBox="0 0 80 28" className="h-7 w-20" fill="none" aria-hidden="true">
+          <circle cx="14" cy="14" r="8" fill="#050505" />
+          <circle cx="14" cy="14" r="3" fill="#d9ff63" />
+          <path d="M22 12L44 7M22 14L44 14M22 17L44 21" stroke="#ff4d00" strokeWidth="1.4" />
+          <rect x="46" y="4" width="30" height="6" rx="3" fill="#d9ff63" stroke="#050505" strokeWidth="1" />
+          <rect x="46" y="12" width="24" height="5" rx="2.5" fill="#050505" />
+          <rect x="46" y="19" width="28" height="5" rx="2.5" fill="#ff4d00" fillOpacity="0.25" stroke="#ff4d00" strokeWidth="1" />
+        </svg>
+      );
+    case 'tasks':
+      return (
+        <svg viewBox="0 0 80 28" className="h-7 w-20" fill="none" aria-hidden="true">
+          <circle cx="12" cy="14" r="7" stroke="#050505" strokeWidth="1.5" />
+          <path d="M20 14H32" stroke="#ff4d00" strokeWidth="1.5" strokeDasharray="3 2" />
+          <circle cx="40" cy="14" r="7" fill="#FFF4EF" stroke="#ff4d00" strokeWidth="1.5" />
+          <path d="M48 14H60" stroke="#050505" strokeWidth="1.5" />
+          <circle cx="68" cy="14" r="7" fill="#d9ff63" stroke="#050505" strokeWidth="1.5" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 80 28" className="h-7 w-20" fill="none" aria-hidden="true">
+          <rect x="4" y="15" width="12" height="9" rx="2" fill="#050505" />
+          <rect x="20" y="10" width="12" height="14" rx="2" fill="#ff4d00" />
+          <rect x="36" y="5" width="12" height="19" rx="2" fill="#d9ff63" stroke="#050505" strokeWidth="1.2" />
+          <path d="M54 19H76" stroke="#050505" strokeWidth="1.5" />
+          <rect x="54" y="11" width="16" height="5" rx="2.5" fill="#ff4d00" />
+        </svg>
+      );
+  }
+};
 
 const faqs = [
   {
@@ -42,6 +110,7 @@ export default function HomePage({
   projects,
   applications,
   onOpenCreateWizard,
+  onOpenAuth,
 }: HomePageProps) {
   const [digestEmail, setDigestEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
@@ -90,36 +159,42 @@ export default function HomePage({
   const workspaceTools = [
     {
       to: '/explore',
+      kind: 'directory',
       label: `${projects.length} showcases`,
       title: 'Project Directory',
       desc: 'Filter student builds by web, AI/ML, tech stack keywords, or teams actively recruiting.',
     },
     {
       to: '/explore?filter=Open%20Gaps',
+      kind: 'matrix',
       label: `${openRolesCount} open roles`,
       title: 'Skill-Gap Explorer',
       desc: 'Inspect what skills a team already has and jump directly into roles where you can contribute.',
     },
     {
       to: '/dashboard',
+      kind: 'queue',
       label: 'Maintainer queue',
       title: 'Collaborations Workspace',
       desc: 'Review collaborator applications, check applicant competencies, and add teammates cleanly.',
     },
     {
       to: '/profile',
+      kind: 'profile',
       label: 'Skill matching',
       title: 'Builder Profile',
       desc: 'Manage your verified skills, view contribution activity, and discover roles matched to your stack.',
     },
     {
       to: '/projects/campus-recycling',
+      kind: 'tasks',
       label: `${starterTasksCount} tasks`,
       title: 'Starter Issues & Q&A',
       desc: 'Claim beginner-friendly issues or ask architectural guidance questions before writing code.',
     },
     {
       to: '/projects/openfarm',
+      kind: 'milestones',
       label: 'Milestones',
       title: 'Sponsorship & Backing',
       desc: 'Track infrastructure funding goals and sponsor tiers directly inside active student projects.',
@@ -140,6 +215,44 @@ export default function HomePage({
     <main className="overflow-hidden">
       {/* 1. Blueprint Hero */}
       <Hero onOpenCreateWizard={onOpenCreateWizard} />
+
+      {/* 1.5 Interactive Visual Blueprint Explorer (All 12 SVG Flows) */}
+      <section
+        id="every-flow"
+        className="border-t border-black/10 bg-white/30 px-5 py-16 sm:px-8 lg:px-12 lg:py-24"
+      >
+        <div className="mx-auto max-w-6xl">
+          <div className="flex flex-col justify-between gap-6 border-b border-black/15 pb-8 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
+                System blueprints · SVG visual guide
+              </p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-black sm:text-5xl">
+                Understand every flow before you ship.
+              </h2>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-black/65">
+                Inspect twelve interactive SVG diagrams — sequence diagrams, Venn matrices, state machines, RLS vaults, and route topologies — explaining how every DevSnapz workflow runs end to end.
+              </p>
+            </div>
+            <Link
+              to="/flows"
+              className="group shrink-0 rounded-full bg-black px-5 py-3 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
+            >
+              Open full SVG Atlas{' '}
+              <span className="inline-block transition-transform group-hover:translate-x-1">
+                →
+              </span>
+            </Link>
+          </div>
+
+          <div className="mt-10">
+            <FlowExplorer
+              onOpenCreateWizard={onOpenCreateWizard}
+              onOpenAuth={onOpenAuth}
+            />
+          </div>
+        </div>
+      </section>
 
       {/* 2. Dark Architectural Index Band */}
       <section className="bg-black px-5 py-20 text-[#EEE9E3] sm:px-8 lg:px-12 lg:py-28">
@@ -324,9 +437,12 @@ export default function HomePage({
                 className="group flex flex-col justify-between rounded-4xl border border-black/15 bg-white/35 p-8 transition hover:-translate-y-1 hover:bg-white"
               >
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#ff4d00]">
-                    {tool.label}
-                  </p>
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#ff4d00]">
+                      {tool.label}
+                    </p>
+                    <WorkspaceMiniGraphic kind={tool.kind} />
+                  </div>
                   <h3 className="mt-4 text-2xl font-semibold tracking-tight text-black">
                     {tool.title}
                   </h3>

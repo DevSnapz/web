@@ -130,8 +130,8 @@ const projectTracks = [
 const workspaceLinks = [
   { to: '/dashboard', title: 'Maintainer Queue', desc: 'Review incoming team requests' },
   { to: '/profile', title: 'Builder Profile', desc: 'Competencies & role matches' },
+  { to: '/flows', title: 'Visual Flow Atlas', desc: '12 SVG blueprints of every flow' },
   { to: '/#how-it-works', title: 'Skill-Gap Matrix', desc: 'How team matching works' },
-  { to: '/#community', title: 'Open Community', desc: 'Built in public under MIT' },
 ];
 
 export default function Nav({
@@ -188,33 +188,47 @@ export default function Nav({
     }, 260);
   };
 
+  const isExploreActive =
+    location.pathname.startsWith('/explore') || location.pathname.startsWith('/projects');
+  const isDashboardActive = location.pathname.startsWith('/dashboard');
+  const isProfileActive = location.pathname.startsWith('/profile');
+  const isFlowsActive = location.pathname.startsWith('/flows');
+
+  const navPillClass = (active: boolean) =>
+    `flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+      active
+        ? 'bg-black text-[#EEE9E3]'
+        : 'text-black/65 hover:bg-black/5 hover:text-black'
+    }`;
+
   return (
     <div className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4">
       <header
         className={`w-full max-w-6xl rounded-3xl transition-all duration-300 ease-in-out ${
           scrolled || open
-            ? 'border border-black/10 bg-[#EEE9E3]/90 shadow-sm backdrop-blur-xl'
-            : 'border border-transparent bg-[#EEE9E3]/40 backdrop-blur-md'
+            ? 'border border-black/10 bg-[#EEE9E3]/92 shadow-sm backdrop-blur-xl'
+            : 'border border-black/[0.06] bg-[#EEE9E3]/55 backdrop-blur-md'
         }`}
       >
-        {/* Top Bar */}
-        <div className="flex h-14 items-center justify-between px-5">
-          <div className="flex items-center">
+        {/* Top Bar: 3 balanced zones on desktop (Brand | Centered Pill Nav | Actions) */}
+        <div className="flex h-14 items-center justify-between px-4 sm:px-5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
+          <div className="flex items-center lg:justify-self-start">
             <Link
               to="/"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="group relative inline-flex items-center"
+              className="group relative inline-flex w-[104px] items-center"
               aria-label="DevSnapz home"
             >
               <DevSnapzBrand />
             </Link>
-            {/* Reserves wordmark width in desktop flex bar without extending hover hit area */}
-            <span aria-hidden="true" className="hidden w-[64px] shrink-0 md:inline-block" />
           </div>
 
-          {/* Desktop Nav Links */}
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
-            {/* Projects Mega Menu */}
+          {/* Centered Desktop Nav Pill Tray */}
+          <nav
+            className="hidden items-center gap-0.5 rounded-full border border-black/10 bg-white/50 p-1 lg:flex lg:justify-self-center"
+            aria-label="Primary navigation"
+          >
+            {/* Explore / Projects Mega Menu */}
             <div
               className="relative"
               onMouseEnter={() => {
@@ -228,9 +242,9 @@ export default function Nav({
               <Link
                 to="/explore"
                 onClick={() => setProjectsOpen(false)}
-                className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-black/60 transition hover:text-black"
+                className={navPillClass(isExploreActive)}
               >
-                Projects
+                <span>Explore</span>
                 <svg
                   viewBox="0 0 12 12"
                   width="9"
@@ -250,7 +264,7 @@ export default function Nav({
               </Link>
 
               <div
-                className={`absolute left-1/2 top-full z-50 w-[32rem] -translate-x-1/2 pt-3 transition-all duration-200 ease-out ${
+                className={`absolute left-1/2 top-full z-50 w-[30rem] -translate-x-1/2 pt-3 transition-all duration-200 ease-out ${
                   projectsOpen ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-1 opacity-0'
                 }`}
               >
@@ -280,10 +294,7 @@ export default function Nav({
               </div>
             </div>
 
-            <Link
-              to="/dashboard"
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-black/60 transition hover:text-black"
-            >
+            <Link to="/dashboard" className={navPillClass(isDashboardActive)}>
               <span>Collaborations</span>
               {pendingNotifications > 0 && (
                 <span className="rounded-full bg-[#ff4d00] px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-white">
@@ -292,11 +303,12 @@ export default function Nav({
               )}
             </Link>
 
-            <Link
-              to="/profile"
-              className="px-3 py-1.5 text-xs font-semibold text-black/60 transition hover:text-black"
-            >
+            <Link to="/profile" className={navPillClass(isProfileActive)}>
               Profile
+            </Link>
+
+            <Link to="/flows" className={navPillClass(isFlowsActive)}>
+              Flows
             </Link>
 
             {/* Workspace Mega Menu */}
@@ -314,9 +326,9 @@ export default function Nav({
                 type="button"
                 onClick={() => setWorkspaceOpen((v) => !v)}
                 aria-expanded={workspaceOpen}
-                className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-black/60 transition hover:text-black"
+                className={navPillClass(false)}
               >
-                Workspace
+                <span>Workspace</span>
                 <svg
                   viewBox="0 0 12 12"
                   width="9"
@@ -336,7 +348,7 @@ export default function Nav({
               </button>
 
               <div
-                className={`absolute left-1/2 top-full z-50 w-[32rem] -translate-x-1/2 pt-3 transition-all duration-200 ease-out ${
+                className={`absolute left-1/2 top-full z-50 w-[30rem] -translate-x-1/2 pt-3 transition-all duration-200 ease-out ${
                   workspaceOpen ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-1 opacity-0'
                 }`}
               >
@@ -373,22 +385,29 @@ export default function Nav({
             </div>
           </nav>
 
-          {/* Desktop Right Side: GitHub + Auth + New Showcase + Explore CTA */}
-          <div className="hidden items-center gap-2.5 md:flex">
+          {/* Desktop Right Zone: GitHub + Primary CTA (+ New project) + Auth */}
+          <div className="hidden items-center gap-2 lg:flex lg:justify-self-end">
             <a
               href={DEVSNAPZ_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="View source on GitHub"
-              className="text-black/45 transition hover:text-black"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-black/10 bg-white/55 text-black/55 transition hover:border-black/30 hover:text-black"
             >
               <GitHubMark />
             </a>
+            <button
+              type="button"
+              onClick={onOpenCreateWizard}
+              className="whitespace-nowrap rounded-full border border-black/15 bg-white/55 px-3.5 py-1.5 text-xs font-semibold text-black/80 transition hover:border-[#ff4d00] hover:text-[#ff4d00]"
+            >
+              + New project
+            </button>
             {currentUser ? (
               <>
                 <Link
                   to="/profile"
-                  className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/60 py-1 pl-1.5 pr-3 text-xs font-semibold text-black transition hover:bg-white"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-black/15 bg-white/65 py-1 pl-1.5 pr-3 text-xs font-semibold text-black transition hover:bg-white"
                 >
                   <img
                     src={currentUser.avatar}
@@ -400,7 +419,7 @@ export default function Nav({
                 <button
                   type="button"
                   onClick={onSignOut}
-                  className="px-2 py-1 text-xs font-semibold text-black/50 transition hover:text-[#ff4d00]"
+                  className="whitespace-nowrap px-2 py-1 text-xs font-semibold text-black/55 transition hover:text-[#ff4d00]"
                 >
                   Sign out
                 </button>
@@ -409,31 +428,18 @@ export default function Nav({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="rounded-full border border-black/15 px-3.5 py-1.5 text-xs font-semibold text-black/75 transition hover:border-[#ff4d00] hover:text-[#ff4d00]"
+                className="whitespace-nowrap rounded-full bg-black px-4 py-1.5 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
               >
                 Sign in
               </button>
             )}
-            <button
-              type="button"
-              onClick={onOpenCreateWizard}
-              className="rounded-full border border-black/15 px-3.5 py-1.5 text-xs font-semibold text-black/75 transition hover:border-[#ff4d00] hover:text-[#ff4d00]"
-            >
-              + New project
-            </button>
-            <Link
-              to="/explore"
-              className="rounded-full bg-black px-4 py-2 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
-            >
-              Explore projects <span>→</span>
-            </Link>
           </div>
 
-          {/* Mobile Menu Toggle */}
+          {/* Mobile / Tablet Menu Toggle */}
           <button
             type="button"
             onClick={() => setOpen(!open)}
-            className="grid h-8 w-8 place-items-center rounded-full border border-black/10 text-black md:hidden"
+            className="grid h-8 w-8 place-items-center rounded-full border border-black/10 bg-white/55 text-black lg:hidden"
             aria-expanded={open}
             aria-label="Toggle navigation"
           >
@@ -441,9 +447,9 @@ export default function Nav({
           </button>
         </div>
 
-        {/* Animated Mobile Sheet Expansion */}
+        {/* Animated Mobile / Tablet Sheet Expansion */}
         <div
-          className={`grid transition-all duration-300 ease-in-out md:hidden ${
+          className={`grid transition-all duration-300 ease-in-out lg:hidden ${
             open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
           }`}
         >
@@ -494,6 +500,14 @@ export default function Nav({
                 Profile
               </a>
 
+              <a
+                href="/flows"
+                onClick={(e) => handleMobileNav(e, '/flows')}
+                className="py-2.5 text-sm font-medium text-[#ff4d00] hover:text-black"
+              >
+                Flows (SVG Atlas)
+              </a>
+
               <button
                 type="button"
                 onClick={() => setWorkspaceExpanded((v) => !v)}
@@ -519,6 +533,16 @@ export default function Nav({
               )}
 
               <div className="mt-3 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    onOpenCreateWizard();
+                  }}
+                  className="rounded-full border border-black/15 px-4 py-3 text-center text-sm font-semibold text-black"
+                >
+                  + New project
+                </button>
                 {currentUser ? (
                   <button
                     type="button"
@@ -537,25 +561,15 @@ export default function Nav({
                       setOpen(false);
                       onOpenAuth();
                     }}
-                    className="rounded-full border border-black/15 px-4 py-3 text-center text-sm font-semibold text-black"
+                    className="rounded-full bg-black px-4 py-3 text-center text-sm font-semibold text-[#EEE9E3]"
                   >
                     Sign in with GitHub / GitLab / Bitbucket
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    onOpenCreateWizard();
-                  }}
-                  className="rounded-full border border-black/15 px-4 py-3 text-center text-sm font-semibold text-black"
-                >
-                  + Publish showcase
-                </button>
                 <a
                   href="/explore"
                   onClick={(e) => handleMobileNav(e, '/explore')}
-                  className="rounded-full bg-black px-4 py-3 text-center text-sm font-semibold text-[#EEE9E3]"
+                  className="rounded-full border border-black/15 px-4 py-3 text-center text-sm font-semibold text-black"
                 >
                   Explore projects →
                 </a>

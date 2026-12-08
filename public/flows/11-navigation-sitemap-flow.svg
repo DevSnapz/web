@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" fill="none" role="img" aria-label="DevSnapz Flow 11: Full single-page application route topology connecting Home, Explore, Project Hub, Maintainer Dashboard, Builder Profile, Visual Flows, and global modals">
+  <defs>
+    <pattern id="bp-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.9" fill="#050505" fill-opacity="0.14"/>
+    </pattern>
+    <style>
+      .sans { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+
+      @keyframes routeDash { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+      @keyframes beaconPing { 0% { transform: scale(0.95); opacity: 0.65; } 70% { transform: scale(1.75); opacity: 0; } 100% { transform: scale(1.75); opacity: 0; } }
+      @keyframes dotBreathe { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.16); opacity: 1; } }
+
+      .route-dash  { stroke-dasharray: 4 4; animation: routeDash 1.2s linear infinite; }
+      .beacon-ring { transform-box: fill-box; transform-origin: center; animation: beaconPing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .logo-dot    { transform-box: fill-box; transform-origin: center; animation: dotBreathe 3.2s ease-in-out infinite; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .route-dash, .beacon-ring, .logo-dot { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="640" rx="20" fill="#EEE9E3"/>
+  <rect width="1200" height="640" rx="20" fill="url(#bp-dots)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="638.5" rx="19.25" stroke="#050505" stroke-opacity="0.14" stroke-width="1.5"/>
+
+  <g stroke="#050505" stroke-opacity="0.3" stroke-width="1.25" stroke-linecap="round">
+    <path d="M16 22 H28 M22 16 V28"/>
+    <path d="M1172 22 H1184 M1178 16 V28"/>
+    <path d="M16 618 H28 M22 612 V624"/>
+    <path d="M1172 618 H1184 M1178 612 V624"/>
+  </g>
+
+  <g transform="translate(48, 40) scale(0.95)">
+    <path
+      d="M19.5 7.5 C16.0 13.0, 11.5 20.5, 8.8 25.8 C7.6 28.0, 9.4 28.8, 11.8 26.4 C15.4 22.6, 19.2 17.6, 22.2 14.8 C24.0 13.0, 24.6 14.8, 22.6 18.4 C20.4 22.2, 18.6 25.4, 19.2 27.0 C19.8 28.5, 22.2 27.2, 24.4 24.2 C26.6 21.2, 28.6 19.2, 30.2 19.8 C31.8 20.4, 30.2 24.8, 32.0 26.6 C33.2 27.8, 35.0 27.0, 36.2 25.5"
+      stroke="#050505" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"
+    />
+    <circle cx="35.8" cy="11.2" r="3.4" fill="#ff4d00" class="logo-dot"/>
+  </g>
+  <text x="104" y="57" class="sans" font-size="21" font-weight="800" letter-spacing="-0.4" fill="#050505">App Route &amp; Workspace Topology</text>
+  <text x="104" y="76" class="mono" font-size="11" font-weight="600" letter-spacing="0.8" fill="#050505" fill-opacity="0.58">PERSISTENT NAV CHROME · 6 BOOKMARKABLE ROUTES · 2 GLOBAL MODALS · DYNAMIC FOOTER</text>
+
+  <rect x="944" y="41" width="208" height="32" rx="16" fill="#050505"/>
+  <circle cx="964" cy="57" r="6" stroke="#ff4d00" stroke-width="1.5" class="beacon-ring"/>
+  <circle cx="964" cy="57" r="3.2" fill="#ff4d00"/>
+  <text x="980" y="61" class="mono" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#EEE9E3">FLOW 11 · SITEMAP</text>
+
+  <line x1="48" y1="102" x2="1152" y2="102" stroke="#050505" stroke-opacity="0.12" stroke-width="1"/>
+
+  <!-- GLOBAL PERSISTENT NAV BAR CHROME -->
+  <rect x="48" y="116" width="1104" height="44" rx="22" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.18" stroke-width="1.5"/>
+  <text x="72" y="142" class="mono" font-size="10" font-weight="700" fill="#ff4d00">PERSISTENT NAV</text>
+  <text x="206" y="142" class="mono" font-size="9.5" fill="#050505" fill-opacity="0.7">[Brand]   ·   ( Explore ▾ | Collaborations [N] | Profile | Flows | Workspace ▾ )   ·   [GH] [+ New project] [Sign in]</text>
+
+  <!-- CENTER ROOT NODE: / HomePage + Global Modals Flanking -->
+  <!-- Global Modal Left: AuthModal -->
+  <rect x="48" y="182" width="256" height="84" rx="14" fill="#FFF4EF" stroke="#ff4d00" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="66" y="206" class="mono" font-size="9.5" font-weight="700" fill="#ff4d00">GLOBAL MODAL · AUTHMODAL</text>
+  <text x="66" y="226" class="sans" font-size="11.5" font-weight="700" fill="#050505">GitHub / GitLab / Bitbucket</text>
+  <text x="66" y="244" class="mono" font-size="8.8" fill="#050505" fill-opacity="0.62">Triggered by protected actions</text>
+  <line x1="304" y1="224" x2="366" y2="224" stroke="#ff4d00" stroke-width="1.6" class="route-dash"/>
+
+  <!-- Root Route: / HomePage -->
+  <rect x="370" y="180" width="460" height="88" rx="16" fill="#050505"/>
+  <rect x="390" y="198" width="54" height="22" rx="11" fill="#d9ff63"/>
+  <text x="417" y="213" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#050505">/</text>
+  <text x="456" y="214" class="sans" font-size="15" font-weight="800" fill="#EEE9E3">HomePage (Blueprint Landing)</text>
+  <text x="390" y="240" class="mono" font-size="9.5" fill="#EEE9E3" fill-opacity="0.72">Hero · System Overview · Flow Switcher · Showcases · HeroVisual · FAQ</text>
+  <text x="390" y="254" class="mono" font-size="8.8" fill="#ff8051">Fallback * route redirects back to /</text>
+
+  <!-- Global Modal Right: CreateProjectWizard -->
+  <line x1="830" y1="224" x2="892" y2="224" stroke="#ff4d00" stroke-width="1.6" class="route-dash"/>
+  <rect x="896" y="182" width="256" height="84" rx="14" fill="#FFF4EF" stroke="#ff4d00" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="914" y="206" class="mono" font-size="9.5" font-weight="700" fill="#ff4d00">GLOBAL MODAL · WIZARD</text>
+  <text x="914" y="226" class="sans" font-size="11.5" font-weight="700" fill="#050505">CreateProjectWizard</text>
+  <text x="914" y="244" class="mono" font-size="8.8" fill="#050505" fill-opacity="0.62">Navigates → /projects/:id</text>
+
+  <!-- BRANCHING TREE TRUNK & ARMS DOWN TO 5 SUB-ROUTES -->
+  <line x1="600" y1="268" x2="600" y2="294" stroke="#050505" stroke-width="1.8"/>
+  <line x1="154" y1="294" x2="1046" y2="294" stroke="#050505" stroke-width="1.8"/>
+  <line x1="154" y1="294" x2="154" y2="318" stroke="#ff4d00" stroke-width="1.8" class="route-dash"/>
+  <line x1="377" y1="294" x2="377" y2="318" stroke="#ff4d00" stroke-width="1.8" class="route-dash"/>
+  <line x1="600" y1="294" x2="600" y2="318" stroke="#ff4d00" stroke-width="1.8" class="route-dash"/>
+  <line x1="823" y1="294" x2="823" y2="318" stroke="#ff4d00" stroke-width="1.8" class="route-dash"/>
+  <line x1="1046" y1="294" x2="1046" y2="318" stroke="#ff4d00" stroke-width="1.8" class="route-dash"/>
+
+  <!-- 5 ROUTE CARDS (y=320..492) -->
+  <!-- 1. /explore -->
+  <rect x="48" y="320" width="212" height="170" rx="14" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16" stroke-width="1.5"/>
+  <rect x="64" y="336" width="84" height="20" rx="10" fill="#050505"/>
+  <text x="106" y="349.5" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#d9ff63">/explore</text>
+  <text x="64" y="378" class="sans" font-size="13.5" font-weight="800" fill="#050505">ExplorePage</text>
+  <text x="64" y="398" class="sans" font-size="10.2" fill="#050505" fill-opacity="0.65">Search ?q= · Chips</text>
+  <text x="64" y="416" class="sans" font-size="10.2" fill="#050505" fill-opacity="0.65">Optimistic Star ★</text>
+  <text x="64" y="434" class="sans" font-size="10.2" fill="#050505" fill-opacity="0.65">Open Gaps Filter</text>
+  <text x="64" y="472" class="mono" font-size="8.8" font-weight="700" fill="#ff4d00">Links → /projects/:id</text>
+
+  <!-- 2. /projects/:id -->
+  <rect x="271" y="320" width="212" height="170" rx="14" fill="#d9ff63" stroke="#050505" stroke-width="1.6"/>
+  <rect x="287" y="336" width="112" height="20" rx="10" fill="#050505"/>
+  <text x="343" y="349.5" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#d9ff63">/projects/:id</text>
+  <text x="287" y="378" class="sans" font-size="13.5" font-weight="800" fill="#050505">ProjectHub</text>
+  <text x="287" y="398" class="sans" font-size="10.2" font-weight="600" fill="#050505">Skill-Gap Matrix</text>
+  <text x="287" y="418" class="mono" font-size="8.8" fill="#050505">Tab 1: Overview &amp; Roles</text>
+  <text x="287" y="434" class="mono" font-size="8.8" fill="#050505">Tab 2: Starter Tasks</text>
+  <text x="287" y="450" class="mono" font-size="8.8" fill="#050505">Tab 3: Guidance Q&amp;A</text>
+  <text x="287" y="466" class="mono" font-size="8.8" fill="#050505">Tab 4: Milestones</text>
+
+  <!-- 3. /dashboard -->
+  <rect x="494" y="320" width="212" height="170" rx="14" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16" stroke-width="1.5"/>
+  <rect x="510" y="336" width="98" height="20" rx="10" fill="#050505"/>
+  <text x="559" y="349.5" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#EEE9E3">/dashboard</text>
+  <text x="510" y="378" class="sans" font-size="13.5" font-weight="800" fill="#050505">DashboardPage</text>
+  <text x="510" y="398" class="sans" font-size="10.2" fill="#050505" fill-opacity="0.65">RLS Review Queue</text>
+  <text x="510" y="416" class="sans" font-size="10.2" fill="#050505" fill-opacity="0.65">Approve / Decline</text>
+  <text x="510" y="434" class="sans" font-size="10.2" fill="#050505" fill-opacity="0.65">Showcase Sidebar</text>
+  <text x="510" y="472" class="mono" font-size="8.8" font-weight="700" fill="#ff4d00">Fills role status</text>
+
+  <!-- 4. /profile -->
+  <rect x="717" y="320" width="212" height="170" rx="14" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16" stroke-width="1.5"/>
+  <rect x="733" y="336" width="82" height="20" rx="10" fill="#050505"/>
+  <text x="774" y="349.5" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#EEE9E3">/profile</text>
+  <text x="733" y="378" class="sans" font-size="13.5" font-weight="800" fill="#050505">ProfilePage</text>
+  <text x="733" y="398" class="sans" font-size="10.2" fill="#050505" fill-opacity="0.65">Overview + Heatmap</text>
+  <text x="733" y="416" class="sans" font-size="10.2" fill="#050505" fill-opacity="0.65">User Showcases</text>
+  <text x="733" y="434" class="sans" font-size="10.2" fill="#050505" fill-opacity="0.65">Explainable Matches</text>
+  <text x="733" y="452" class="sans" font-size="10.2" fill="#050505" fill-opacity="0.65">Peer Collaborators</text>
+
+  <!-- 5. /flows -->
+  <rect x="940" y="320" width="212" height="170" rx="14" fill="#F7F3EE" stroke="#ff4d00" stroke-width="1.6"/>
+  <rect x="956" y="336" width="76" height="20" rx="10" fill="#ff4d00"/>
+  <text x="994" y="349.5" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#FFFFFF">/flows</text>
+  <text x="956" y="378" class="sans" font-size="13.5" font-weight="800" fill="#050505">FlowsPage</text>
+  <text x="956" y="398" class="sans" font-size="10.2" fill="#050505" fill-opacity="0.65">Visual Blueprint Atlas</text>
+  <text x="956" y="416" class="sans" font-size="10.2" fill="#050505" fill-opacity="0.65">12 Animated SVGs</text>
+  <text x="956" y="434" class="sans" font-size="10.2" fill="#050505" fill-opacity="0.65">Zoom Inspector</text>
+  <text x="956" y="472" class="mono" font-size="8.8" font-weight="700" fill="#ff4d00">Deep-links everywhere</text>
+
+  <!-- DYNAMIC FOOTER CHROME -->
+  <rect x="48" y="502" width="1104" height="38" rx="10" fill="#F7F3EE" stroke="#050505" stroke-opacity="0.14"/>
+  <text x="70" y="525" class="mono" font-size="9.5" font-weight="700" fill="#050505">CONTEXTUAL FOOTER:</text>
+  <text x="210" y="525" class="mono" font-size="9.5" fill="#050505" fill-opacity="0.72">HomeDarkFooter (#111111) when pathname === &apos;/&apos;   ·   SiteFooter (#EEE9E3) on all workspace routes</text>
+
+  <rect x="48" y="556" width="1104" height="48" rx="12" fill="#050505"/>
+  <text x="70" y="584" class="mono" font-size="11" font-weight="700" letter-spacing="1" fill="#ff4d00">ROUTES</text>
+  <line x1="134" y1="570" x2="134" y2="590" stroke="#EEE9E3" stroke-opacity="0.22" stroke-width="1"/>
+  <text x="150" y="584" class="mono" font-size="11.5" font-weight="500" fill="#EEE9E3">src/App.tsx  ·  react-router-dom v6  ·  6 Bookmarkable Pages + 2 Global Modals</text>
+  <circle cx="944" cy="580" r="3.5" fill="#d9ff63"/>
+  <text x="956" y="584" class="mono" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#EEE9E3" fill-opacity="0.72">UNIFIED SPA ARCHITECTURE</text>
+</svg>

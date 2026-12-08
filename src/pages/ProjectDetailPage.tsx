@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import FlowExplainer from '../components/FlowExplainer';
 import { isSupabaseConfigured } from '../lib/supabase';
 import type { BuilderProfile, OpenRole, Project, SponsorshipTier } from '../types';
 
@@ -389,6 +390,12 @@ export default function ProjectDetailPage({
                 </p>
               </div>
             )}
+
+            <FlowExplainer
+              flowId="skill-gap-matrix"
+              label="Set-algebra logic"
+              className="mt-5"
+            />
           </div>
 
           {/* Pill Tab Bar */}
@@ -564,6 +571,12 @@ export default function ProjectDetailPage({
                     </div>
                   </div>
 
+                  <FlowExplainer
+                    flowId="collaborator-application-queue"
+                    label="Application pipeline"
+                    className="mt-4"
+                  />
+
                   {openRolesList.length === 0 ? (
                     <p className="py-8 text-center text-sm text-black/50">
                       No open roles currently listed for this project.
@@ -712,6 +725,8 @@ export default function ProjectDetailPage({
           {/* TAB 2: STARTER TASKS */}
           {activeTab === 'tasks' && (
             <div className="space-y-4">
+              <FlowExplainer flowId="starter-tasks-lifecycle" label="Issue FSM" />
+
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm text-black/60">
                   Claim scoped starter issues to make your first contribution cleanly.
@@ -773,6 +788,8 @@ export default function ProjectDetailPage({
           {/* TAB 3: DISCUSSIONS & GUIDANCE */}
           {activeTab === 'discussions' && (
             <div className="mx-auto max-w-3xl space-y-6">
+              <FlowExplainer flowId="guidance-qa-loop" label="Q&A loop" />
+
               <form
                 onSubmit={handleAddQuestionSubmit}
                 className="flex flex-col gap-3 rounded-3xl border border-black/15 bg-white/60 p-4 sm:flex-row"
@@ -862,6 +879,8 @@ export default function ProjectDetailPage({
           {/* TAB 4: MILESTONES & FUNDING */}
           {activeTab === 'milestones' && (
             <div className="mx-auto max-w-2xl space-y-6">
+              <FlowExplainer flowId="sponsorship-milestones" label="Backing flow" />
+
               {project.fundingGoal && (
                 <div className="rounded-3xl border border-black/15 bg-white/60 p-6">
                   <div className="flex items-center justify-between text-sm font-semibold text-black">

@@ -98,6 +98,7 @@ export interface BuilderProfile {
   name: string;
   avatar: string;
   handle: string;
+  usernameSet?: boolean;
   institution: string;
   department: string;
   year: string;

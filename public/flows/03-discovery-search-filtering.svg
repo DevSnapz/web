@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" fill="none" role="img" aria-label="DevSnapz Flow 03: Browser URL query bar feeding a multi-field filtering sieve into showcase cards and an optimistic star toggle loop">
+  <defs>
+    <pattern id="bp-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.9" fill="#050505" fill-opacity="0.14"/>
+    </pattern>
+    <style>
+      .sans { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+
+      @keyframes sieveFlow { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+      @keyframes beaconPing { 0% { transform: scale(0.95); opacity: 0.65; } 70% { transform: scale(1.75); opacity: 0; } 100% { transform: scale(1.75); opacity: 0; } }
+      @keyframes dotBreathe { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.16); opacity: 1; } }
+      @keyframes starFlip { 0%, 42%, 100% { transform: scale(1); } 55% { transform: scale(1.08); } }
+
+      .sieve-dash  { stroke-dasharray: 4 4; animation: sieveFlow 1.1s linear infinite; }
+      .beacon-ring { transform-box: fill-box; transform-origin: center; animation: beaconPing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .logo-dot    { transform-box: fill-box; transform-origin: center; animation: dotBreathe 3.2s ease-in-out infinite; }
+      .star-bounce { transform-box: fill-box; transform-origin: center; animation: starFlip 4s ease-in-out infinite; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .sieve-dash, .beacon-ring, .logo-dot, .star-bounce { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="640" rx="20" fill="#EEE9E3"/>
+  <rect width="1200" height="640" rx="20" fill="url(#bp-dots)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="638.5" rx="19.25" stroke="#050505" stroke-opacity="0.14" stroke-width="1.5"/>
+
+  <g stroke="#050505" stroke-opacity="0.3" stroke-width="1.25" stroke-linecap="round">
+    <path d="M16 22 H28 M22 16 V28"/>
+    <path d="M1172 22 H1184 M1178 16 V28"/>
+    <path d="M16 618 H28 M22 612 V624"/>
+    <path d="M1172 618 H1184 M1178 612 V624"/>
+  </g>
+
+  <g transform="translate(48, 40) scale(0.95)">
+    <path
+      d="M19.5 7.5 C16.0 13.0, 11.5 20.5, 8.8 25.8 C7.6 28.0, 9.4 28.8, 11.8 26.4 C15.4 22.6, 19.2 17.6, 22.2 14.8 C24.0 13.0, 24.6 14.8, 22.6 18.4 C20.4 22.2, 18.6 25.4, 19.2 27.0 C19.8 28.5, 22.2 27.2, 24.4 24.2 C26.6 21.2, 28.6 19.2, 30.2 19.8 C31.8 20.4, 30.2 24.8, 32.0 26.6 C33.2 27.8, 35.0 27.0, 36.2 25.5"
+      stroke="#050505" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"
+    />
+    <circle cx="35.8" cy="11.2" r="3.4" fill="#ff4d00" class="logo-dot"/>
+  </g>
+  <text x="104" y="57" class="sans" font-size="21" font-weight="800" letter-spacing="-0.4" fill="#050505">Discovery Sieve &amp; Optimistic Stars</text>
+  <text x="104" y="76" class="mono" font-size="11" font-weight="600" letter-spacing="0.8" fill="#050505" fill-opacity="0.58">SHAREABLE URL PARAMS · MULTI-FIELD FILTER FUNNEL · OPTIMISTIC STAR CIRCUIT</text>
+
+  <rect x="944" y="41" width="208" height="32" rx="16" fill="#050505"/>
+  <circle cx="964" cy="57" r="6" stroke="#ff4d00" stroke-width="1.5" class="beacon-ring"/>
+  <circle cx="964" cy="57" r="3.2" fill="#ff4d00"/>
+  <text x="980" y="61" class="mono" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#EEE9E3">FLOW 03 · DISCOVER</text>
+
+  <line x1="48" y1="102" x2="1152" y2="102" stroke="#050505" stroke-opacity="0.12" stroke-width="1"/>
+
+  <!-- TOP BROWSER URL + CHIPS BAR -->
+  <rect x="48" y="120" width="1104" height="68" rx="16" fill="#050505"/>
+  <circle cx="74" cy="154" r="5" fill="#ff4d00"/>
+  <circle cx="92" cy="154" r="5" fill="#d9ff63"/>
+  <rect x="114" y="136" width="548" height="36" rx="18" fill="#181818" stroke="#EEE9E3" stroke-opacity="0.18"/>
+  <text x="134" y="158" class="mono" font-size="11" fill="#EEE9E3">devsnapz.org/explore?</text>
+  <text x="292" y="158" class="mono" font-size="11" font-weight="700" fill="#ff8051">filter=AI%20%2F%20ML</text>
+  <text x="458" y="158" class="mono" font-size="11" font-weight="700" fill="#d9ff63">&amp;q=pytorch</text>
+
+  <!-- Filter Pills -->
+  <rect x="686" y="138" width="70" height="32" rx="16" fill="#181818" stroke="#EEE9E3" stroke-opacity="0.22"/>
+  <text x="721" y="158" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#EEE9E3" fill-opacity="0.65">ALL</text>
+  <rect x="766" y="138" width="74" height="32" rx="16" fill="#181818" stroke="#EEE9E3" stroke-opacity="0.22"/>
+  <text x="803" y="158" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#EEE9E3" fill-opacity="0.65">WEB</text>
+  <rect x="850" y="138" width="106" height="32" rx="16" fill="#d9ff63"/>
+  <text x="903" y="158" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#050505">AI / ML ✓</text>
+  <rect x="966" y="138" width="164" height="32" rx="16" fill="#181818" stroke="#ff4d00" stroke-opacity="0.6"/>
+  <text x="1048" y="158" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#ff8051">OPEN GAPS</text>
+
+  <!-- Vertical drops from URL bar into Sieve -->
+  <line x1="388" y1="188" x2="388" y2="216" stroke="#ff4d00" stroke-width="1.8" class="sieve-dash"/>
+  <line x1="560" y1="188" x2="560" y2="216" stroke="#d9ff63" stroke-width="1.8" class="sieve-dash"/>
+
+  <!-- LEFT: RAW DIRECTORY POOL (6 Projects entering sieve) -->
+  <rect x="48" y="216" width="248" height="318" rx="16" fill="#F7F3EE" stroke="#050505" stroke-opacity="0.14" stroke-width="1.5"/>
+  <text x="68" y="242" class="mono" font-size="10" font-weight="700" fill="#050505">ALL SHOWCASES (6)</text>
+
+  <rect x="68" y="256" width="208" height="34" rx="8" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.08"/>
+  <text x="82" y="277" class="sans" font-size="10.5" fill="#050505" fill-opacity="0.45">Campus Recycling App</text>
+  <rect x="68" y="298" width="208" height="34" rx="8" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.08"/>
+  <text x="82" y="319" class="sans" font-size="10.5" fill="#050505" fill-opacity="0.45">StudyMate AI</text>
+  <rect x="68" y="340" width="208" height="34" rx="8" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.08"/>
+  <text x="82" y="361" class="sans" font-size="10.5" fill="#050505" fill-opacity="0.45">OpenFarm</text>
+  <rect x="68" y="382" width="208" height="34" rx="8" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.08"/>
+  <text x="82" y="403" class="sans" font-size="10.5" fill="#050505" fill-opacity="0.45">AiVerse</text>
+  <rect x="68" y="424" width="208" height="34" rx="8" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.08"/>
+  <text x="82" y="445" class="sans" font-size="10.5" fill="#050505" fill-opacity="0.45">Campus EcoSync</text>
+  <rect x="68" y="466" width="208" height="38" rx="8" fill="#d9ff63" stroke="#050505" stroke-opacity="0.25"/>
+  <text x="82" y="489" class="sans" font-size="11" font-weight="800" fill="#050505">MedVision-AI  ★ MATCH</text>
+
+  <!-- CENTER: FUNNEL SIEVE TRAPEZOID -->
+  <polygon points="342,222 722,262 722,486 342,526" fill="#050505" stroke="#ff4d00" stroke-width="1.5"/>
+  <text x="366" y="264" class="mono" font-size="10" font-weight="700" fill="#ff8051">FILTER SIEVE (USEMEMO)</text>
+
+  <!-- Sieve Gate 1 -->
+  <rect x="366" y="286" width="228" height="74" rx="10" fill="#171717" stroke="#EEE9E3" stroke-opacity="0.18"/>
+  <text x="380" y="307" class="mono" font-size="9.5" font-weight="700" fill="#d9ff63">GATE A · TEXT SCAN</text>
+  <text x="380" y="325" class="mono" font-size="8.8" fill="#EEE9E3">title · pitch · description</text>
+  <text x="380" y="342" class="mono" font-size="8.8" fill="#ff8051">techStack[] · skillsNeeded[]</text>
+
+  <!-- Sieve Gate 2 -->
+  <rect x="366" y="376" width="228" height="74" rx="10" fill="#171717" stroke="#EEE9E3" stroke-opacity="0.18"/>
+  <text x="380" y="397" class="mono" font-size="9.5" font-weight="700" fill="#ff8051">GATE B · CHIP PREDICATE</text>
+  <text x="380" y="415" class="mono" font-size="8.8" fill="#EEE9E3">category === 'AI / ML' OR</text>
+  <text x="380" y="432" class="mono" font-size="8.8" fill="#EEE9E3">PyTorch / FastAPI / VectorDB</text>
+
+  <!-- Pass-through signal lines -->
+  <path d="M296 485 H342 M594 375 H764" stroke="#ff4d00" stroke-width="2.2" class="sieve-dash"/>
+  <path d="M758 370 L768 375 L758 380" stroke="#ff4d00" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Non-match discarded indicator -->
+  <path d="M510 508 V540" stroke="#050505" stroke-opacity="0.25" stroke-dasharray="3 3"/>
+  <text x="530" y="544" class="mono" font-size="9" fill="#050505" fill-opacity="0.45">5 filtered out (empty state has Reset filters)</text>
+
+  <!-- RIGHT TOP: MATCHED SHOWCASE CARD -->
+  <rect x="772" y="216" width="380" height="190" rx="16" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.16" stroke-width="1.5"/>
+  <text x="794" y="242" class="mono" font-size="10" font-weight="700" fill="#050505" fill-opacity="0.5">@ROHAN-VERMA-ML</text>
+  <rect x="970" y="226" width="76" height="22" rx="11" fill="#FFF4EF" stroke="#ff4d00" stroke-opacity="0.45"/>
+  <text x="1008" y="241" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#ff4d00">1 GAP</text>
+
+  <g class="star-bounce">
+    <rect x="1054" y="226" width="78" height="22" rx="11" fill="#050505"/>
+    <text x="1093" y="241" text-anchor="middle" class="mono" font-size="9.5" font-weight="700" fill="#d9ff63">★ 39</text>
+  </g>
+
+  <text x="794" y="278" class="sans" font-size="19" font-weight="800" fill="#050505">MedVision-AI</text>
+  <text x="794" y="300" class="sans" font-size="11.5" fill="#050505" fill-opacity="0.65">Federated computer vision for chest X-ray analysis</text>
+
+  <rect x="794" y="318" width="66" height="22" rx="11" fill="#F7F3EE" stroke="#050505" stroke-opacity="0.12"/>
+  <text x="827" y="333" text-anchor="middle" class="mono" font-size="9" font-weight="600" fill="#050505">PYTHON</text>
+  <rect x="866" y="318" width="76" height="22" rx="11" fill="#d9ff63"/>
+  <text x="904" y="333" text-anchor="middle" class="mono" font-size="9" font-weight="700" fill="#050505">PYTORCH</text>
+  <rect x="948" y="318" width="58" height="22" rx="11" fill="#F7F3EE" stroke="#050505" stroke-opacity="0.12"/>
+  <text x="977" y="333" text-anchor="middle" class="mono" font-size="9" font-weight="600" fill="#050505">ONNX</text>
+
+  <line x1="794" y1="358" x2="1130" y2="358" stroke="#050505" stroke-opacity="0.1"/>
+  <text x="794" y="384" class="mono" font-size="10.5" font-weight="700" fill="#ff4d00">OPEN SHOWCASE → /projects/medvision-ai</text>
+
+  <!-- RIGHT BOTTOM: OPTIMISTIC STAR CIRCUIT -->
+  <rect x="772" y="420" width="380" height="114" rx="16" fill="#F7F3EE" stroke="#050505" stroke-opacity="0.14" stroke-width="1.5"/>
+  <text x="794" y="444" class="mono" font-size="9.5" font-weight="700" fill="#050505">OPTIMISTIC STAR LOOP (STOP PROPAGATION)</text>
+
+  <rect x="794" y="458" width="96" height="32" rx="16" fill="#FFFFFF" stroke="#050505" stroke-opacity="0.2"/>
+  <text x="842" y="478" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#050505">Click ☆ 38</text>
+  <line x1="894" y1="474" x2="926" y2="474" stroke="#ff4d00" stroke-width="1.8"/>
+  <rect x="930" y="458" width="84" height="32" rx="16" fill="#050505"/>
+  <text x="972" y="478" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#d9ff63">UI ★ 39</text>
+  <line x1="1018" y1="474" x2="1048" y2="474" stroke="#050505" stroke-width="1.6" class="sieve-dash"/>
+  <rect x="1052" y="458" width="80" height="32" rx="8" fill="#FFF4EF" stroke="#ff4d00" stroke-opacity="0.45"/>
+  <text x="1092" y="478" text-anchor="middle" class="mono" font-size="8.5" font-weight="700" fill="#ff4d00">DB PK Sync</text>
+  <text x="794" y="514" class="mono" font-size="8.8" fill="#050505" fill-opacity="0.58">project_stars PK (project_id, user_id) prevents double-stars</text>
+
+  <rect x="48" y="556" width="1104" height="48" rx="12" fill="#050505"/>
+  <text x="70" y="584" class="mono" font-size="11" font-weight="700" letter-spacing="1" fill="#ff4d00">EXPLORE</text>
+  <line x1="142" y1="570" x2="142" y2="590" stroke="#EEE9E3" stroke-opacity="0.22" stroke-width="1"/>
+  <text x="158" y="584" class="mono" font-size="11.5" font-weight="500" fill="#EEE9E3">ExplorePage.tsx  ·  ShowcaseFeed.tsx  ·  useSearchParams()  ·  toggleStarInDb()</text>
+  <circle cx="940" cy="580" r="3.5" fill="#d9ff63"/>
+  <text x="952" y="584" class="mono" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#EEE9E3" fill-opacity="0.72">SHAREABLE QUERIES</text>
+</svg>

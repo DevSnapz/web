@@ -5,6 +5,7 @@ import Nav from './components/Nav';
 import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
 import CreateProjectWizard from './components/CreateProjectWizard';
+import UsernameOnboardingDrawer from './components/UsernameOnboardingDrawer';
 
 // Pages
 import HomePage from './pages/HomePage';
@@ -12,6 +13,7 @@ import ExplorePage from './pages/ExplorePage';
 import ProjectDetailPage from './pages/ProjectDetailPage';
 import DashboardPage from './pages/DashboardPage';
 import ProfilePage from './pages/ProfilePage';
+import FlowsPage from './pages/FlowsPage';
 
 // Data, DB & Types
 import { initialProjects } from './data/initialData';
@@ -58,6 +60,7 @@ const initialAppsSeed: CollaboratorApplication[] = [
 export default function App() {
   const navigate = useNavigate();
   const [showCreateWizard, setShowCreateWizard] = useState(false);
+  const [showUsernameOnboarding, setShowUsernameOnboarding] = useState(false);
   const [authModalReason, setAuthModalReason] = useState<string | null>(null);
 
   const [authUser, setAuthUser] = useState<User | null>(null);
@@ -116,19 +119,27 @@ export default function App() {
       }
 
       if (user) {
+        setAuthModalReason(null);
+        const shouldClaimUsername = (prof: BuilderProfile) =>
+          !prof.usernameSet && !localStorage.getItem(`devsnapz_username_claimed_${user.id}`);
+
         try {
           const [prof, dbApps] = await Promise.all([
             fetchMyProfile(user),
             fetchApplications(),
           ]);
           setCurrentProfile(prof);
+          setShowUsernameOnboarding(shouldClaimUsername(prof));
           if (dbApps) setApplications(dbApps);
         } catch {
-          setCurrentProfile(profileFromAuthUser(user));
+          const fallback = profileFromAuthUser(user);
+          setCurrentProfile(fallback);
+          setShowUsernameOnboarding(shouldClaimUsername(fallback));
         }
       } else {
         setCurrentProfile(null);
         setApplications([]);
+        setShowUsernameOnboarding(false);
       }
     },
     [loadLocalState]
@@ -179,7 +190,7 @@ export default function App() {
   };
 
   const openCreateWizard = () => {
-    if (isSupabaseConfigured && !authUser) {
+    if (!authUser) {
       setAuthModalReason(
         'Sign in with GitHub, GitLab, or Bitbucket to publish a new showcase to DevSnapz.'
       );
@@ -196,11 +207,12 @@ export default function App() {
   };
 
   const handleAddProject = async (newProject: Project) => {
+    if (!authUser) {
+      setAuthModalReason('Sign in with GitHub, GitLab, or Bitbucket to publish a showcase.');
+      return;
+    }
+
     if (isSupabaseConfigured && supabase) {
-      if (!authUser) {
-        setAuthModalReason('Sign in with GitHub, GitLab, or Bitbucket to publish a showcase.');
-        return;
-      }
       await createProjectInDb(newProject, authUser.id);
       await refreshFromSupabase(authUser);
       setShowCreateWizard(false);
@@ -520,12 +532,27 @@ export default function App() {
   };
 
   const handleSaveProfile = async (updated: BuilderProfile) => {
-    setCurrentProfile(updated);
+    const withClaimed: BuilderProfile = {
+      ...updated,
+      handle: updated.handle.trim().toLowerCase(),
+      usernameSet: updated.usernameSet ?? true,
+    };
+
     if (isSupabaseConfigured && supabase && authUser) {
-      await upsertMyProfile({ ...updated, id: authUser.id });
+      await upsertMyProfile({ ...withClaimed, id: authUser.id });
+      localStorage.setItem(`devsnapz_username_claimed_${authUser.id}`, '1');
+      setCurrentProfile(withClaimed);
     } else {
-      localStorage.setItem('devsnapz_student_profile', JSON.stringify(updated));
+      localStorage.setItem('devsnapz_student_profile', JSON.stringify(withClaimed));
+      setCurrentProfile(withClaimed);
     }
+  };
+
+  const handleSkipUsernameOnboarding = () => {
+    if (authUser) {
+      localStorage.setItem(`devsnapz_username_claimed_${authUser.id}`, '1');
+    }
+    setShowUsernameOnboarding(false);
   };
 
   const pendingAppsCount = applications.filter((app) => app.status === 'pending').length;
@@ -549,6 +576,7 @@ export default function App() {
                 projects={projects}
                 applications={applications}
                 onOpenCreateWizard={openCreateWizard}
+                onOpenAuth={() => setAuthModalReason('')}
               />
             }
           />
@@ -618,6 +646,15 @@ export default function App() {
               />
             }
           />
+          <Route
+            path="/flows"
+            element={
+              <FlowsPage
+                onOpenCreateWizard={openCreateWizard}
+                onOpenAuth={() => setAuthModalReason('')}
+              />
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
@@ -632,12 +669,21 @@ export default function App() {
         />
       )}
 
-      {authModalReason !== null && (
-        <AuthModal
-          reason={authModalReason || undefined}
-          onClose={() => setAuthModalReason(null)}
-        />
-      )}
+      <AuthModal
+        isOpen={authModalReason !== null}
+        reason={authModalReason || undefined}
+        onClose={() => setAuthModalReason(null)}
+      />
+
+      <UsernameOnboardingDrawer
+        isOpen={showUsernameOnboarding}
+        profile={currentProfile}
+        onSave={async (updated) => {
+          await handleSaveProfile(updated);
+          setShowUsernameOnboarding(false);
+        }}
+        onSkip={handleSkipUsernameOnboarding}
+      />
     </div>
   );
 }

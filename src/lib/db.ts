@@ -432,6 +432,7 @@ export function profileFromAuthUser(user: User): BuilderProfile {
     name,
     avatar,
     handle,
+    usernameSet: false,
     institution: 'Student Innovation Network',
     department: 'Computer Science & Engineering',
     year: '',
@@ -464,6 +465,10 @@ export async function fetchMyProfile(user: User): Promise<BuilderProfile> {
     name: data.name || fallback.name,
     avatar: data.avatar_url || fallback.avatar,
     handle: data.handle || fallback.handle,
+    usernameSet:
+      typeof data.username_set === 'boolean'
+        ? data.username_set
+        : Boolean(data.handle && !String(data.handle).startsWith('builder-')),
     institution: data.institution || fallback.institution,
     department: data.department || fallback.department,
     year: data.graduation_year || '',
@@ -482,11 +487,81 @@ export async function fetchMyProfile(user: User): Promise<BuilderProfile> {
   };
 }
 
+const RESERVED_HANDLES = new Set([
+  'admin',
+  'api',
+  'auth',
+  'dashboard',
+  'devsnapz',
+  'explore',
+  'flows',
+  'login',
+  'new',
+  'profile',
+  'settings',
+  'support',
+]);
+
+/** Normalize user-typed handles to valid lowercase `[a-z0-9_-]` characters (max 24 chars). */
+export function sanitizeUsername(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, '')
+    .replace(/^[^a-z0-9]+/, '')
+    .slice(0, 24);
+}
+
+/** Validate a DevSnapz `@handle`; returns an error string or `null` when valid. */
+export function validateUsername(raw: string): string | null {
+  const clean = raw.trim().toLowerCase();
+  if (clean.length < 3) return 'Username must be at least 3 characters.';
+  if (clean.length > 24) return 'Username must be 24 characters or fewer.';
+  if (!/^[a-z0-9]/.test(clean)) return 'Username must start with a letter or number.';
+  if (!/^[a-z0-9][a-z0-9_-]{2,23}$/.test(clean)) {
+    return 'Use only lowercase letters, numbers, "-" or "_".';
+  }
+  if (RESERVED_HANDLES.has(clean)) return 'This username is reserved.';
+  return null;
+}
+
+/** Map Postgres/Supabase profile save failures to user-facing messages. */
+export function formatProfileSaveError(err: unknown): string {
+  const raw =
+    err && typeof err === 'object' && 'message' in err
+      ? String((err as { message?: unknown }).message ?? '')
+      : String(err ?? '');
+  const code =
+    err && typeof err === 'object' && 'code' in err ? String((err as { code?: unknown }).code ?? '') : '';
+
+  if (code === '23505' || /duplicate key|profiles_handle_key|unique/i.test(raw)) {
+    return 'That @username is already claimed by another builder. Try a different handle.';
+  }
+  return raw || 'Could not save your profile right now. Please try again.';
+}
+
+export async function checkHandleAvailability(
+  handle: string,
+  excludeUserId?: string
+): Promise<boolean> {
+  const clean = handle.trim().toLowerCase();
+  if (!clean || validateUsername(clean) !== null) return false;
+  if (!supabase) return true;
+
+  let query = supabase.from('profiles').select('id').eq('handle', clean);
+  if (excludeUserId) {
+    query = query.neq('id', excludeUserId);
+  }
+  const { data, error } = await query.maybeSingle();
+  if (error) return true;
+  return !data;
+}
+
 export async function upsertMyProfile(profile: BuilderProfile): Promise<void> {
   if (!supabase) throw new Error('Supabase is not configured');
-  const { error } = await supabase.from('profiles').upsert({
+  const payload = {
     id: profile.id,
-    handle: profile.handle,
+    handle: profile.handle.trim().toLowerCase(),
+    username_set: profile.usernameSet ?? true,
     name: profile.name,
     avatar_url: profile.avatar,
     bio: profile.bio,
@@ -501,6 +576,17 @@ export async function upsertMyProfile(profile: BuilderProfile): Promise<void> {
     skills: profile.skills,
     learning_interests: profile.learningInterests,
     updated_at: new Date().toISOString(),
-  });
-  if (error) throw error;
+  };
+
+  const { error } = await supabase.from('profiles').upsert(payload);
+  if (error) {
+    // Gracefully retry if database was initialized before username_set column was added
+    if (error.message && error.message.includes('username_set')) {
+      const { username_set: _omit, ...legacyPayload } = payload;
+      const { error: retryErr } = await supabase.from('profiles').upsert(legacyPayload);
+      if (retryErr) throw retryErr;
+      return;
+    }
+    throw error;
+  }
 }

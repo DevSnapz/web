@@ -1,5 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import FlowExplainer from '../components/FlowExplainer';
+import UsernameField, { type HandleCheckStatus } from '../components/UsernameField';
+import {
+  checkHandleAvailability,
+  formatProfileSaveError,
+  sanitizeUsername,
+  validateUsername,
+} from '../lib/db';
 import { isSupabaseConfigured } from '../lib/supabase';
 import type { BuilderProfile, CollaboratorApplication, Project } from '../types';
 
@@ -119,6 +127,9 @@ export default function ProfilePage({
   const [editForm, setEditForm] = useState<BuilderProfile>(profile);
   const [newSkillInput, setNewSkillInput] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
+  const [handleStatus, setHandleStatus] = useState<HandleCheckStatus>('unchanged');
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileSaveError, setProfileSaveError] = useState<string | null>(null);
 
   const userProjects = projects.filter(
     (p) => p.creatorName === profile.name || p.creatorGithub === profile.handle
@@ -174,9 +185,39 @@ export default function ProfilePage({
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    setProfile(editForm);
-    await onSaveProfile(editForm);
-    setIsEditing(false);
+    const cleanHandle = sanitizeUsername(editForm.handle);
+    const err = validateUsername(cleanHandle);
+    if (err) {
+      setProfileSaveError(err);
+      return;
+    }
+
+    setSavingProfile(true);
+    setProfileSaveError(null);
+    try {
+      if (cleanHandle !== profile.handle.toLowerCase()) {
+        const available = await checkHandleAvailability(cleanHandle, profile.id);
+        if (!available) {
+          setHandleStatus('taken');
+          setProfileSaveError(`@${cleanHandle} is already claimed by another builder.`);
+          setSavingProfile(false);
+          return;
+        }
+      }
+
+      const nextProfile: BuilderProfile = {
+        ...editForm,
+        handle: cleanHandle,
+        usernameSet: true,
+      };
+      await onSaveProfile(nextProfile);
+      setProfile(nextProfile);
+      setSavingProfile(false);
+      setIsEditing(false);
+    } catch (errObj) {
+      setProfileSaveError(formatProfileSaveError(errObj));
+      setSavingProfile(false);
+    }
   };
 
   const handleAddSkill = () => {
@@ -304,6 +345,8 @@ export default function ProfilePage({
                   type="button"
                   onClick={() => {
                     setEditForm(profile);
+                    setProfileSaveError(null);
+                    setHandleStatus('unchanged');
                     setIsEditing(true);
                   }}
                   className="w-full rounded-full bg-black py-2.5 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
@@ -504,6 +547,8 @@ export default function ProfilePage({
                   </h2>
                 </div>
 
+                <FlowExplainer flowId="explainable-matching-peers" label="Matching algorithm" />
+
                 <div className="grid gap-4 sm:grid-cols-2">
                   {recommendedRoles.map(({ project, role, matchingSkills, growthSkills }) => (
                     <Link
@@ -554,8 +599,10 @@ export default function ProfilePage({
             )}
 
             {activeTab === 'peers' && (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {mockPeerCollaborators.map((c) => (
+              <div className="space-y-5">
+                <FlowExplainer flowId="explainable-matching-peers" label="Peer & match flow" />
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {mockPeerCollaborators.map((c) => (
                   <div
                     key={c.id}
                     className="flex flex-col justify-between rounded-[1.75rem] border border-black/15 bg-white/60 p-6"
@@ -599,6 +646,7 @@ export default function ProfilePage({
                     </div>
                   </div>
                 ))}
+                </div>
               </div>
             )}
           </div>
@@ -626,6 +674,21 @@ export default function ProfilePage({
             </div>
 
             <form onSubmit={handleSaveProfile} className="space-y-4">
+              <UsernameField
+                id="profile-edit-username"
+                label="Username (@handle)"
+                value={editForm.handle}
+                currentSavedHandle={profile.handle}
+                userId={profile.id}
+                active={isEditing}
+                compact
+                onChange={(nextHandle) => {
+                  setEditForm({ ...editForm, handle: nextHandle });
+                  setProfileSaveError(null);
+                }}
+                onStatusChange={(nextStatus) => setHandleStatus(nextStatus)}
+              />
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block font-mono text-[10px] font-semibold uppercase text-black/50">
@@ -709,19 +772,32 @@ export default function ProfilePage({
                 </div>
               </div>
 
+              {profileSaveError && (
+                <div className="rounded-2xl border border-[#ff4d00]/40 bg-white p-3 text-xs text-[#ff4d00]">
+                  {profileSaveError}
+                </div>
+              )}
+
               <div className="flex justify-end gap-2 border-t border-black/10 pt-4">
                 <button
                   type="button"
+                  disabled={savingProfile}
                   onClick={() => setIsEditing(false)}
-                  className="rounded-full border border-black/15 px-4 py-2 text-xs font-semibold text-black/65 hover:text-black"
+                  className="rounded-full border border-black/15 px-4 py-2 text-xs font-semibold text-black/65 hover:text-black disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-full bg-black px-5 py-2 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
+                  disabled={
+                    savingProfile ||
+                    handleStatus === 'invalid' ||
+                    handleStatus === 'checking' ||
+                    handleStatus === 'taken'
+                  }
+                  className="rounded-full bg-black px-5 py-2 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00] disabled:cursor-not-allowed disabled:opacity-45"
                 >
-                  Save changes
+                  {savingProfile ? 'Saving...' : 'Save changes'}
                 </button>
               </div>
             </form>
