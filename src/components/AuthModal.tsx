@@ -208,9 +208,28 @@ export default function AuthModal({ isOpen, onClose, reason }: AuthModalProps) {
           </div>
         </div>
 
-        <div className="mt-8 border-t border-black/10 pt-4">
+        <div className="mt-8 space-y-2 border-t border-black/10 pt-4">
           <p className="font-mono text-[10px] uppercase tracking-wider text-black/45">
             OAuth only · PKCE flow · Row-level security enforced
+          </p>
+          <p className="text-[11px] text-black/55">
+            By continuing, you agree to our{' '}
+            <Link
+              to="/terms"
+              onClick={onClose}
+              className="font-semibold text-black underline decoration-black/25 underline-offset-4 hover:text-[#ff4d00]"
+            >
+              Terms
+            </Link>{' '}
+            and{' '}
+            <Link
+              to="/privacy"
+              onClick={onClose}
+              className="font-semibold text-black underline decoration-black/25 underline-offset-4 hover:text-[#ff4d00]"
+            >
+              Privacy Policy
+            </Link>
+            .
           </p>
         </div>
       </aside>

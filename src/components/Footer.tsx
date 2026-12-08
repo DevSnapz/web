@@ -45,7 +45,13 @@ export function SiteFooter({ note }: { note?: React.ReactNode }) {
           <DevStatusBadge />
         </div>
         <span>{note ?? 'Project collaboration, skill-gap matching, and peer mentorship in one place.'}</span>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
+          <Link to="/terms" className="text-black/55 transition hover:text-black">
+            Terms
+          </Link>
+          <Link to="/privacy" className="text-black/55 transition hover:text-black">
+            Privacy
+          </Link>
           <Link to="/flows" className="text-[#ff4d00] transition hover:underline">
             Flow blueprints
           </Link>
@@ -77,8 +83,8 @@ export function HomeDarkFooter() {
   return (
     <footer className="border-t border-white/10 bg-[#111111] px-5 py-16 text-white/60 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-8 grid gap-10 border-b border-white/10 pb-12 md:grid-cols-4">
-          <div className="md:col-span-2">
+        <div className="mb-8 grid gap-10 border-b border-white/10 pb-12 sm:grid-cols-3 md:grid-cols-5">
+          <div className="sm:col-span-3 md:col-span-2">
             <Link to="/" className="group inline-flex items-center" aria-label="DevSnapz home">
               <DevSnapzBrand dark alwaysShowWordmark />
             </Link>
@@ -156,6 +162,33 @@ export function HomeDarkFooter() {
               </li>
             </ul>
           </div>
+          <div>
+            <h4 className="mb-4 text-xs font-semibold uppercase tracking-widest text-white">
+              Legal
+            </h4>
+            <ul className="space-y-2 text-xs">
+              <li>
+                <Link to="/terms" className="transition hover:text-white">
+                  Terms of Service
+                </Link>
+              </li>
+              <li>
+                <Link to="/privacy" className="transition hover:text-white">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/DevSnapz/web/blob/main/LICENSE"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition hover:text-white"
+                >
+                  MIT License
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
         <div className="flex flex-col justify-between gap-4 font-mono text-[11px] md:flex-row md:items-center">
           <div className="flex flex-wrap items-center gap-3">
@@ -180,14 +213,6 @@ export function HomeDarkFooter() {
             >
               <DiscordMark />
               Discord
-            </a>
-            <a
-              href="https://github.com/DevSnapz/web/blob/main/LICENSE"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="transition hover:text-white"
-            >
-              MIT License
             </a>
           </div>
         </div>
