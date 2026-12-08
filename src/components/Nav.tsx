@@ -7,7 +7,6 @@ interface NavProps {
   pendingNotifications: number;
   currentUser: BuilderProfile | null;
   onOpenAuth: () => void;
-  onSignOut: () => void;
 }
 
 export const DEVSNAPZ_REPO_URL = 'https://github.com/DevSnapz/web';
@@ -139,7 +138,6 @@ export default function Nav({
   pendingNotifications,
   currentUser,
   onOpenAuth,
-  onSignOut,
 }: NavProps) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -188,8 +186,12 @@ export default function Nav({
     }, 260);
   };
 
+  const filterParam = new URLSearchParams(location.search).get('filter');
+  const isOpenGapsActive =
+    location.pathname.startsWith('/explore') && filterParam === 'Open Gaps';
   const isExploreActive =
-    location.pathname.startsWith('/explore') || location.pathname.startsWith('/projects');
+    (location.pathname.startsWith('/explore') && !isOpenGapsActive) ||
+    location.pathname.startsWith('/projects');
   const isDashboardActive = location.pathname.startsWith('/dashboard');
   const isProfileActive = location.pathname.startsWith('/profile');
   const isFlowsActive = location.pathname.startsWith('/flows');
@@ -294,6 +296,13 @@ export default function Nav({
               </div>
             </div>
 
+            <Link
+              to="/explore?filter=Open%20Gaps"
+              className={navPillClass(isOpenGapsActive)}
+            >
+              Open Gaps
+            </Link>
+
             <Link to="/dashboard" className={navPillClass(isDashboardActive)}>
               <span>Collaborations</span>
               {pendingNotifications > 0 && (
@@ -301,10 +310,6 @@ export default function Nav({
                   {pendingNotifications}
                 </span>
               )}
-            </Link>
-
-            <Link to="/profile" className={navPillClass(isProfileActive)}>
-              Profile
             </Link>
 
             <Link to="/flows" className={navPillClass(isFlowsActive)}>
@@ -404,26 +409,24 @@ export default function Nav({
               + New project
             </button>
             {currentUser ? (
-              <>
-                <Link
-                  to="/profile"
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-black/15 bg-white/65 py-1 pl-1.5 pr-3 text-xs font-semibold text-black transition hover:bg-white"
-                >
-                  <img
-                    src={currentUser.avatar}
-                    alt={currentUser.name}
-                    className="h-5 w-5 rounded-full object-cover"
-                  />
-                  <span>@{currentUser.handle}</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={onSignOut}
-                  className="whitespace-nowrap px-2 py-1 text-xs font-semibold text-black/55 transition hover:text-[#ff4d00]"
-                >
-                  Sign out
-                </button>
-              </>
+              <Link
+                to="/profile"
+                aria-label={`Open profile for @${currentUser.handle}`}
+                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border py-1 pl-1.5 pr-3.5 text-xs font-semibold transition ${
+                  isProfileActive
+                    ? 'border-black bg-black text-[#EEE9E3]'
+                    : 'border-black/15 bg-white/75 text-black hover:border-black hover:bg-white'
+                }`}
+              >
+                <img
+                  src={currentUser.avatar}
+                  alt={currentUser.name}
+                  className="h-6 w-6 rounded-full border border-black/10 object-cover"
+                />
+                <span className="max-w-[130px] truncate font-mono text-[11px]">
+                  @{currentUser.handle}
+                </span>
+              </Link>
             ) : (
               <button
                 type="button"
@@ -480,6 +483,14 @@ export default function Nav({
               )}
 
               <a
+                href="/explore?filter=Open%20Gaps"
+                onClick={(e) => handleMobileNav(e, '/explore?filter=Open%20Gaps')}
+                className="py-2.5 text-sm font-medium text-black/75 hover:text-black"
+              >
+                Open Gaps
+              </a>
+
+              <a
                 href="/dashboard"
                 onClick={(e) => handleMobileNav(e, '/dashboard')}
                 className="flex items-center justify-between py-2.5 text-sm font-medium text-black/75 hover:text-black"
@@ -490,14 +501,6 @@ export default function Nav({
                     {pendingNotifications}
                   </span>
                 )}
-              </a>
-
-              <a
-                href="/profile"
-                onClick={(e) => handleMobileNav(e, '/profile')}
-                className="py-2.5 text-sm font-medium text-black/75 hover:text-black"
-              >
-                Profile
               </a>
 
               <a
@@ -544,16 +547,19 @@ export default function Nav({
                   + New project
                 </button>
                 {currentUser ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOpen(false);
-                      onSignOut();
-                    }}
-                    className="rounded-full border border-black/15 px-4 py-3 text-center text-sm font-semibold text-black/70"
+                  <a
+                    href="/profile"
+                    onClick={(e) => handleMobileNav(e, '/profile')}
+                    className="flex items-center justify-center gap-2.5 rounded-full border border-black/15 bg-white/75 px-4 py-2.5 text-sm font-semibold text-black"
                   >
-                    Sign out (@{currentUser.handle})
-                  </button>
+                    <img
+                      src={currentUser.avatar}
+                      alt={currentUser.name}
+                      className="h-6 w-6 rounded-full border border-black/10 object-cover"
+                    />
+                    <span className="font-mono text-xs">@{currentUser.handle}</span>
+                    <span className="text-xs text-black/45">· Profile →</span>
+                  </a>
                 ) : (
                   <button
                     type="button"

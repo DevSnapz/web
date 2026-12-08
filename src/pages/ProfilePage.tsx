@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import ContributionHeatmap from '../components/ContributionHeatmap';
+import CreateProjectWizard from '../components/CreateProjectWizard';
 import FlowExplainer from '../components/FlowExplainer';
 import UsernameField, { type HandleCheckStatus } from '../components/UsernameField';
 import {
@@ -18,6 +20,8 @@ interface ProfilePageProps {
   onSaveProfile: (profile: BuilderProfile) => Promise<void> | void;
   onOpenAuth: () => void;
   onOpenCreateWizard: () => void;
+  onPublishProject?: (project: Project) => Promise<void> | void;
+  onSignOut?: () => Promise<void> | void;
 }
 
 const defaultStudent: BuilderProfile = {
@@ -34,6 +38,9 @@ const defaultStudent: BuilderProfile = {
   portfolio: 'https://frozenn.in',
   discord: 'frozen#0001',
   provider: 'github',
+  githubUsername: 'frozenofcl',
+  showGithubContributions: true,
+  showGitlabContributions: true,
   availability: 'Available for Hackathons & Projects',
   skills: ['React', 'TypeScript', 'Tailwind CSS', 'Node.js', 'Python', 'Vector DB', 'PostgreSQL'],
   learningInterests: ['Distributed LLM Pipelines', 'pgvector Clustering', 'WebAssembly', 'Rust'],
@@ -100,7 +107,11 @@ export default function ProfilePage({
   onSaveProfile,
   onOpenAuth,
   onOpenCreateWizard,
+  onPublishProject,
+  onSignOut,
 }: ProfilePageProps) {
+  const editorSectionRef = useRef<HTMLDivElement>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [profile, setProfile] = useState<BuilderProfile>(() => {
     if (currentUser) return currentUser;
     try {
@@ -116,6 +127,11 @@ export default function ProfilePage({
     if (currentUser) {
       setProfile(currentUser);
       setEditForm(currentUser);
+    } else if (isSupabaseConfigured) {
+      setProfile(defaultStudent);
+      setEditForm(defaultStudent);
+      setIsEditing(false);
+      setIsPublishing(false);
     }
   }, [currentUser]);
 
@@ -124,6 +140,23 @@ export default function ProfilePage({
   );
   const [repoSearch, setRepoSearch] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get('publish') !== '1') return;
+    if (isSupabaseConfigured && !currentUser) return;
+    setIsEditing(false);
+    setIsPublishing(true);
+    window.setTimeout(() => {
+      editorSectionRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+    }, 40);
+    const next = new URLSearchParams(searchParams);
+    next.delete('publish');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams, currentUser]);
   const [editForm, setEditForm] = useState<BuilderProfile>(profile);
   const [newSkillInput, setNewSkillInput] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
@@ -243,28 +276,26 @@ export default function ProfilePage({
     setTimeout(() => setCopiedLink(false), 2000);
   };
 
-  // Warm cream -> orange -> black heatmap intensity palette
-  const heatmapColumns = useMemo(() => {
-    const cols = [];
-    const colorLevels = [
-      'bg-black/[0.06]',
-      'bg-[#ff8051]/35',
-      'bg-[#ff8051]/70',
-      'bg-[#ff4d00]',
-      'bg-black',
-    ];
+  const handleQuickProfileUpdate = async (nextProfile: BuilderProfile) => {
+    await onSaveProfile(nextProfile);
+    setProfile(nextProfile);
+    setEditForm(nextProfile);
+  };
 
-    for (let c = 0; c < 48; c++) {
-      const days = [];
-      for (let d = 0; d < 7; d++) {
-        const seed = (c * 7 + d * 13) % 17;
-        const level = seed < 7 ? 0 : seed < 11 ? 1 : seed < 14 ? 2 : seed < 16 ? 3 : 4;
-        days.push(colorLevels[level]);
-      }
-      cols.push(days);
+  const openInlinePublish = () => {
+    if (!currentUser) {
+      onOpenCreateWizard();
+      return;
     }
-    return cols;
-  }, []);
+    setIsEditing(false);
+    setIsPublishing(true);
+    window.setTimeout(() => {
+      editorSectionRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+    }, 40);
+  };
 
   return (
     <main className="min-h-screen overflow-hidden">
@@ -296,9 +327,13 @@ export default function ProfilePage({
                 <button
                   key={tabKey}
                   type="button"
-                  onClick={() => setActiveTab(tabKey)}
+                  onClick={() => {
+                    setIsEditing(false);
+                    setIsPublishing(false);
+                    setActiveTab(tabKey);
+                  }}
                   className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
-                    activeTab === tabKey
+                    !isEditing && !isPublishing && activeTab === tabKey
                       ? 'border-black bg-black text-[#EEE9E3]'
                       : 'border-black/15 bg-white/40 text-black/60 hover:border-black/30 hover:text-black'
                   }`}
@@ -344,14 +379,29 @@ export default function ProfilePage({
                 <button
                   type="button"
                   onClick={() => {
+                    if (isEditing) {
+                      setIsEditing(false);
+                      return;
+                    }
+                    setIsPublishing(false);
                     setEditForm(profile);
                     setProfileSaveError(null);
                     setHandleStatus('unchanged');
                     setIsEditing(true);
+                    window.setTimeout(() => {
+                      editorSectionRef.current?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'nearest',
+                      });
+                    }, 40);
                   }}
-                  className="w-full rounded-full bg-black py-2.5 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
+                  className={`w-full rounded-full py-2.5 text-xs font-semibold transition ${
+                    isEditing
+                      ? 'border border-black bg-[#ff4d00] text-white'
+                      : 'bg-black text-[#EEE9E3] hover:bg-[#ff4d00]'
+                  }`}
                 >
-                  Edit profile
+                  {isEditing ? 'Close profile editor' : 'Edit profile'}
                 </button>
               )}
               <button
@@ -361,6 +411,19 @@ export default function ProfilePage({
               >
                 {copiedLink ? '✓ Copied URL' : 'Share profile'}
               </button>
+              {currentUser && onSignOut && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setIsEditing(false);
+                    setIsPublishing(false);
+                    await onSignOut();
+                  }}
+                  className="w-full rounded-full border border-[#ff4d00]/35 bg-[#FFF4EF] py-2 text-xs font-semibold text-[#ff4d00] transition hover:border-[#ff4d00] hover:bg-[#ff4d00] hover:text-white"
+                >
+                  Sign out
+                </button>
+              )}
             </div>
 
             <div className="space-y-2 border-t border-black/10 pt-4 text-xs text-black/65">
@@ -381,11 +444,35 @@ export default function ProfilePage({
                   href={profile.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block font-mono text-black underline decoration-black/25 underline-offset-4 hover:text-[#ff4d00]"
+                  className="block truncate font-mono text-black underline decoration-black/25 underline-offset-4 hover:text-[#ff4d00]"
                 >
-                  github.com/{profile.handle}
+                  {profile.github.replace(/^https?:\/\//, '')}
                 </a>
               )}
+              {profile.githubUsername &&
+                profile.showGithubContributions !== false &&
+                !profile.github.toLowerCase().includes(`github.com/${profile.githubUsername.toLowerCase()}`) && (
+                  <a
+                    href={`https://github.com/${profile.githubUsername}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block truncate font-mono text-black underline decoration-black/25 underline-offset-4 hover:text-[#ff4d00]"
+                  >
+                    github.com/{profile.githubUsername}
+                  </a>
+                )}
+              {profile.gitlabUsername &&
+                profile.showGitlabContributions !== false &&
+                !profile.github.toLowerCase().includes(`gitlab.com/${profile.gitlabUsername.toLowerCase()}`) && (
+                  <a
+                    href={`https://gitlab.com/${profile.gitlabUsername}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block truncate font-mono text-black underline decoration-black/25 underline-offset-4 hover:text-[#ff4d00]"
+                  >
+                    gitlab.com/{profile.gitlabUsername}
+                  </a>
+                )}
             </div>
 
             <div className="border-t border-black/10 pt-4">
@@ -406,8 +493,216 @@ export default function ProfilePage({
           </aside>
 
           {/* Main Area */}
-          <div className="space-y-8 md:col-span-8 lg:col-span-9">
-            {activeTab === 'overview' && (
+          <div ref={editorSectionRef} className="space-y-8 md:col-span-8 lg:col-span-9">
+            {isPublishing ? (
+              <CreateProjectWizard
+                variant="inline"
+                currentUser={currentUser || profile}
+                onClose={() => setIsPublishing(false)}
+                onSubmit={async (newProj) => {
+                  if (onPublishProject) {
+                    await onPublishProject(newProj);
+                  } else {
+                    onOpenCreateWizard();
+                  }
+                  setIsPublishing(false);
+                }}
+              />
+            ) : isEditing ? (
+              <div className="rounded-[1.75rem] border border-black/15 bg-white/80 p-6 sm:p-8">
+                <div className="mb-6 flex items-start justify-between gap-4 border-b border-black/10 pb-5">
+                  <div>
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#ff4d00]">
+                      Profile settings
+                    </p>
+                    <h2 className="mt-1 text-2xl font-semibold tracking-tight text-black">
+                      Edit builder profile
+                    </h2>
+                    <p className="mt-1 text-xs text-black/55">
+                      Update your public handle, academic details, bio, and verified stack directly
+                      on your profile page.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={savingProfile}
+                    onClick={() => setIsEditing(false)}
+                    aria-label="Close profile editor"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-black/15 bg-white text-base text-black/60 transition hover:border-black hover:text-black disabled:opacity-50"
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <form onSubmit={handleSaveProfile} className="space-y-5">
+                  <UsernameField
+                    id="profile-edit-username"
+                    label="Username (@handle)"
+                    value={editForm.handle}
+                    currentSavedHandle={profile.handle}
+                    userId={profile.id}
+                    active={isEditing}
+                    onChange={(nextHandle) => {
+                      setEditForm({ ...editForm, handle: nextHandle });
+                      setProfileSaveError(null);
+                    }}
+                    onStatusChange={(nextStatus) => setHandleStatus(nextStatus)}
+                  />
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-black/55">
+                        Name
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={editForm.name}
+                        onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                        className="w-full rounded-2xl border border-black/15 bg-white px-4 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-black/55">
+                        Institution
+                      </label>
+                      <input
+                        type="text"
+                        value={editForm.institution}
+                        onChange={(e) => setEditForm({ ...editForm, institution: e.target.value })}
+                        className="w-full rounded-2xl border border-black/15 bg-white px-4 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-black/55">
+                        Department / Track
+                      </label>
+                      <input
+                        type="text"
+                        value={editForm.department}
+                        onChange={(e) => setEditForm({ ...editForm, department: e.target.value })}
+                        className="w-full rounded-2xl border border-black/15 bg-white px-4 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-black/55">
+                        Location
+                      </label>
+                      <input
+                        type="text"
+                        value={editForm.location}
+                        onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
+                        className="w-full rounded-2xl border border-black/15 bg-white px-4 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-black/55">
+                      Portfolio / Website
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="https://..."
+                      value={editForm.portfolio}
+                      onChange={(e) => setEditForm({ ...editForm, portfolio: e.target.value })}
+                      className="w-full rounded-2xl border border-black/15 bg-white px-4 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-black/55">
+                      Bio
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={editForm.bio}
+                      onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
+                      className="w-full resize-none rounded-2xl border border-black/15 bg-white px-4 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-black/55">
+                      Verified competencies
+                    </label>
+                    <div className="mb-2.5 flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Add skill (e.g. Docker, Rust)"
+                        value={newSkillInput}
+                        onChange={(e) => setNewSkillInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddSkill();
+                          }
+                        }}
+                        className="flex-1 rounded-2xl border border-black/15 bg-white px-4 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddSkill}
+                        className="rounded-full border border-black/15 bg-white px-5 py-2 text-xs font-semibold text-black hover:border-black"
+                      >
+                        Add
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 rounded-2xl border border-black/10 bg-[#f7f3ee]/70 p-3.5">
+                      {editForm.skills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 py-1 font-mono text-[11px] text-black"
+                        >
+                          {skill}
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveSkill(skill)}
+                            className="text-black/45 hover:text-[#ff4d00]"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {profileSaveError && (
+                    <div className="rounded-2xl border border-[#ff4d00]/40 bg-white p-3.5 text-xs text-[#ff4d00]">
+                      {profileSaveError}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-black/10 pt-5">
+                    <button
+                      type="button"
+                      disabled={savingProfile}
+                      onClick={() => setIsEditing(false)}
+                      className="rounded-full border border-black/15 bg-white px-5 py-2.5 text-xs font-semibold text-black/70 transition hover:border-black hover:text-black disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={
+                        savingProfile ||
+                        handleStatus === 'invalid' ||
+                        handleStatus === 'checking' ||
+                        handleStatus === 'taken'
+                      }
+                      className="rounded-full bg-black px-6 py-2.5 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00] disabled:cursor-not-allowed disabled:opacity-45"
+                    >
+                      {savingProfile ? 'Saving...' : 'Save changes'}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            ) : (
+              <>
+                {activeTab === 'overview' && (
               <>
                 <div>
                   <div className="flex items-center justify-between">
@@ -416,7 +711,7 @@ export default function ProfilePage({
                     </h2>
                     <button
                       type="button"
-                      onClick={onOpenCreateWizard}
+                      onClick={openInlinePublish}
                       className="text-xs font-semibold text-[#ff4d00] underline decoration-[#ff4d00]/30 underline-offset-4 hover:decoration-[#ff4d00]"
                     >
                       + Publish showcase
@@ -451,46 +746,13 @@ export default function ProfilePage({
                   </div>
                 </div>
 
-                {/* Activity Heatmap */}
-                <div>
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-semibold tracking-tight text-black">
-                      384 contributions in the last year
-                    </h2>
-                    <span className="font-mono text-xs text-black/45">
-                      {userApplicationsCount} active requests
-                    </span>
-                  </div>
-
-                  <div className="mt-4 overflow-x-auto rounded-[1.75rem] border border-black/15 bg-white/60 p-6">
-                    <div className="inline-flex gap-1">
-                      {heatmapColumns.map((col, cIdx) => (
-                        <div key={cIdx} className="flex flex-col gap-1">
-                          {col.map((colorClass, dIdx) => (
-                            <div
-                              key={dIdx}
-                              className={`h-2.5 w-2.5 rounded-[2px] ${colorClass}`}
-                              title={`Week ${cIdx + 1}, day ${dIdx + 1}`}
-                            />
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="mt-4 flex items-center justify-between border-t border-black/10 pt-3 font-mono text-[11px] text-black/50">
-                      <span>Annual engineering activity</span>
-                      <div className="flex items-center gap-1.5">
-                        <span>Less</span>
-                        <span className="h-2.5 w-2.5 rounded-[2px] bg-black/[0.06]" />
-                        <span className="h-2.5 w-2.5 rounded-[2px] bg-[#ff8051]/35" />
-                        <span className="h-2.5 w-2.5 rounded-[2px] bg-[#ff8051]/70" />
-                        <span className="h-2.5 w-2.5 rounded-[2px] bg-[#ff4d00]" />
-                        <span className="h-2.5 w-2.5 rounded-[2px] bg-black" />
-                        <span>More</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                {/* Live GitHub / GitLab Contributions */}
+                <ContributionHeatmap
+                  profile={profile}
+                  activeRequestsCount={userApplicationsCount}
+                  canEdit={Boolean(currentUser || !isSupabaseConfigured)}
+                  onUpdateProfile={handleQuickProfileUpdate}
+                />
               </>
             )}
 
@@ -506,7 +768,7 @@ export default function ProfilePage({
                   />
                   <button
                     type="button"
-                    onClick={onOpenCreateWizard}
+                    onClick={openInlinePublish}
                     className="rounded-full bg-black px-5 py-2.5 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
                   >
                     + New showcase
@@ -649,161 +911,11 @@ export default function ProfilePage({
                 </div>
               </div>
             )}
+              </>
+            )}
           </div>
         </div>
       </section>
-
-      {/* Edit Profile Modal */}
-      {isEditing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-black/15 bg-[#EEE9E3] p-7 text-xs shadow-2xl">
-            <div className="mb-5 flex items-center justify-between border-b border-black/10 pb-4">
-              <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#ff4d00]">
-                  Profile settings
-                </p>
-                <h3 className="mt-1 text-xl font-semibold text-black">Edit builder profile</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsEditing(false)}
-                className="grid h-8 w-8 place-items-center rounded-full border border-black/15 text-base text-black/60 hover:text-black"
-              >
-                ×
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveProfile} className="space-y-4">
-              <UsernameField
-                id="profile-edit-username"
-                label="Username (@handle)"
-                value={editForm.handle}
-                currentSavedHandle={profile.handle}
-                userId={profile.id}
-                active={isEditing}
-                compact
-                onChange={(nextHandle) => {
-                  setEditForm({ ...editForm, handle: nextHandle });
-                  setProfileSaveError(null);
-                }}
-                onStatusChange={(nextStatus) => setHandleStatus(nextStatus)}
-              />
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1 block font-mono text-[10px] font-semibold uppercase text-black/50">
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editForm.name}
-                    onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                    className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block font-mono text-[10px] font-semibold uppercase text-black/50">
-                    Institution
-                  </label>
-                  <input
-                    type="text"
-                    value={editForm.institution}
-                    onChange={(e) => setEditForm({ ...editForm, institution: e.target.value })}
-                    className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-1 block font-mono text-[10px] font-semibold uppercase text-black/50">
-                  Bio
-                </label>
-                <textarea
-                  rows={3}
-                  value={editForm.bio}
-                  onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })}
-                  className="w-full resize-none rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block font-mono text-[10px] font-semibold uppercase text-black/50">
-                  Verified competencies
-                </label>
-                <div className="mb-2 flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="Add skill (e.g. Docker, Rust)"
-                    value={newSkillInput}
-                    onChange={(e) => setNewSkillInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleAddSkill();
-                      }
-                    }}
-                    className="flex-1 rounded-xl border border-black/15 bg-white px-3.5 py-2 text-sm text-black focus:border-[#ff4d00] focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleAddSkill}
-                    className="rounded-full border border-black/15 bg-white px-4 py-2 text-xs font-semibold text-black hover:border-black"
-                  >
-                    Add
-                  </button>
-                </div>
-                <div className="flex max-h-24 flex-wrap gap-1.5 overflow-y-auto rounded-2xl border border-black/10 bg-white/60 p-3">
-                  {editForm.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 py-1 font-mono text-[11px] text-black"
-                    >
-                      {skill}
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveSkill(skill)}
-                        className="text-black/45 hover:text-[#ff4d00]"
-                      >
-                        ×
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {profileSaveError && (
-                <div className="rounded-2xl border border-[#ff4d00]/40 bg-white p-3 text-xs text-[#ff4d00]">
-                  {profileSaveError}
-                </div>
-              )}
-
-              <div className="flex justify-end gap-2 border-t border-black/10 pt-4">
-                <button
-                  type="button"
-                  disabled={savingProfile}
-                  onClick={() => setIsEditing(false)}
-                  className="rounded-full border border-black/15 px-4 py-2 text-xs font-semibold text-black/65 hover:text-black disabled:opacity-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={
-                    savingProfile ||
-                    handleStatus === 'invalid' ||
-                    handleStatus === 'checking' ||
-                    handleStatus === 'taken'
-                  }
-                  className="rounded-full bg-black px-5 py-2 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00] disabled:cursor-not-allowed disabled:opacity-45"
-                >
-                  {savingProfile ? 'Saving...' : 'Save changes'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </main>
   );
 }

@@ -4,7 +4,6 @@ import type { User } from '@supabase/supabase-js';
 import Nav from './components/Nav';
 import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
-import CreateProjectWizard from './components/CreateProjectWizard';
 import UsernameOnboardingDrawer from './components/UsernameOnboardingDrawer';
 
 // Pages
@@ -14,6 +13,7 @@ import ProjectDetailPage from './pages/ProjectDetailPage';
 import DashboardPage from './pages/DashboardPage';
 import ProfilePage from './pages/ProfilePage';
 import FlowsPage from './pages/FlowsPage';
+import LegalPage from './pages/LegalPage';
 
 // Data, DB & Types
 import { initialProjects } from './data/initialData';
@@ -59,7 +59,6 @@ const initialAppsSeed: CollaboratorApplication[] = [
 
 export default function App() {
   const navigate = useNavigate();
-  const [showCreateWizard, setShowCreateWizard] = useState(false);
   const [showUsernameOnboarding, setShowUsernameOnboarding] = useState(false);
   const [authModalReason, setAuthModalReason] = useState<string | null>(null);
 
@@ -196,14 +195,16 @@ export default function App() {
       );
       return;
     }
-    setShowCreateWizard(true);
+    navigate('/profile?publish=1');
   };
 
   const handleSignOut = async () => {
     await signOutUser();
     setAuthUser(null);
     setCurrentProfile(null);
+    setShowUsernameOnboarding(false);
     refreshFromSupabase(null);
+    navigate('/');
   };
 
   const handleAddProject = async (newProject: Project) => {
@@ -215,14 +216,12 @@ export default function App() {
     if (isSupabaseConfigured && supabase) {
       await createProjectInDb(newProject, authUser.id);
       await refreshFromSupabase(authUser);
-      setShowCreateWizard(false);
       navigate(`/projects/${newProject.id}`);
       return;
     }
 
     const updated = [newProject, ...projects];
     saveProjectsLocal(updated);
-    setShowCreateWizard(false);
     navigate(`/projects/${newProject.id}`);
   };
 
@@ -564,7 +563,6 @@ export default function App() {
         pendingNotifications={pendingAppsCount}
         currentUser={currentProfile}
         onOpenAuth={() => setAuthModalReason('')}
-        onSignOut={handleSignOut}
       />
 
       <div className="flex-grow">
@@ -643,8 +641,14 @@ export default function App() {
                   )
                 }
                 onOpenCreateWizard={openCreateWizard}
+                onPublishProject={handleAddProject}
+                onSignOut={handleSignOut}
               />
             }
+          />
+          <Route
+            path="/new"
+            element={<Navigate to="/profile?publish=1" replace />}
           />
           <Route
             path="/flows"
@@ -655,19 +659,13 @@ export default function App() {
               />
             }
           />
+          <Route path="/terms" element={<LegalPage doc="terms" />} />
+          <Route path="/privacy" element={<LegalPage doc="privacy" />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
 
       <Footer />
-
-      {showCreateWizard && (
-        <CreateProjectWizard
-          currentUser={currentProfile}
-          onClose={() => setShowCreateWizard(false)}
-          onSubmit={handleAddProject}
-        />
-      )}
 
       <AuthModal
         isOpen={authModalReason !== null}

@@ -5,12 +5,14 @@ interface CreateProjectWizardProps {
   currentUser: BuilderProfile | null;
   onClose: () => void;
   onSubmit: (project: Project) => Promise<void> | void;
+  variant?: 'inline' | 'page';
 }
 
 export default function CreateProjectWizard({
   currentUser,
   onClose,
   onSubmit,
+  variant = 'page',
 }: CreateProjectWizardProps) {
   const [repoName, setRepoName] = useState('');
   const [pitch, setPitch] = useState('');
@@ -126,33 +128,39 @@ export default function CreateProjectWizard({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/55 p-4 backdrop-blur-sm">
-      <div className="my-8 flex w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-black/15 bg-[#EEE9E3] text-xs shadow-2xl">
-        {/* Header */}
-        <div className="flex items-start justify-between border-b border-black/10 px-7 py-5">
-          <div>
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
-              New showcase
-            </p>
-            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-black">
-              Publish a project showcase
-            </h2>
-            <p className="mt-1 text-xs text-black/60">
-              Surface your stack, flag missing roles, and invite student collaborators.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-full border border-black/15 text-base text-black/60 hover:text-black"
-          >
-            ×
-          </button>
+  const card = (
+    <div
+      className={`flex w-full flex-col overflow-hidden text-xs ${
+        variant === 'inline'
+          ? 'rounded-[1.75rem] border border-black/15 bg-white/80'
+          : 'rounded-3xl border border-black/15 bg-white/85 shadow-sm'
+      }`}
+    >
+      {/* Header */}
+      <div className="flex items-start justify-between border-b border-black/10 px-6 py-5 sm:px-8">
+        <div>
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
+            New showcase
+          </p>
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-black">
+            Publish a project showcase
+          </h2>
+          <p className="mt-1 text-xs text-black/60">
+            Surface your stack, flag missing roles, and invite student collaborators.
+          </p>
         </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close publish showcase"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-black/15 bg-white text-base text-black/60 transition hover:border-black hover:text-black"
+        >
+          ×
+        </button>
+      </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleFinalSubmit} className="max-h-[75vh] space-y-5 overflow-y-auto p-7">
+      {/* Form Body */}
+      <form onSubmit={handleFinalSubmit} className="space-y-5 p-6 sm:p-8">
           <div className="overflow-hidden rounded-xl border border-black/10 bg-white">
             <img
               src="/flows/strips/strip-publish.svg"
@@ -381,6 +389,13 @@ export default function CreateProjectWizard({
           </div>
         </form>
       </div>
-    </div>
+  );
+
+  if (variant === 'inline') return card;
+
+  return (
+    <main className="min-h-screen px-5 pb-20 pt-36 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-3xl">{card}</div>
+    </main>
   );
 }
