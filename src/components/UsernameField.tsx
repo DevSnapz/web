@@ -63,7 +63,17 @@ export default function UsernameField({
     let cancelled = false;
 
     const timer = window.setTimeout(async () => {
-      const available = await checkHandleAvailability(clean, userId);
+      let available: boolean;
+      try {
+        available = await checkHandleAvailability(clean, userId);
+      } catch {
+        if (cancelled) return;
+        const message = 'Could not check availability. Try again when saving.';
+        setStatus('invalid');
+        setValidationMsg(message);
+        onStatusChangeRef.current?.('invalid', message);
+        return;
+      }
       if (cancelled) return;
       const nextStatus: HandleCheckStatus = available ? 'available' : 'taken';
       setStatus(nextStatus);

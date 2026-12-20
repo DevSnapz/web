@@ -36,10 +36,10 @@ Projects often rely on scattered posts, chat groups, and forums to find help. De
 | **Styling** | Tailwind CSS 3.4, CSS Variables | Responsive, theme-aware interface |
 | **Hosting** | Vercel | Vite SPA hosting with `vercel.json` rewrites |
 | **Backend & Database** | Supabase, PostgreSQL | Database and backend services |
-| **Vector Similarity** | Supabase `pgvector` | Similarity search in PostgreSQL |
+| **Skill matching** | Normalized skill comparison | Explainable role and peer recommendations |
 | **AI Requirement Inference** | Groq Cloud API (`llama-3.1-8b`) | Automated skill extraction |
-| **Search Fallback** | PostgreSQL Full-Text Search (`tsvector`) | Tag and keyword matching |
-| **Testing** | Vitest | Test framework |
+| **Search Fallback** | Local keyword and technology filtering | Works with local demo data |
+| **Testing** | Vitest, Playwright | Unit, database and browser workflow tests |
 
 ---
 
@@ -71,7 +71,7 @@ web/
 
 ### Prerequisites
 
-- Node.js and npm
+- Node.js 22.12+ (Node 24 recommended) and npm
 - Git
 
 ### 1. Clone the repository
@@ -93,7 +93,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite (typically `http://localhost:5173`).
+Open the local URL printed by Vite (typically `http://localhost:3000`).
 
 ### 4. Build for production
 
@@ -105,14 +105,40 @@ The production build is saved to the `dist/` directory.
 
 ---
 
+## Configuration
+
+Without Supabase credentials, the app runs in local demo mode. You can publish projects, edit the demo profile, submit and review requests, claim tasks, ask questions, and record sponsorship pledges. Changes are saved in the current browser.
+
+For a shared deployment:
+
+1. Create a Supabase project and execute [supabase/schema.sql](supabase/schema.sql) in its SQL editor. Run the current schema on existing installations too, to install the transactional publish, application review, and task claim functions.
+2. Copy `.env.example` to `.env.local` and fill in the Supabase project URL and publishable key.
+3. Configure GitHub, GitLab and/or Bitbucket OAuth providers in Supabase Auth. Add the local and deployed site URLs to Auth redirect settings.
+4. For Vercel, set the same Supabase environment variables in the project settings. Vercel serves the SPA and the `api/` functions using the included configuration.
+5. Optionally set `GROQ_API_KEY` and `GROQ_MODEL` in Vercel's server environment for AI-assisted skill suggestions. The key must not use a `VITE_` prefix. If AI is unavailable, the app generates suggestions from project requirements using its built-in rules.
+
+Seed showcases are illustrative. Signed-in users can publish their own projects, apply to other builder-owned showcases, review requests for their projects, and share public profile links. Funding records represent pledges. Payment checkout and fund transfers are outside this MVP.
+
+## Verification
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
+
+The browser suite uses a locally installed Chrome by default and runs with Supabase credentials disabled. To use the installed Microsoft Edge browser, set `PLAYWRIGHT_CHANNEL=msedge`. The database tests install the Supabase schema in embedded PostgreSQL and verify rollback, ownership and task transitions. Browser tests exercise project publishing, persistence, discovery, applications, reviews, and task management.
+
 ## Development Roadmap
 
-- [ ] Refine the project discovery experience and project details
-- [ ] Add client-side routing and shareable project links
-- [ ] Implement authentication and persistent project data
-- [ ] Build and integrate collaborator matching and skill analysis
-- [ ] Expand automated tests and accessibility coverage
-- [ ] Prepare production deployment and onboarding
+- [x] Project discovery, category filters, and shareable project and builder profile links
+- [x] OAuth integration and persistent projects and collaboration data
+- [x] Skill-gap suggestions, explainable role matching, and profile-based peer discovery
+- [x] Local and transactional collaboration workflows
+- [x] Automated unit and browser workflow tests
+- [ ] Configure and validate OAuth providers and production database in the deployed environment
+- [ ] Semantic vector search, direct messaging, and sponsorship checkout
 
 ---
 

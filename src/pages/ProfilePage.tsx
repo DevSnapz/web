@@ -6,10 +6,12 @@ import FlowExplainer from '../components/FlowExplainer';
 import UsernameField, { type HandleCheckStatus } from '../components/UsernameField';
 import {
   checkHandleAvailability,
+  fetchPeers,
   formatProfileSaveError,
   sanitizeUsername,
   validateUsername,
 } from '../lib/db';
+import { defaultStudent } from '../data/localProfile';
 import { isSupabaseConfigured } from '../lib/supabase';
 import type { BuilderProfile, CollaboratorApplication, Project } from '../types';
 
@@ -24,28 +26,6 @@ interface ProfilePageProps {
   onSignOut?: () => Promise<void> | void;
 }
 
-const defaultStudent: BuilderProfile = {
-  id: 'local-builder',
-  name: 'Frozen',
-  avatar: 'https://avatars.githubusercontent.com/u/174297688?s=96&v=4',
-  handle: 'frozenofcl',
-  institution: 'Student Innovation Network',
-  department: 'Computer Science & Engineering',
-  year: 'Class of 2026',
-  location: 'Bangalore, India',
-  bio: 'Full-stack builder passionate about autonomous agents, developer utilities, and high-performance reactive web systems. Open for campus hackathons and open-source systems.',
-  github: 'https://github.com/frozenofcl',
-  portfolio: 'https://frozenn.in',
-  discord: 'frozen#0001',
-  provider: 'github',
-  githubUsername: 'frozenofcl',
-  showGithubContributions: true,
-  showGitlabContributions: true,
-  availability: 'Available for Hackathons & Projects',
-  skills: ['React', 'TypeScript', 'Tailwind CSS', 'Node.js', 'Python', 'Vector DB', 'PostgreSQL'],
-  learningInterests: ['Distributed LLM Pipelines', 'pgvector Clustering', 'WebAssembly', 'Rust'],
-};
-
 interface PeerCollaborator {
   id: string;
   name: string;
@@ -58,7 +38,7 @@ interface PeerCollaborator {
   availability: string;
 }
 
-const mockPeerCollaborators: PeerCollaborator[] = [
+const demoPeerCollaborators: PeerCollaborator[] = [
   {
     id: 'peer-1',
     name: 'Ananya Sharma',
@@ -164,9 +144,7 @@ export default function ProfilePage({
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileSaveError, setProfileSaveError] = useState<string | null>(null);
 
-  const userProjects = projects.filter(
-    (p) => p.creatorName === profile.name || p.creatorGithub === profile.handle
-  );
+  const userProjects = projects.filter((p) => p.ownerId === profile.id || (!isSupabaseConfigured && !p.ownerId && p.creatorGithub === profile.handle));
 
   const filteredUserProjects = userProjects.filter(
     (p) =>
@@ -176,9 +154,40 @@ export default function ProfilePage({
 
   const userApplicationsCount = applications.filter(
     (a) =>
-      a.applicantName.toLowerCase().includes(profile.name.toLowerCase()) ||
-      a.applicantName.toLowerCase().includes('david')
+      a.applicantId === profile.id
   ).length;
+
+  const [peerProfiles, setPeerProfiles] = useState<BuilderProfile[]>([]);
+  const [peerError, setPeerError] = useState('');
+  useEffect(() => {
+    if (!isSupabaseConfigured || !currentUser) return;
+    let active = true;
+    fetchPeers(currentUser.id).then((peers) => {
+      if (active) setPeerProfiles(peers);
+    }).catch(() => {
+      if (active) setPeerError('Could not load peer profiles. Please refresh to retry.');
+    });
+    return () => { active = false; };
+  }, [currentUser?.id]);
+
+  const peerCollaborators = useMemo(() => {
+    if (!isSupabaseConfigured) return demoPeerCollaborators;
+    const interests = new Set([...profile.skills, ...profile.learningInterests].map((skill) => skill.toLowerCase()));
+    const gaps = new Set(userProjects.flatMap((project) => (project.openRoles || [])
+      .filter((role) => role.status === 'open').flatMap((role) => role.skillsNeeded)).map((skill) => skill.toLowerCase()));
+    return peerProfiles.map((peer) => {
+      const shared = peer.skills.filter((skill) => interests.has(skill.toLowerCase()));
+      const covers = peer.skills.filter((skill) => gaps.has(skill.toLowerCase()));
+      return {
+        ...peer,
+        handle: '@' + peer.handle,
+        primarySkills: peer.skills,
+        recommendationReason: covers.length ? 'Covers your open project skills: ' + covers.join(', ') :
+          shared.length ? 'Shares your skills or learning interests: ' + shared.join(', ') : 'Explore this builder’s skills and interests.',
+        score: covers.length * 2 + shared.length,
+      };
+    }).sort((a, b) => b.score - a.score);
+  }, [peerProfiles, profile.skills, profile.learningInterests, userProjects]);
 
   const recommendedRoles = useMemo(() => {
     const list: Array<{
@@ -190,7 +199,7 @@ export default function ProfilePage({
     }> = [];
 
     projects.forEach((proj) => {
-      if (proj.creatorName === profile.name) return;
+      if (proj.ownerId === profile.id || (!isSupabaseConfigured && proj.creatorGithub === profile.handle)) return;
 
       proj.openRoles?.forEach((role) => {
         if (role.status !== 'open') return;
@@ -214,7 +223,7 @@ export default function ProfilePage({
     });
 
     return list.sort((a, b) => b.matchingSkills.length - a.matchingSkills.length);
-  }, [projects, profile.skills, profile.name]);
+  }, [projects, profile.skills, profile.id, profile.handle]);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -238,9 +247,15 @@ export default function ProfilePage({
         }
       }
 
+      if (editForm.portfolio && !/^https?:\/\//i.test(editForm.portfolio)) {
+        setProfileSaveError('Use an http:// or https:// portfolio link.');
+        setSavingProfile(false);
+        return;
+      }
       const nextProfile: BuilderProfile = {
         ...editForm,
         handle: cleanHandle,
+        learningInterests: editForm.learningInterests.map((interest) => interest.trim()).filter(Boolean),
         usernameSet: true,
       };
       await onSaveProfile(nextProfile);
@@ -270,10 +285,15 @@ export default function ProfilePage({
     }));
   };
 
-  const handleShareProfile = () => {
-    navigator.clipboard?.writeText(window.location.href);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
+  const handleShareProfile = async () => {
+    const url = new URL('/builders/' + profile.handle, window.location.origin).href;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      window.prompt('Copy your public builder profile URL', url);
+    }
   };
 
   const handleQuickProfileUpdate = async (nextProfile: BuilderProfile) => {
@@ -296,6 +316,14 @@ export default function ProfilePage({
       });
     }, 40);
   };
+
+  if (isSupabaseConfigured && !currentUser) return (
+    <main className="mx-auto min-h-screen max-w-3xl px-5 pt-36 text-center">
+      <h1 className="text-4xl font-semibold tracking-tight">Your builder profile</h1>
+      <p className="mt-4 text-black/60">Sign in to manage your skills, showcases and applications.</p>
+      <button onClick={onOpenAuth} className="mt-6 rounded-full bg-black px-6 py-3 text-sm text-white">Sign in with Git</button>
+    </main>
+  );
 
   return (
     <main className="min-h-screen overflow-hidden">
@@ -321,7 +349,7 @@ export default function ProfilePage({
                   ['overview', 'Overview'],
                   ['repositories', `Showcases (${userProjects.length})`],
                   ['gaps', `Role Matches (${recommendedRoles.length})`],
-                  ['peers', `Peers (${mockPeerCollaborators.length})`],
+                  ['peers', `Peers (${peerCollaborators.length})`],
                 ] as const
               ).map(([tabKey, label]) => (
                 <button
@@ -406,6 +434,7 @@ export default function ProfilePage({
               )}
               <button
                 type="button"
+                disabled={isSupabaseConfigured && !profile.usernameSet}
                 onClick={handleShareProfile}
                 className="w-full rounded-full border border-black/15 bg-white py-2 text-xs font-semibold text-black/70 transition hover:border-black hover:text-black"
               >
@@ -477,7 +506,7 @@ export default function ProfilePage({
 
             <div className="border-t border-black/10 pt-4">
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-black/45">
-                Verified competencies
+                Declared competencies
               </p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {profile.skills.map((skill) => (
@@ -627,7 +656,7 @@ export default function ProfilePage({
 
                   <div>
                     <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-black/55">
-                      Verified competencies
+                      Declared competencies
                     </label>
                     <div className="mb-2.5 flex gap-2">
                       <input
@@ -670,6 +699,10 @@ export default function ProfilePage({
                     </div>
                   </div>
 
+                  <label className="block text-xs font-semibold">
+                    Learning interests (comma separated)
+                    <input type="text" value={editForm.learningInterests.join(', ')} onChange={(e) => setEditForm({ ...editForm, learningInterests: e.target.value.split(',') })} className="mt-2 w-full rounded-2xl border border-black/15 bg-white px-4 py-2.5 text-sm" />
+                  </label>
                   {profileSaveError && (
                     <div className="rounded-2xl border border-[#ff4d00]/40 bg-white p-3.5 text-xs text-[#ff4d00]">
                       {profileSaveError}
@@ -811,6 +844,7 @@ export default function ProfilePage({
 
                 <FlowExplainer flowId="explainable-matching-peers" label="Matching algorithm" />
 
+                {recommendedRoles.length === 0 && <p className="rounded-3xl border border-black/15 bg-white/60 p-6 text-sm text-black/60">No matching open roles yet. Add your skills to your profile or explore the directory.</p>}
                 <div className="grid gap-4 sm:grid-cols-2">
                   {recommendedRoles.map(({ project, role, matchingSkills, growthSkills }) => (
                     <Link
@@ -863,8 +897,10 @@ export default function ProfilePage({
             {activeTab === 'peers' && (
               <div className="space-y-5">
                 <FlowExplainer flowId="explainable-matching-peers" label="Peer & match flow" />
+                {peerError && <p role="alert">{peerError}</p>}
+                {!peerError && peerCollaborators.length === 0 && <p className="rounded-3xl border border-black/15 bg-white/60 p-6 text-sm text-black/60">No other builders have published profiles yet.</p>}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {mockPeerCollaborators.map((c) => (
+                  {peerCollaborators.map((c) => (
                   <div
                     key={c.id}
                     className="flex flex-col justify-between rounded-[1.75rem] border border-black/15 bg-white/60 p-6"
@@ -877,7 +913,7 @@ export default function ProfilePage({
                           className="h-11 w-11 rounded-full border border-black/15 object-cover"
                         />
                         <div>
-                          <h3 className="text-sm font-semibold text-black">{c.name}</h3>
+                          {isSupabaseConfigured ? <Link to={'/builders/' + c.handle.replace(/^@/, '')} className="text-sm font-semibold text-black hover:underline">{c.name}</Link> : <h3 className="text-sm font-semibold text-black">{c.name}</h3>}
                           <p className="font-mono text-[11px] text-black/45">{c.handle}</p>
                         </div>
                       </div>
@@ -903,7 +939,7 @@ export default function ProfilePage({
                         rel="noopener noreferrer"
                         className="font-semibold text-black underline decoration-black/25 underline-offset-4"
                       >
-                        GitHub ↗
+                        Git profile ↗
                       </a>
                     </div>
                   </div>

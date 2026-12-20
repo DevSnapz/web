@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
 import Nav from './components/Nav';
@@ -6,16 +6,18 @@ import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
 import UsernameOnboardingDrawer from './components/UsernameOnboardingDrawer';
 
-// Pages
-import HomePage from './pages/HomePage';
-import ExplorePage from './pages/ExplorePage';
-import ProjectDetailPage from './pages/ProjectDetailPage';
-import DashboardPage from './pages/DashboardPage';
-import ProfilePage from './pages/ProfilePage';
-import FlowsPage from './pages/FlowsPage';
-import LegalPage from './pages/LegalPage';
+// Load routes on demand to keep the directory and landing page bundles small.
+const HomePage = lazy(() => import('./pages/HomePage'));
+const ExplorePage = lazy(() => import('./pages/ExplorePage'));
+const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const FlowsPage = lazy(() => import('./pages/FlowsPage'));
+const LegalPage = lazy(() => import('./pages/LegalPage'));
+const PublicProfilePage = lazy(() => import('./pages/PublicProfilePage'));
 
 // Data, DB & Types
+import { defaultStudent } from './data/localProfile';
 import { initialProjects } from './data/initialData';
 import { isSupabaseConfigured, signOutUser, supabase } from './lib/supabase';
 import {
@@ -27,7 +29,6 @@ import {
   fetchApplications,
   fetchMyProfile,
   fetchProjects,
-  profileFromAuthUser,
   sponsorProjectInDb,
   submitApplicationInDb,
   toggleStarInDb,
@@ -46,7 +47,7 @@ const initialAppsSeed: CollaboratorApplication[] = [
     id: 'app-seed-1',
     projectId: 'ai-verse',
     projectTitle: 'AiVerse',
-    roleName: 'Frontend Engineer (Framer Motion)',
+    roleName: 'Frontend Engineer (Canvas/Motion)',
     applicantName: 'David Miller',
     applicantEmail: 'david.miller@code.io',
     skills: 'React, Tailwind CSS, Framer Motion, Canvas API (3 years)',
@@ -64,31 +65,35 @@ export default function App() {
 
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [currentProfile, setCurrentProfile] = useState<BuilderProfile | null>(null);
-  const [projects, setProjects] = useState<Project[]>(initialProjects);
+  const [projects, setProjects] = useState<Project[]>(isSupabaseConfigured ? [] : initialProjects);
+  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [actionError, setActionError] = useState('');
+  const refreshSequence = useRef(0);
+  const starRequests = useRef(new Set<string>());
   const [applications, setApplications] = useState<CollaboratorApplication[]>([]);
 
   const loadLocalState = useCallback(() => {
     try {
       const savedProjects = localStorage.getItem('devsnapz_projects');
-      if (
-        savedProjects &&
-        savedProjects.includes('campus-recycling') &&
-        !savedProjects.includes('commit-flow') &&
-        !savedProjects.includes('words-museum')
-      ) {
-        setProjects(JSON.parse(savedProjects));
-      } else {
-        setProjects(initialProjects);
-        localStorage.setItem('devsnapz_projects', JSON.stringify(initialProjects));
-      }
+      const parsed = savedProjects ? JSON.parse(savedProjects) : null;
+      setProjects(Array.isArray(parsed) ? parsed : initialProjects);
     } catch {
       setProjects(initialProjects);
     }
 
+    if (!isSupabaseConfigured) {
+      try {
+        const raw = localStorage.getItem('devsnapz_student_profile');
+        setCurrentProfile(raw ? { ...defaultStudent, ...JSON.parse(raw) } : defaultStudent);
+      } catch {
+        setCurrentProfile(defaultStudent);
+      }
+    }
     try {
       const savedApps = localStorage.getItem('devsnapz_applications');
       if (savedApps) {
-        setApplications(JSON.parse(savedApps));
+        const parsed = JSON.parse(savedApps);
+        setApplications(Array.isArray(parsed) ? parsed : initialAppsSeed);
       } else {
         setApplications(initialAppsSeed);
         localStorage.setItem('devsnapz_applications', JSON.stringify(initialAppsSeed));
@@ -105,40 +110,23 @@ export default function App() {
         return;
       }
 
+      const sequence = ++refreshSequence.current;
       try {
-        const dbProjects = await fetchProjects(user?.id);
-        if (dbProjects && dbProjects.length > 0) {
-          setProjects(dbProjects);
-        } else {
-          setProjects(initialProjects);
-        }
-      } catch {
-        // Fallback cleanly if tables haven't been created yet
-        loadLocalState();
-      }
-
-      if (user) {
-        setAuthModalReason(null);
-        const shouldClaimUsername = (prof: BuilderProfile) =>
-          !prof.usernameSet && !localStorage.getItem(`devsnapz_username_claimed_${user.id}`);
-
-        try {
-          const [prof, dbApps] = await Promise.all([
-            fetchMyProfile(user),
-            fetchApplications(),
-          ]);
-          setCurrentProfile(prof);
-          setShowUsernameOnboarding(shouldClaimUsername(prof));
-          if (dbApps) setApplications(dbApps);
-        } catch {
-          const fallback = profileFromAuthUser(user);
-          setCurrentProfile(fallback);
-          setShowUsernameOnboarding(shouldClaimUsername(fallback));
-        }
-      } else {
-        setCurrentProfile(null);
-        setApplications([]);
-        setShowUsernameOnboarding(false);
+        const [dbProjects, prof, dbApps] = await Promise.all([
+          fetchProjects(user?.id),
+          user ? fetchMyProfile(user) : Promise.resolve(null),
+          user ? fetchApplications() : Promise.resolve([]),
+        ]);
+        if (sequence !== refreshSequence.current) return;
+        setProjects(dbProjects || []);
+        setApplications(dbApps || []);
+        setCurrentProfile(prof);
+        setShowUsernameOnboarding(Boolean(prof && !prof.usernameSet && !sessionStorage.getItem('devsnapz_username_skipped_' + prof.id)));
+        if (user) setAuthModalReason(null);
+      } catch (error) {
+        if (sequence === refreshSequence.current) setActionError(error && typeof error === 'object' && 'message' in error ? String(error.message) : 'Unable to load DevSnapz data. Refresh to retry.');
+      } finally {
+        if (sequence === refreshSequence.current) setLoading(false);
       }
     },
     [loadLocalState]
@@ -152,24 +140,25 @@ export default function App() {
 
     let active = true;
 
-    supabase.auth.getUser().then(({ data }) => {
-      if (!active) return;
-      const user = data.user ?? null;
-      setAuthUser(user);
-      refreshFromSupabase(user);
-    });
-
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!active) return;
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active || event === 'TOKEN_REFRESHED') return;
       const user = session?.user ?? null;
       setAuthUser(user);
-      refreshFromSupabase(user);
+      if (!user) {
+        ++refreshSequence.current;
+        setCurrentProfile(null);
+        setApplications([]);
+      }
+      window.setTimeout(() => {
+        if (active) void refreshFromSupabase(user);
+      }, 0);
     });
 
     return () => {
       active = false;
+      ++refreshSequence.current;
       subscription.unsubscribe();
     };
   }, [loadLocalState, refreshFromSupabase]);
@@ -189,17 +178,18 @@ export default function App() {
   };
 
   const openCreateWizard = () => {
-    if (!authUser) {
+    navigate('/profile?publish=1');
+    if (isSupabaseConfigured && !authUser) {
       setAuthModalReason(
         'Sign in with GitHub, GitLab, or Bitbucket to publish a new showcase to DevSnapz.'
       );
       return;
     }
-    navigate('/profile?publish=1');
   };
 
   const handleSignOut = async () => {
-    await signOutUser();
+    const { error } = await signOutUser();
+    if (error) throw error;
     setAuthUser(null);
     setCurrentProfile(null);
     setShowUsernameOnboarding(false);
@@ -208,26 +198,26 @@ export default function App() {
   };
 
   const handleAddProject = async (newProject: Project) => {
-    if (!authUser) {
+    if (isSupabaseConfigured && !authUser) {
       setAuthModalReason('Sign in with GitHub, GitLab, or Bitbucket to publish a showcase.');
       return;
     }
 
-    if (isSupabaseConfigured && supabase) {
-      await createProjectInDb(newProject, authUser.id);
+    if (isSupabaseConfigured && supabase && authUser) {
+      await createProjectInDb(newProject);
       await refreshFromSupabase(authUser);
       navigate(`/projects/${newProject.id}`);
       return;
     }
 
-    const updated = [newProject, ...projects];
+    const updated = [{ ...newProject, ownerId: currentProfile?.id, starCount: 0 }, ...projects];
     saveProjectsLocal(updated);
     navigate(`/projects/${newProject.id}`);
   };
 
   const handleToggleStar = async (projectId: string) => {
     const target = projects.find((p) => p.id === projectId);
-    if (!target) return;
+    if (!target || starRequests.current.has(projectId)) return;
     const currentlyStarred = Boolean(target.isStarredByMe);
 
     if (isSupabaseConfigured && supabase) {
@@ -235,18 +225,26 @@ export default function App() {
         setAuthModalReason('Sign in with GitHub, GitLab, or Bitbucket to star showcases.');
         return;
       }
+      starRequests.current.add(projectId);
       setProjects((prev) =>
         prev.map((p) =>
           p.id === projectId
             ? {
                 ...p,
                 isStarredByMe: !currentlyStarred,
-                starCount: (p.starCount ?? 38) + (currentlyStarred ? -1 : 1),
+                starCount: (p.starCount ?? 0) + (currentlyStarred ? -1 : 1),
               }
             : p
         )
       );
-      await toggleStarInDb(projectId, authUser.id, currentlyStarred);
+      try {
+        await toggleStarInDb(projectId, authUser.id, currentlyStarred);
+      } catch (error) {
+        setProjects((prev) => prev.map((project) => project.id === projectId ? target : project));
+        throw error;
+      } finally {
+        starRequests.current.delete(projectId);
+      }
       return;
     }
 
@@ -255,7 +253,7 @@ export default function App() {
         ? {
             ...p,
             isStarredByMe: !currentlyStarred,
-            starCount: (p.starCount ?? 38) + (currentlyStarred ? -1 : 1),
+            starCount: (p.starCount ?? 0) + (currentlyStarred ? -1 : 1),
           }
         : p
     );
@@ -271,7 +269,11 @@ export default function App() {
     message: string;
   }) => {
     const targetProject = projects.find((p) => p.id === application.projectId);
-    const projectTitle = targetProject ? targetProject.title : 'Project Showcase';
+    if (!targetProject?.openRoles?.some((role) => role.roleName === application.roleName && role.status === 'open')) throw new Error('This role is no longer available.');
+    if (applications.some((app) => app.projectId === application.projectId && app.roleName === application.roleName && app.applicantId === currentProfile?.id && app.status === 'pending')) {
+      throw new Error('You already applied for this role.');
+    }
+    const projectTitle = targetProject.title;
 
     if (isSupabaseConfigured && supabase) {
       if (!authUser) {
@@ -293,6 +295,7 @@ export default function App() {
     }
 
     const newApp: CollaboratorApplication = {
+      applicantId: currentProfile?.id,
       id: `app-${Date.now()}`,
       projectId: application.projectId,
       projectTitle,
@@ -309,19 +312,19 @@ export default function App() {
 
   const handleApproveApplication = async (appId: string) => {
     const targetApp = applications.find((a) => a.id === appId);
+    if (!targetApp || targetApp.status !== 'pending') throw new Error('This request has already been reviewed.');
     if (isSupabaseConfigured && supabase && authUser) {
       await updateApplicationStatusInDb(
         appId,
-        'approved',
-        targetApp?.projectId,
-        targetApp?.roleName
+        'approved'
       );
       await refreshFromSupabase(authUser);
       return;
     }
 
     const updatedApps = applications.map((app) =>
-      app.id === appId ? { ...app, status: 'approved' as const } : app
+      app.id === appId ? { ...app, status: 'approved' as const } :
+        targetApp && app.projectId === targetApp.projectId && app.roleName === targetApp.roleName && app.status === 'pending' ? { ...app, status: 'declined' as const } : app
     );
     saveAppsLocal(updatedApps);
 
@@ -450,7 +453,7 @@ export default function App() {
         authorId: authUser.id,
         repliedBy: currentProfile?.handle || currentProfile?.name || 'Builder',
         replyText,
-        isCreator: isCreatorResponse || isOwner,
+        isCreator: isOwner,
       });
       await refreshFromSupabase(authUser);
       return;
@@ -490,7 +493,7 @@ export default function App() {
         setAuthModalReason('Sign in with GitHub, GitLab, or Bitbucket to claim starter tasks.');
         return;
       }
-      await claimIssueInDb(issueId, authUser.id);
+      await claimIssueInDb(issueId);
       await refreshFromSupabase(authUser);
       return;
     }
@@ -539,7 +542,6 @@ export default function App() {
 
     if (isSupabaseConfigured && supabase && authUser) {
       await upsertMyProfile({ ...withClaimed, id: authUser.id });
-      localStorage.setItem(`devsnapz_username_claimed_${authUser.id}`, '1');
       setCurrentProfile(withClaimed);
     } else {
       localStorage.setItem('devsnapz_student_profile', JSON.stringify(withClaimed));
@@ -548,13 +550,19 @@ export default function App() {
   };
 
   const handleSkipUsernameOnboarding = () => {
-    if (authUser) {
-      localStorage.setItem(`devsnapz_username_claimed_${authUser.id}`, '1');
-    }
+    if (authUser) sessionStorage.setItem('devsnapz_username_skipped_' + authUser.id, '1');
     setShowUsernameOnboarding(false);
   };
 
-  const pendingAppsCount = applications.filter((app) => app.status === 'pending').length;
+  const ownedProjects = new Set(projects.filter((project) => project.ownerId === currentProfile?.id || (!isSupabaseConfigured && !project.ownerId)).map((project) => project.id));
+  const pendingAppsCount = applications.filter((app) => ownedProjects.has(app.projectId) && app.status === 'pending').length;
+
+  const runAction = async (action: () => Promise<void>) => {
+    setActionError('');
+    try { await action(); } catch (error) {
+      setActionError(error && typeof error === 'object' && 'message' in error ? String(error.message) : 'The request failed. Please retry.');
+    }
+  };
 
   return (
     <div className="relative flex min-h-screen flex-col justify-between bg-[#eee9e3] text-[#050505]">
@@ -565,8 +573,11 @@ export default function App() {
         onOpenAuth={() => setAuthModalReason('')}
       />
 
+      {actionError && <div role="alert" className="fixed bottom-5 left-5 right-5 z-50 mx-auto flex max-w-xl items-center justify-between gap-4 rounded-2xl border border-[#ff4d00] bg-white p-4 text-sm shadow-lg"><span>{actionError}</span><button onClick={() => setActionError('')} aria-label="Dismiss notification">×</button></div>}
+      {!isSupabaseConfigured && <div className="fixed bottom-3 right-3 z-30 rounded-full bg-black px-3 py-1 text-xs text-white">Local demo · browser storage</div>}
       <div className="flex-grow">
-        <Routes>
+        <Suspense fallback={<main role="status" className="min-h-screen px-5 pt-36 text-center">Loading page…</main>}>
+        {loading ? <main className="min-h-screen px-5 pt-36 text-center" role="status">Loading DevSnapz…</main> : <Routes>
           <Route
             path="/"
             element={
@@ -584,7 +595,7 @@ export default function App() {
               <ExplorePage
                 projects={projects}
                 onOpenCreateWizard={openCreateWizard}
-                onToggleStar={handleToggleStar}
+                onToggleStar={(id) => void runAction(() => handleToggleStar(id))}
               />
             }
           />
@@ -595,7 +606,7 @@ export default function App() {
                 projects={projects}
                 currentUser={currentProfile}
                 onOpenAuth={(reason) => setAuthModalReason(reason)}
-                onToggleStar={handleToggleStar}
+                onToggleStar={(id) => void runAction(() => handleToggleStar(id))}
                 onApplyToCollaborate={handleApplyToCollaborate}
                 onSponsorProject={handleSponsorProject}
                 onAddGuidanceTopic={handleAddGuidanceTopic}
@@ -618,12 +629,12 @@ export default function App() {
                     'Sign in with GitHub, GitLab, or Bitbucket to review applications in your workspace.'
                   )
                 }
-                onApproveApplication={handleApproveApplication}
-                onDeclineApplication={handleDeclineApplication}
+                onApproveApplication={(id) => runAction(() => handleApproveApplication(id))}
+                onDeclineApplication={(id) => runAction(() => handleDeclineApplication(id))}
                 onReplyToGuidance={(pId, tId, rTxt, isC) =>
                   handleReplyToGuidance(pId, tId, rTxt, isC)
                 }
-                onCloseIssue={handleCloseIssue}
+                onCloseIssue={(pid, iid) => runAction(() => handleCloseIssue(pid, iid))}
               />
             }
           />
@@ -642,7 +653,7 @@ export default function App() {
                 }
                 onOpenCreateWizard={openCreateWizard}
                 onPublishProject={handleAddProject}
-                onSignOut={handleSignOut}
+                onSignOut={isSupabaseConfigured ? () => runAction(handleSignOut) : undefined}
               />
             }
           />
@@ -659,10 +670,12 @@ export default function App() {
               />
             }
           />
+          <Route path="/builders/:handle" element={<PublicProfilePage projects={projects} currentUser={currentProfile} />} />
           <Route path="/terms" element={<LegalPage doc="terms" />} />
           <Route path="/privacy" element={<LegalPage doc="privacy" />} />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        </Routes>}
+        </Suspense>
       </div>
 
       <Footer />

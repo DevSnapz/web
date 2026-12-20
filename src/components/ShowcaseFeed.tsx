@@ -10,9 +10,9 @@ interface ShowcaseFeedProps {
   onToggleStar: (projectId: string) => void;
 }
 
-type FilterOption = 'All' | 'Web' | 'AI / ML' | 'Open Gaps';
+type FilterOption = 'All' | 'Web' | 'AI / ML' | 'Open Gaps' | 'Mentorship' | 'Issues' | 'Sponsors';
 
-const FILTERS: FilterOption[] = ['All', 'Web', 'AI / ML', 'Open Gaps'];
+const FILTERS: FilterOption[] = ['All', 'Web', 'AI / ML', 'Open Gaps', 'Mentorship', 'Issues', 'Sponsors'];
 
 export default function ShowcaseFeed({
   projects,
@@ -32,9 +32,10 @@ export default function ShowcaseFeed({
     const paramFilter = searchParams.get('filter');
     if (paramFilter && FILTERS.includes(paramFilter as FilterOption)) {
       setSelectedFilter(paramFilter as FilterOption);
-    } else if (!paramFilter) {
+    } else {
       setSelectedFilter('All');
     }
+    setSearchQuery(searchParams.get('q') ?? '');
   }, [searchParams]);
 
   const handleFilterChange = (filter: FilterOption) => {
@@ -84,10 +85,12 @@ export default function ShowcaseFeed({
           );
       } else if (selectedFilter === 'Open Gaps') {
         matchesFilter =
-          (project.openRoles?.some((r) => r.status === 'open') ?? false) ||
-          project.helpNeeded.collaborate;
+          (project.openRoles?.some((r) => r.status === 'open') ?? false);
       }
 
+      else if (selectedFilter === 'Mentorship') matchesFilter = project.helpNeeded.guide;
+      else if (selectedFilter === 'Issues') matchesFilter = project.contributeIssues?.some((issue) => issue.status === 'open') ?? false;
+      else if (selectedFilter === 'Sponsors') matchesFilter = project.helpNeeded.sponsor;
       return matchesSearch && matchesFilter;
     });
   }, [projects, searchQuery, selectedFilter]);
@@ -204,7 +207,7 @@ export default function ShowcaseFeed({
                 const openGapsCount =
                   project.openRoles?.filter((r) => r.status === 'open').length || 0;
                 const isStar = Boolean(project.isStarredByMe);
-                const starCount = project.starCount ?? 38;
+                const starCount = project.starCount ?? 0;
 
                 return (
                   <Link

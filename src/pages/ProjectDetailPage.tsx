@@ -49,6 +49,17 @@ export default function ProjectDetailPage({
   const { id } = useParams<{ id: string }>();
   const project = projects.find((p) => p.id === id);
 
+  const [actionError, setActionError] = useState('');
+  const [working, setWorking] = useState(false);
+  const perform = async (action: () => Promise<void> | void) => {
+    if (working) return false;
+    setWorking(true);
+    setActionError('');
+    try { await action(); return true; }
+    catch (error) { setActionError(error && typeof error === 'object' && 'message' in error ? String(error.message) : 'Unable to complete request.'); return false; }
+    finally { setWorking(false); }
+  };
+
   const [activeTab, setActiveTab] = useState<DevSnapzTab>('overview');
   const [selectedMatrixItem, setSelectedMatrixItem] = useState<string | null>(null);
 
@@ -85,7 +96,7 @@ export default function ProjectDetailPage({
     const filtered = project.techStack.filter(
       (t) => !allGapSkills.map((s) => s.toLowerCase()).includes(t.toLowerCase())
     );
-    return filtered.length > 0 ? filtered : project.techStack;
+    return filtered;
   }, [project, allGapSkills]);
 
   if (!project) {
@@ -99,7 +110,7 @@ export default function ProjectDetailPage({
             Project showcase not found
           </h1>
           <p className="mt-3 text-sm text-black/60">
-            The showcase you requested does not exist or may have been removed from local storage.
+            The showcase you requested does not exist or may have been removed.
           </p>
           <Link
             to="/explore"
@@ -130,7 +141,7 @@ export default function ProjectDetailPage({
       };
     }
     return {
-      kind: 'Verified team competency',
+      kind: 'Declared team competency',
       name: target,
       detail: `Already covered by @${
         project.creatorGithub || project.creatorName.toLowerCase().replace(/\s+/g, '-')
@@ -139,7 +150,7 @@ export default function ProjectDetailPage({
   })();
 
   const isStarred = Boolean(project.isStarredByMe);
-  const starCount = project.starCount ?? 38;
+  const starCount = project.starCount ?? 0;
 
   const toggleStar = () => {
     onToggleStar(project.id);
@@ -148,19 +159,23 @@ export default function ProjectDetailPage({
   const handleApplicationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRole || !applicantName.trim() || !applicantEmail.trim()) return;
+    if (isSupabaseConfigured && (!project.ownerId || project.ownerId === currentUser?.id)) {
+      setActionError('Applications are available on showcases published by other builders.');
+      return;
+    }
     if (isSupabaseConfigured && !currentUser) {
       onOpenAuth('Sign in with GitHub, GitLab, or Bitbucket to apply for this role.');
       return;
     }
 
-    await onApplyToCollaborate({
+    if (!await perform(() => onApplyToCollaborate({
       projectId: project.id,
       roleName: selectedRole.roleName,
       applicantName,
       applicantEmail,
       skills: applicantSkills,
       message: applicantMessage,
-    });
+    }))) return;
 
     setApplicationSuccess(true);
     setTimeout(() => {
@@ -180,7 +195,7 @@ export default function ProjectDetailPage({
       onOpenAuth('Sign in with GitHub, GitLab, or Bitbucket to ask guidance questions.');
       return;
     }
-    await onAddGuidanceTopic(project.id, newQuestion);
+    if (!await perform(() => onAddGuidanceTopic(project.id, newQuestion))) return;
     setNewQuestion('');
   };
 
@@ -191,25 +206,25 @@ export default function ProjectDetailPage({
       onOpenAuth('Sign in with GitHub, GitLab, or Bitbucket to reply.');
       return;
     }
-    await onReplyToGuidance(project.id, topicId, text, false);
+    if (!await perform(() => onReplyToGuidance(project.id, topicId, text, false))) return;
     setReplyInput((prev) => ({ ...prev, [topicId]: '' }));
   };
 
   const handleSponsorSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const amount = selectedTier ? selectedTier.amount : parseFloat(customAmount);
-    if (!amount || amount <= 0 || !sponsorName.trim()) return;
+    if (!Number.isFinite(amount) || amount <= 0 || !sponsorName.trim()) return;
     if (isSupabaseConfigured && !currentUser) {
       onOpenAuth('Sign in with GitHub, GitLab, or Bitbucket to sponsor this showcase.');
       return;
     }
 
-    await onSponsorProject({
+    if (!await perform(() => onSponsorProject({
       projectId: project.id,
       amount,
       sponsorName,
       message: sponsorMessage,
-    });
+    }))) return;
 
     setSponsorSuccess(true);
     setTimeout(() => {
@@ -226,6 +241,7 @@ export default function ProjectDetailPage({
 
   return (
     <main className="min-h-screen overflow-hidden">
+      {actionError && <div role="alert" className="fixed bottom-5 left-5 right-5 z-40 mx-auto flex max-w-xl justify-between gap-4 rounded-2xl border border-[#ff4d00] bg-white p-4 text-sm shadow-lg"><span>{actionError}</span><button onClick={() => setActionError('')} aria-label="Dismiss error">×</button></div>}
       {/* Editorial Top Header */}
       <section className="px-5 pb-12 pt-36 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-6xl">
@@ -300,7 +316,7 @@ export default function ProjectDetailPage({
                   Skill-gap detection matrix
                 </p>
                 <h2 className="mt-1 text-lg font-semibold tracking-tight text-black">
-                  Verified stack vs. open team gaps
+                  Declared stack vs. open team gaps
                 </h2>
               </div>
               <span className="rounded-full border border-black/15 bg-white px-3 py-1 font-mono text-[11px] font-semibold text-black/75">
@@ -548,6 +564,7 @@ export default function ProjectDetailPage({
                           </button>
                           <button
                             type="submit"
+                          disabled={working}
                             className="rounded-full bg-black px-5 py-2 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
                           >
                             Submit application →
@@ -616,7 +633,7 @@ export default function ProjectDetailPage({
                             </div>
                           </div>
 
-                          {role.status === 'open' && (
+                          {role.status === 'open' && (!isSupabaseConfigured || (project.ownerId && project.ownerId !== currentUser?.id)) && (
                             <button
                               type="button"
                               onClick={() => {
@@ -627,7 +644,7 @@ export default function ProjectDetailPage({
                                   return;
                                 }
                                 setSelectedRole(role);
-                                setApplicantSkills(role.skillsNeeded.join(', '));
+                                setApplicantSkills(currentUser?.skills.join(', ') || '');
                                 if (currentUser) {
                                   setApplicantName(currentUser.name);
                                   setApplicantEmail(`@${currentUser.handle}`);
@@ -763,11 +780,13 @@ export default function ProjectDetailPage({
                         </p>
                       </div>
 
-                      <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {issue.link && issue.link !== '#' && <a href={issue.link} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold underline">View task ↗</a>}
                         {issue.status === 'open' ? (
                           <button
                             type="button"
-                            onClick={() => onClaimIssue(project.id, issue.id)}
+                            disabled={working}
+                            onClick={() => void perform(() => onClaimIssue(project.id, issue.id))}
                             className="rounded-full bg-black px-5 py-2 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
                           >
                             Claim task
@@ -803,6 +822,7 @@ export default function ProjectDetailPage({
                 />
                 <button
                   type="submit"
+                          disabled={working}
                   className="rounded-full bg-black px-5 py-2.5 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
                 >
                   Ask guidance
@@ -884,7 +904,7 @@ export default function ProjectDetailPage({
               {project.fundingGoal && (
                 <div className="rounded-3xl border border-black/15 bg-white/60 p-6">
                   <div className="flex items-center justify-between text-sm font-semibold text-black">
-                    <span>Infrastructure &amp; API funding: ${project.fundingRaised || 0}</span>
+                    <span>Infrastructure &amp; API pledges: ${project.fundingRaised || 0}</span>
                     <span className="font-mono text-xs text-black/50">
                       Goal: ${project.fundingGoal}
                     </span>
@@ -932,12 +952,13 @@ export default function ProjectDetailPage({
                   Back this build
                 </p>
                 <h3 className="text-xl font-semibold tracking-tight text-black">
-                  Sponsor {project.title}
+                  Pledge support for {project.title}
                 </h3>
 
+                <p className="text-sm text-black/60">Record an intention to support this project. DevSnapz does not collect or transfer funds.</p>
                 {sponsorSuccess ? (
                   <div className="rounded-2xl bg-[#d9ff63] p-4 text-sm font-semibold text-black">
-                    Thank you! Your sponsorship has been recorded.
+                    Thank you! Your pledge has been recorded.
                   </div>
                 ) : (
                   <>
@@ -989,9 +1010,10 @@ export default function ProjectDetailPage({
 
                     <button
                       type="submit"
+                          disabled={working}
                       className="w-full rounded-full bg-black py-3 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00]"
                     >
-                      Confirm sponsorship →
+                      Record pledge →
                     </button>
                   </>
                 )}
@@ -1000,7 +1022,7 @@ export default function ProjectDetailPage({
               {(project.sponsorsList || []).length > 0 && (
                 <div className="rounded-3xl border border-black/15 bg-white/50 p-6">
                   <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-black/45">
-                    Recent sponsors
+                    Recent pledges
                   </p>
                   <div className="mt-4 space-y-3">
                     {project.sponsorsList?.map((s, idx) => (

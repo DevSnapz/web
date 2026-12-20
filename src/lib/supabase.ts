@@ -36,7 +36,7 @@ export async function signInWithGitProvider(provider: GitOAuthProvider) {
   return supabase.auth.signInWithOAuth({
     provider,
     options: {
-      redirectTo: `${window.location.origin}${window.location.pathname}`,
+      redirectTo: `${window.location.origin}${window.location.pathname}${window.location.search}`,
     },
   });
 }

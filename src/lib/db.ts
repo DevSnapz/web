@@ -194,70 +194,37 @@ export async function fetchApplications(): Promise<CollaboratorApplication[] | n
   }));
 }
 
-export async function createProjectInDb(project: Project, ownerId: string) {
+export async function createProjectInDb(project: Project) {
   if (!supabase) throw new Error('Supabase is not configured');
 
-  const { error: projErr } = await supabase.from('projects').insert({
-    id: project.id,
-    owner_id: ownerId,
-    title: project.title,
-    pitch: project.pitch,
-    description: project.description,
-    creator_name: project.creatorName,
-    creator_avatar: project.creatorAvatar,
-    creator_github: project.creatorGithub ?? null,
-    banner_gradient: project.bannerGradient,
-    category: project.category || 'Web Development',
-    tech_stack: project.techStack,
-    github_url: project.githubUrl,
-    live_url: project.liveUrl ?? null,
-    funding_goal: project.fundingGoal ?? null,
-    funding_raised: project.fundingRaised ?? 0,
-    help_needed: project.helpNeeded,
-    base_star_count: 1,
+  const { error } = await supabase.rpc('publish_project', {
+    project_data: {
+      id: project.id,
+      title: project.title,
+      pitch: project.pitch,
+      description: project.description,
+      creator_name: project.creatorName,
+      creator_avatar: project.creatorAvatar,
+      creator_github: project.creatorGithub ?? null,
+      banner_gradient: project.bannerGradient,
+      category: project.category || 'Web Development',
+      tech_stack: project.techStack,
+      github_url: project.githubUrl,
+      live_url: project.liveUrl ?? null,
+      funding_goal: project.fundingGoal ?? null,
+      help_needed: project.helpNeeded,
+    },
+    roles_data: (project.openRoles || []).map((role) => ({
+      id: role.id, role_name: role.roleName, description: role.description, skills_needed: role.skillsNeeded,
+    })),
+    issues_data: (project.contributeIssues || []).map((issue) => ({
+      id: issue.id, title: issue.title, difficulty: issue.difficulty, link: issue.link,
+    })),
+    tiers_data: (project.sponsorshipTiers || []).map((tier) => ({
+      id: project.id + '-' + tier.id, name: tier.name, amount: tier.amount, benefits: tier.benefits,
+    })),
   });
-  if (projErr) throw projErr;
-
-  if (project.openRoles && project.openRoles.length > 0) {
-    const { error } = await supabase.from('open_roles').insert(
-      project.openRoles.map((r) => ({
-        id: r.id,
-        project_id: project.id,
-        role_name: r.roleName,
-        description: r.description,
-        skills_needed: r.skillsNeeded,
-        status: r.status,
-      }))
-    );
-    if (error) throw error;
-  }
-
-  if (project.contributeIssues && project.contributeIssues.length > 0) {
-    const { error } = await supabase.from('contribute_issues').insert(
-      project.contributeIssues.map((i) => ({
-        id: i.id,
-        project_id: project.id,
-        title: i.title,
-        difficulty: i.difficulty,
-        link: i.link,
-        status: i.status,
-      }))
-    );
-    if (error) throw error;
-  }
-
-  if (project.sponsorshipTiers && project.sponsorshipTiers.length > 0) {
-    const { error } = await supabase.from('sponsorship_tiers').insert(
-      project.sponsorshipTiers.map((t) => ({
-        id: `${project.id}-${t.id}`,
-        project_id: project.id,
-        name: t.name,
-        amount: t.amount,
-        benefits: t.benefits,
-      }))
-    );
-    if (error) throw error;
-  }
+  if (error) throw error;
 }
 
 export async function toggleStarInDb(
@@ -313,25 +280,13 @@ export async function submitApplicationInDb(params: {
 
 export async function updateApplicationStatusInDb(
   appId: string,
-  status: 'approved' | 'declined',
-  projectId?: string,
-  roleName?: string
+  status: 'approved' | 'declined'
 ) {
   if (!supabase) throw new Error('Supabase is not configured');
-  const { error } = await supabase
-    .from('collaborator_applications')
-    .update({ status })
-    .eq('id', appId);
+  const { error } = await supabase.rpc('review_application', {
+    application_id: appId, decision: status,
+  });
   if (error) throw error;
-
-  if (status === 'approved' && projectId && roleName) {
-    const { error: roleErr } = await supabase
-      .from('open_roles')
-      .update({ status: 'filled' })
-      .eq('project_id', projectId)
-      .eq('role_name', roleName);
-    if (roleErr) throw roleErr;
-  }
 }
 
 export async function sponsorProjectInDb(params: {
@@ -390,12 +345,9 @@ export async function addGuidanceReplyInDb(params: {
   if (error) throw error;
 }
 
-export async function claimIssueInDb(issueId: string, userId: string) {
+export async function claimIssueInDb(issueId: string) {
   if (!supabase) throw new Error('Supabase is not configured');
-  const { error } = await supabase
-    .from('contribute_issues')
-    .update({ status: 'claimed', claimed_by: userId })
-    .eq('id', issueId);
+  const { error } = await supabase.rpc('claim_starter_task', { issue_id: issueId });
   if (error) throw error;
 }
 
@@ -404,7 +356,9 @@ export async function closeIssueInDb(issueId: string) {
   const { error } = await supabase
     .from('contribute_issues')
     .update({ status: 'merged' })
-    .eq('id', issueId);
+    .eq('id', issueId)
+    .eq('status', 'claimed')
+    .select('id').single();
   if (error) throw error;
 }
 
@@ -552,7 +506,15 @@ export async function fetchMyProfile(user: User): Promise<BuilderProfile> {
     .eq('id', user.id)
     .maybeSingle();
 
-  if (error || !data) return fallback;
+  if (error) throw error;
+  if (!data) {
+    const { error: insertError } = await supabase.from('profiles').upsert({
+      id: user.id, name: fallback.name, avatar_url: fallback.avatar, github_url: fallback.github,
+      provider: fallback.provider, username_set: false,
+    }, { onConflict: 'id', ignoreDuplicates: true });
+    if (insertError) throw insertError;
+    return fallback;
+  }
 
   const provider: GitOAuthProvider =
     data.provider === 'gitlab' || data.provider === 'bitbucket' ? data.provider : 'github';
@@ -561,18 +523,12 @@ export async function fetchMyProfile(user: User): Promise<BuilderProfile> {
   const gitlabFromUrl = parseExternalGitUsername(data.github_url || '', 'gitlab');
 
   const githubUsername =
-    (typeof data.github_username === 'string' && data.github_username) ||
-    cached.githubUsername ||
-    fallback.githubUsername ||
-    githubFromUrl ||
-    '';
+    (typeof data.github_username === 'string' && data.username_set ? data.github_username : undefined) ??
+    (cached.githubUsername || fallback.githubUsername || githubFromUrl || '');
 
   const gitlabUsername =
-    (typeof data.gitlab_username === 'string' && data.gitlab_username) ||
-    cached.gitlabUsername ||
-    fallback.gitlabUsername ||
-    gitlabFromUrl ||
-    '';
+    (typeof data.gitlab_username === 'string' && data.username_set ? data.gitlab_username : undefined) ??
+    (cached.gitlabUsername || fallback.gitlabUsername || gitlabFromUrl || '');
 
   return {
     id: data.id,
@@ -675,17 +631,16 @@ export async function checkHandleAvailability(
     query = query.neq('id', excludeUserId);
   }
   const { data, error } = await query.maybeSingle();
-  if (error) return true;
+  if (error) throw error;
   return !data;
 }
 
 export async function upsertMyProfile(profile: BuilderProfile): Promise<void> {
-  writeContribPrefs(profile.id, profile);
   if (!supabase) throw new Error('Supabase is not configured');
 
   const payload = {
     id: profile.id,
-    handle: profile.handle.trim().toLowerCase(),
+    handle: profile.usernameSet === false ? null : profile.handle.trim().toLowerCase(),
     username_set: profile.usernameSet ?? true,
     name: profile.name,
     avatar_url: profile.avatar,
@@ -708,28 +663,53 @@ export async function upsertMyProfile(profile: BuilderProfile): Promise<void> {
   };
 
   const { error } = await supabase.from('profiles').upsert(payload);
-  if (error) {
-    // Gracefully retry if database has not been migrated with newer profile columns yet
-    const msg = error.message || '';
-    if (
-      msg.includes('username_set') ||
-      msg.includes('github_username') ||
-      msg.includes('gitlab_username') ||
-      msg.includes('show_github_contributions') ||
-      msg.includes('show_gitlab_contributions')
-    ) {
-      const {
-        username_set: _u,
-        github_username: _gh,
-        gitlab_username: _gl,
-        show_github_contributions: _sg,
-        show_gitlab_contributions: _sl,
-        ...legacyPayload
-      } = payload;
-      const { error: retryErr } = await supabase.from('profiles').upsert(legacyPayload);
-      if (retryErr) throw retryErr;
-      return;
-    }
-    throw error;
-  }
+  if (error) throw error;
+  writeContribPrefs(profile.id, profile);
+}
+
+const publicProfileColumns = 'id,handle,name,avatar_url,bio,institution,department,graduation_year,location,portfolio_url,github_url,provider,availability,skills,learning_interests';
+
+interface PublicProfileRow {
+  id: string;
+  handle: string;
+  name: string;
+  avatar_url: string;
+  bio: string;
+  institution: string;
+  department: string;
+  graduation_year: string;
+  location: string;
+  portfolio_url: string;
+  github_url: string;
+  provider: GitOAuthProvider;
+  availability: BuilderProfile['availability'];
+  skills: string[];
+  learning_interests: string[];
+}
+
+function mapPublicProfile(row: PublicProfileRow): BuilderProfile {
+  return {
+    id: row.id, name: row.name, avatar: row.avatar_url, handle: row.handle,
+    institution: row.institution, department: row.department, year: row.graduation_year,
+    bio: row.bio, github: row.github_url, portfolio: row.portfolio_url, discord: '',
+    location: row.location, provider: row.provider, availability: row.availability,
+    skills: row.skills || [], learningInterests: row.learning_interests || [],
+  };
+}
+
+export async function fetchPeers(userId: string): Promise<BuilderProfile[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase.from('profiles')
+    .select(publicProfileColumns)
+    .eq('username_set', true).neq('id', userId).order('name').limit(100);
+  if (error) throw error;
+  return (data || []).map(mapPublicProfile);
+}
+
+export async function fetchPublicProfile(handle: string): Promise<BuilderProfile | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.from('profiles').select(publicProfileColumns)
+    .eq('handle', handle.toLowerCase()).eq('username_set', true).maybeSingle();
+  if (error) throw error;
+  return data ? mapPublicProfile(data) : null;
 }

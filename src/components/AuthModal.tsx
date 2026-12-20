@@ -78,9 +78,11 @@ export default function AuthModal({ isOpen, onClose, reason }: AuthModalProps) {
   const handleOAuth = async (provider: GitOAuthProvider) => {
     setErrorMsg(null);
     setLoadingProvider(provider);
-    const { error } = await signInWithGitProvider(provider);
-    if (error) {
-      setErrorMsg(error.message);
+    try {
+      const { error } = await signInWithGitProvider(provider);
+      if (error) throw error;
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : 'Could not start sign-in. Please retry.');
       setLoadingProvider(null);
     }
   };

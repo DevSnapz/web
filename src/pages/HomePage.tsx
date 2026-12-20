@@ -112,8 +112,6 @@ export default function HomePage({
   onOpenCreateWizard,
   onOpenAuth,
 }: HomePageProps) {
-  const [digestEmail, setDigestEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
 
   const openRolesCount = projects.reduce(
     (sum, p) => sum + (p.openRoles?.filter((r) => r.status === 'open').length || 0),
@@ -203,13 +201,6 @@ export default function HomePage({
 
   const featuredShowcases = projects.slice(0, 6);
   const startHereProjects = projects.slice(0, 3);
-
-  const handleDigestSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!digestEmail.trim()) return;
-    setSubscribed(true);
-    setDigestEmail('');
-  };
 
   return (
     <main className="overflow-hidden">
@@ -585,36 +576,15 @@ export default function HomePage({
             Join the community
           </span>
           <h2 className="mt-4 text-3xl font-medium tracking-tight text-white sm:text-4xl">
-            Get weekly open roles and student project highlights.
+            Find your next project and collaborate with students.
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-sm text-white/60">
-            No spam, no fluff. Just curated builds seeking collaborators and open-source starter issues across DevSnapz.
+            Explore active builds seeking collaborators or join the DevSnapz community to meet other builders.
           </p>
-          {subscribed ? (
-            <div className="mx-auto mt-8 max-w-md rounded-full border border-[#ff8051]/40 bg-white/10 px-6 py-3 text-sm font-semibold text-[#ff8051]">
-              You&rsquo;re on the list — welcome to DevSnapz.
-            </div>
-          ) : (
-            <form
-              onSubmit={handleDigestSubmit}
-              className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"
-            >
-              <input
-                type="email"
-                value={digestEmail}
-                onChange={(e) => setDigestEmail(e.target.value)}
-                placeholder="Your email address"
-                className="flex-1 rounded-full border border-white/10 bg-white/10 px-5 py-3 text-sm text-white placeholder-white/40 transition focus:border-[#ff8051] focus:outline-none"
-                required
-              />
-              <button
-                type="submit"
-                className="rounded-full bg-[#ff8051] px-6 py-3 text-sm font-semibold text-black transition hover:bg-[#ff4d00] hover:text-white"
-              >
-                Subscribe
-              </button>
-            </form>
-          )}
+          <div className="mx-auto mt-8 flex max-w-md flex-wrap justify-center gap-3">
+            <Link to="/explore?filter=Open%20Gaps" className="rounded-full bg-[#ff8051] px-6 py-3 text-sm font-semibold text-black transition hover:bg-[#ff4d00] hover:text-white">Browse open roles</Link>
+            <Link to="/explore?filter=Issues" className="rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10">Find starter tasks</Link>
+          </div>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs font-mono text-white/50">
             <button
               type="button"

@@ -27,12 +27,20 @@ export default function CreatorDashboard({
   onOpenAuth,
   onApproveApplication,
   onDeclineApplication,
+  onCloseIssue,
 }: CreatorDashboardProps) {
   const [repoFilter, setRepoFilter] = useState('');
 
-  const totalPendingApps = applications.filter((app) => app.status === 'pending').length;
+  const ownedProjects = projects.filter((project) => isSupabaseConfigured
+    ? Boolean(currentUser && project.ownerId === currentUser.id)
+    : !project.ownerId || project.ownerId === currentUser?.id);
+  const ownedIds = new Set(ownedProjects.map((project) => project.id));
+  const incoming = applications.filter((app) => ownedIds.has(app.projectId));
+  const outgoing = applications.filter((app) => Boolean(currentUser && app.applicantId === currentUser.id) && !ownedIds.has(app.projectId));
 
-  const filteredProjects = projects.filter(
+  const totalPendingApps = incoming.filter((app) => app.status === 'pending').length;
+
+  const filteredProjects = ownedProjects.filter(
     (p) =>
       p.title.toLowerCase().includes(repoFilter.toLowerCase()) ||
       p.id.toLowerCase().includes(repoFilter.toLowerCase())
@@ -136,7 +144,7 @@ export default function CreatorDashboard({
                 Incoming collaboration applications
               </h2>
               <span className="font-mono text-xs uppercase tracking-wider text-black/45">
-                {applications.length} total
+                {incoming.length} total
               </span>
             </div>
 
@@ -159,13 +167,13 @@ export default function CreatorDashboard({
                   Sign in with GitHub, GitLab, or Bitbucket →
                 </button>
               </div>
-            ) : applications.length === 0 ? (
+            ) : incoming.length === 0 ? (
               <div className="rounded-3xl border border-black/15 bg-white/50 p-10 text-center text-sm text-black/55">
                 No collaboration requests pending right now.
               </div>
             ) : (
               <div className="space-y-4">
-                {applications.map((app) => (
+                {incoming.map((app) => (
                   <div
                     key={app.id}
                     className="space-y-4 rounded-3xl border border-black/15 bg-white/60 p-6 transition hover:bg-white"
@@ -233,26 +241,25 @@ export default function CreatorDashboard({
               </div>
             )}
 
-            {/* Highlighted Match Recommendation Card */}
-            <div className="flex flex-col justify-between gap-4 rounded-3xl bg-[#d9ff63] p-7 sm:flex-row sm:items-center">
-              <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-black/60">
-                  Recommended match
-                </p>
-                <h3 className="mt-1 text-xl font-semibold tracking-tight text-black">
-                  StudyMate AI is seeking a Frontend Developer
-                </h3>
-                <p className="mt-1 text-sm text-black/70">
-                  Matches your React and TypeScript competencies in the skill matrix.
-                </p>
-              </div>
-              <Link
-                to="/projects/studymate-ai"
-                className="shrink-0 self-start rounded-full bg-black px-5 py-2.5 text-xs font-semibold text-[#EEE9E3] transition hover:bg-[#ff4d00] sm:self-auto"
-              >
-                Inspect project →
-              </Link>
-            </div>
+            <section className="space-y-3">
+              <h2 className="text-xl font-semibold">Claimed starter tasks</h2>
+              {ownedProjects.flatMap((project) => (project.contributeIssues || []).filter((issue) => issue.status === 'claimed').map((issue) => (
+                <div key={issue.id} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-black/15 bg-white/60 p-5">
+                  <div><Link to={"/projects/" + project.id} className="text-xs text-[#ff4d00]">{project.title}</Link><p className="font-semibold">{issue.title}</p></div>
+                  <button type="button" onClick={() => onCloseIssue(project.id, issue.id)} className="rounded-full bg-black px-4 py-2 text-xs text-white">Mark merged</button>
+                </div>
+              )))}
+              {!ownedProjects.some((project) => project.contributeIssues?.some((issue) => issue.status === 'claimed')) && <p className="rounded-3xl border border-black/15 bg-white/60 p-5 text-sm text-black/60">No claimed tasks to review.</p>}
+            </section>
+            {currentUser && <section className="space-y-3">
+              <h2 className="text-xl font-semibold">Your applications</h2>
+              {outgoing.length === 0 && <p className="rounded-3xl border border-black/15 bg-white/60 p-5 text-sm text-black/60">You haven’t applied for any roles yet.</p>}
+              {outgoing.map((app) => <div key={app.id} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-black/15 bg-white/60 p-5">
+                <div><Link to={"/projects/" + app.projectId} className="text-sm font-semibold text-[#ff4d00]">{app.projectTitle}</Link><p className="text-sm">{app.roleName}</p></div>
+                <span className="rounded-full border border-black/15 px-3 py-1 font-mono text-xs uppercase">{app.status}</span>
+              </div>)}
+            </section>}
+
           </div>
         </div>
       </section>

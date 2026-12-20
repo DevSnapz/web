@@ -488,7 +488,7 @@ begin
   )
   values (
     new.id,
-    base_handle,
+    null,
     false,
     display_name,
     avatar,
@@ -505,32 +505,10 @@ begin
   on conflict (id) do nothing;
 
   return new;
-exception
-  when unique_violation then
-    insert into public.profiles (
-      id,
-      handle,
-      username_set,
-      name,
-      avatar_url,
-      provider,
-      github_username,
-      gitlab_username
-    )
-    values (
-      new.id,
-      base_handle || '-' || left(new.id::text, 4),
-      false,
-      display_name,
-      avatar,
-      oauth_provider,
-      case when oauth_provider = 'github' then base_handle else '' end,
-      case when oauth_provider = 'gitlab' then base_handle else '' end
-    )
-    on conflict (id) do nothing;
-    return new;
 end;
 $$;
+
+update public.profiles set handle = null where not username_set;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
@@ -669,3 +647,124 @@ insert into public.sponsorship_tiers (id, project_id, name, amount, benefits) va
   ('tier-of-1', 'openfarm', 'Data Seed Backer', 15, 'Early access to open soil datasets'),
   ('tier-of-2', 'openfarm', 'Co-op Compute Sponsor', 50, 'Supports seasonal climate model training')
 on conflict (id) do nothing;
+
+-- =============================================================================
+-- Transactional collaboration workflows
+-- =============================================================================
+
+-- Existing application clients use these RPCs so a failed child insert rolls
+-- back the entire project and an approved role cannot be assigned twice.
+create or replace function public.publish_project(
+  project_data jsonb, roles_data jsonb, issues_data jsonb, tiers_data jsonb
+) returns void language plpgsql security invoker set search_path = '' as $$
+declare
+  project_key text := project_data->>'id';
+begin
+  if auth.uid() is null then raise exception 'Sign in to publish a project'; end if;
+  insert into public.projects (
+    id, owner_id, title, pitch, description, creator_name, creator_avatar,
+    creator_github, banner_gradient, category, tech_stack, github_url, live_url,
+    funding_goal, help_needed, base_star_count
+  ) values (
+    project_key, auth.uid(), project_data->>'title', project_data->>'pitch',
+    project_data->>'description', project_data->>'creator_name',
+    project_data->>'creator_avatar', project_data->>'creator_github',
+    project_data->>'banner_gradient', project_data->>'category',
+    array(select jsonb_array_elements_text(project_data->'tech_stack')),
+    project_data->>'github_url', project_data->>'live_url',
+    (project_data->>'funding_goal')::numeric, project_data->'help_needed', 0
+  );
+  insert into public.open_roles (id, project_id, role_name, description, skills_needed)
+    select r.id, project_key, r.role_name, r.description, r.skills_needed
+    from jsonb_to_recordset(roles_data) as r(id text, role_name text, description text, skills_needed text[]);
+  insert into public.contribute_issues (id, project_id, title, difficulty, link)
+    select i.id, project_key, i.title, i.difficulty, i.link
+    from jsonb_to_recordset(issues_data) as i(id text, title text, difficulty text, link text);
+  insert into public.sponsorship_tiers (id, project_id, name, amount, benefits)
+    select t.id, project_key, t.name, t.amount, t.benefits
+    from jsonb_to_recordset(tiers_data) as t(id text, name text, amount numeric, benefits text);
+end;
+$$;
+revoke execute on function public.publish_project(jsonb, jsonb, jsonb, jsonb) from public, anon;
+grant execute on function public.publish_project(jsonb, jsonb, jsonb, jsonb) to authenticated;
+
+create or replace function public.review_application(application_id text, decision text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  application public.collaborator_applications%rowtype;
+  affected integer;
+begin
+  if auth.uid() is null or decision not in ('approved', 'declined') then
+    raise exception 'Invalid application decision';
+  end if;
+  select a.* into application from public.collaborator_applications a
+  join public.projects p on p.id = a.project_id
+  where a.id = application_id and p.owner_id = auth.uid();
+  if not found then raise exception 'Application not found in your workspace'; end if;
+  -- Serialize decisions for the same project before taking application locks.
+  perform 1 from public.projects where id = application.project_id for update;
+  select * into application from public.collaborator_applications where id = application_id for update;
+  if application.status <> 'pending' then raise exception 'This request has already been reviewed'; end if;
+  if decision = 'approved' then
+    update public.open_roles set status = 'filled'
+    where project_id = application.project_id and role_name = application.role_name and status = 'open';
+    get diagnostics affected = row_count;
+    if affected <> 1 then raise exception 'This role is no longer available'; end if;
+    update public.collaborator_applications set status = 'declined'
+    where project_id = application.project_id and role_name = application.role_name
+      and status = 'pending' and id <> application_id;
+  end if;
+  update public.collaborator_applications set status = decision where id = application_id;
+end;
+$$;
+revoke execute on function public.review_application(text, text) from public, anon;
+grant execute on function public.review_application(text, text) to authenticated;
+revoke update on public.collaborator_applications from authenticated;
+
+-- Validate applications and serialize their creation against role decisions.
+create or replace function public.validate_application() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare project_owner uuid;
+begin
+  select owner_id into project_owner from public.projects where id = new.project_id for update;
+  if project_owner is null or project_owner = new.applicant_id then
+    raise exception 'Applications require another builder’s published project';
+  end if;
+  if new.status <> 'pending' or not exists (
+    select 1 from public.open_roles where project_id = new.project_id
+      and role_name = new.role_name and status = 'open'
+  ) then raise exception 'This role is no longer available'; end if;
+  if exists (
+    select 1 from public.collaborator_applications where project_id = new.project_id
+      and role_name = new.role_name and applicant_id = new.applicant_id and status = 'pending'
+  ) then raise exception 'You already applied for this role'; end if;
+  return new;
+end;
+$$;
+drop trigger if exists validate_application on public.collaborator_applications;
+create trigger validate_application before insert on public.collaborator_applications
+for each row execute function public.validate_application();
+
+-- Public demo projects have no maintainer account. Keep their role listings
+-- visible, and allow real collaboration requests on builder-owned projects.
+drop policy if exists "guidance_replies_insert_auth" on public.guidance_replies;
+create policy "guidance_replies_insert_auth" on public.guidance_replies for insert to authenticated
+with check ((select auth.uid()) = author_id and (
+  is_creator = exists (
+    select 1 from public.guidance_topics t join public.projects p on p.id = t.project_id
+    where t.id = topic_id and p.owner_id = (select auth.uid())
+  )
+));
+
+drop policy if exists "issues_claim_contributor" on public.contribute_issues;
+create or replace function public.claim_starter_task(issue_id text)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'Sign in to claim a task'; end if;
+  update public.contribute_issues set status = 'claimed', claimed_by = auth.uid()
+  where id = issue_id and status = 'open';
+  if not found then raise exception 'This task is no longer available'; end if;
+end;
+$$;
+revoke execute on function public.claim_starter_task(text) from public, anon;
+grant execute on function public.claim_starter_task(text) to authenticated;
