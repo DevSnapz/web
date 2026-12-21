@@ -27,6 +27,9 @@ export default async function handler(req: Request): Promise<Response> {
     );
 
     if (!upstream.ok) {
+      if (upstream.status >= 500 || upstream.status === 429) {
+        console.error(JSON.stringify({ service: 'gitlab-calendar', reason: 'upstream_error', upstreamStatus: upstream.status }));
+      }
       return new Response(
         JSON.stringify({ error: `GitLab returned ${upstream.status}` }),
         {
@@ -45,6 +48,7 @@ export default async function handler(req: Request): Promise<Response> {
       },
     });
   } catch {
+    console.error(JSON.stringify({ service: 'gitlab-calendar', reason: 'request_failed' }));
     return new Response(JSON.stringify({ error: 'Failed to reach GitLab calendar' }), {
       status: 502,
       headers: { 'content-type': 'application/json' },

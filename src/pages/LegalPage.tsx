@@ -116,6 +116,8 @@ const LEGAL_DOCS: Record<'terms' | 'privacy', LegalDocumentConfig> = {
         body: [
           'Application data is persisted in PostgreSQL via Supabase using Row-Level Security (RLS) policies scoped to authenticated user IDs, ensuring only authenticated owners can insert or edit their own profile and showcase records.',
           'The frontend and edge API route are hosted on Vercel. We do not sell personal information or run third-party advertising trackers.',
+          'If AI skill-gap analysis is enabled, the project description and technology stack you submit for analysis are sent to Groq to generate role suggestions.',
+          'When error monitoring is enabled, Sentry receives technical browser error reports to help us diagnose failures. Reports are configured to omit request details, user identity, and browsing breadcrumbs.',
         ],
       },
       {

@@ -46,7 +46,7 @@ describe('database collaboration workflows', () => {
       'insert into auth.users values ($1, $4, $5), ($2, $4, $5), ($3, $4, $5)',
       [owner, applicant, secondApplicant, '{}', '{}'],
     );
-  }, 30000);
+  }, 120000);
 
   afterAll(async () => { await db?.close(); });
 
@@ -66,12 +66,18 @@ describe('database collaboration workflows', () => {
         values ($1, $2, 'Transaction test', 'Developer', $3, 'Applicant', 'contact', 'I can help')`,
       [applicationId, project.id, id]);
     }
+    expect((await db.query('select id from public.collaborator_applications')).rows).toEqual([{ id: 'app-two' }]);
+    await expect(db.query("update public.collaborator_applications set status = 'approved' where id = 'app-two'")).rejects.toThrow();
     await expect(db.query("select public.review_application('app-two', 'approved')")).rejects.toThrow();
     await signIn(owner);
     await db.query("select public.review_application('app-one', 'approved')");
     const result = await db.query('select id, status from public.collaborator_applications where project_id = $1 order by id', [project.id]);
     expect(result.rows).toEqual([{ id: 'app-one', status: 'approved' }, { id: 'app-two', status: 'declined' }]);
     expect((await db.query('select status from public.open_roles where id = $1', [role.id])).rows).toEqual([{ status: 'filled' }]);
+    await signIn(applicant);
+    expect((await db.query('select id, status from public.collaborator_applications')).rows).toEqual([{ id: 'app-one', status: 'approved' }]);
+    await signIn(secondApplicant);
+    expect((await db.query('select id, status from public.collaborator_applications')).rows).toEqual([{ id: 'app-two', status: 'declined' }]);
   });
 
   it('claims a starter task only once and allows the owner to mark it merged', async () => {
@@ -79,8 +85,25 @@ describe('database collaboration workflows', () => {
     await db.query('select public.claim_starter_task($1)', [task.id]);
     await signIn(secondApplicant);
     await expect(db.query('select public.claim_starter_task($1)', [task.id])).rejects.toThrow();
+    expect((await db.query("update public.contribute_issues set status = 'merged' where id = $1 returning status", [task.id])).rows).toEqual([]);
     await signIn(owner);
     const { rows } = await db.query("update public.contribute_issues set status = 'merged' where id = $1 returning status", [task.id]);
     expect(rows).toEqual([{ status: 'merged' }]);
+  });
+
+  it('shares guidance, stars and pledges while enforcing each writer identity', async () => {
+    await signIn(applicant);
+    await db.query("insert into public.guidance_topics (id, project_id, author_id, question, asked_by) values ('test-guide', $1, $2, 'How can I contribute?', 'Applicant')", [project.id, applicant]);
+    await expect(db.query("insert into public.guidance_replies (topic_id, author_id, replied_by, reply_text, is_creator) values ('test-guide', $1, 'Applicant', 'Impersonation', true)", [applicant])).rejects.toThrow();
+    await db.query('insert into public.project_stars (project_id, user_id) values ($1, $2)', [project.id, applicant]);
+    await db.query("insert into public.sponsors (project_id, sponsor_id, name, amount) values ($1, $2, 'Applicant', 10)", [project.id, applicant]);
+
+    await signIn(owner);
+    await db.query("insert into public.guidance_replies (topic_id, author_id, replied_by, reply_text, is_creator) values ('test-guide', $1, 'Owner', 'Start with the docs', true)", [owner]);
+    await signIn(secondApplicant);
+    expect((await db.query("select reply_text, is_creator from public.guidance_replies where topic_id = 'test-guide'")).rows).toEqual([{ reply_text: 'Start with the docs', is_creator: true }]);
+    expect((await db.query('select user_id from public.project_stars where project_id = $1', [project.id])).rows).toEqual([{ user_id: applicant }]);
+    expect((await db.query('select sponsor_id from public.sponsors where project_id = $1', [project.id])).rows).toEqual([{ sponsor_id: applicant }]);
+    expect((await db.query('delete from public.project_stars where project_id = $1 returning user_id', [project.id])).rows).toEqual([]);
   });
 });

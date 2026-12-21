@@ -37,7 +37,7 @@ Projects often rely on scattered posts, chat groups, and forums to find help. De
 | **Hosting** | Vercel | Vite SPA hosting with `vercel.json` rewrites |
 | **Backend & Database** | Supabase, PostgreSQL | Database and backend services |
 | **Skill matching** | Normalized skill comparison | Explainable role and peer recommendations |
-| **AI Requirement Inference** | Groq Cloud API (`llama-3.1-8b`) | Automated skill extraction |
+| **AI Requirement Inference** | Groq Cloud API (`openai/gpt-oss-20b`) | Automated skill extraction |
 | **Search Fallback** | Local keyword and technology filtering | Works with local demo data |
 | **Testing** | Vitest, Playwright | Unit, database and browser workflow tests |
 
@@ -116,6 +116,7 @@ For a shared deployment:
 3. Configure GitHub, GitLab and/or Bitbucket OAuth providers in Supabase Auth. Add the local and deployed site URLs to Auth redirect settings.
 4. For Vercel, set the same Supabase environment variables in the project settings. Vercel serves the SPA and the `api/` functions using the included configuration.
 5. Optionally set `GROQ_API_KEY` and `GROQ_MODEL` in Vercel's server environment for AI-assisted skill suggestions. The key must not use a `VITE_` prefix. If AI is unavailable, the app generates suggestions from project requirements using its built-in rules.
+6. Set `VITE_SENTRY_DSN` to the public DSN of a Sentry React project and `VITE_SENTRY_ENVIRONMENT` to `production` in Vercel. API errors are also logged to Vercel's runtime logs. See [production setup](docs/production.md) for deployment, monitoring and account verification.
 
 Seed showcases are illustrative. Signed-in users can publish their own projects, apply to other builder-owned showcases, review requests for their projects, and share public profile links. Funding records represent pledges. Payment checkout and fund transfers are outside this MVP.
 
@@ -126,6 +127,7 @@ npm run typecheck
 npm test
 npm run build
 npm run test:e2e
+npm run test:production
 ```
 
 The browser suite uses a locally installed Chrome by default and runs with Supabase credentials disabled. To use the installed Microsoft Edge browser, set `PLAYWRIGHT_CHANNEL=msedge`. The database tests install the Supabase schema in embedded PostgreSQL and verify rollback, ownership and task transitions. Browser tests exercise project publishing, persistence, discovery, applications, reviews, and task management.
@@ -137,6 +139,7 @@ The browser suite uses a locally installed Chrome by default and runs with Supab
 - [x] Skill-gap suggestions, explainable role matching, and profile-based peer discovery
 - [x] Local and transactional collaboration workflows
 - [x] Automated unit and browser workflow tests
+- [x] CI validation workflow and production smoke checks
 - [ ] Configure and validate OAuth providers and production database in the deployed environment
 - [ ] Semantic vector search, direct messaging, and sponsorship checkout
 

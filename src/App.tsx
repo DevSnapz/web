@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
+import { captureMessage } from '@sentry/react';
 import Nav from './components/Nav';
 import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
@@ -124,7 +125,10 @@ export default function App() {
         setShowUsernameOnboarding(Boolean(prof && !prof.usernameSet && !sessionStorage.getItem('devsnapz_username_skipped_' + prof.id)));
         if (user) setAuthModalReason(null);
       } catch (error) {
-        if (sequence === refreshSequence.current) setActionError(error && typeof error === 'object' && 'message' in error ? String(error.message) : 'Unable to load DevSnapz data. Refresh to retry.');
+        if (sequence === refreshSequence.current) {
+          captureMessage('Unable to load DevSnapz data', { level: 'error', tags: { operation: 'supabase_refresh' } });
+          setActionError(error && typeof error === 'object' && 'message' in error ? String(error.message) : 'Unable to load DevSnapz data. Refresh to retry.');
+        }
       } finally {
         if (sequence === refreshSequence.current) setLoading(false);
       }
