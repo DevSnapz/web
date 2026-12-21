@@ -20,6 +20,7 @@ The production Vercel project needs the following environment variables. Set the
 | `GROQ_MODEL` | Optional model override, defaults to `openai/gpt-oss-20b` |
 | `VITE_SENTRY_DSN` | Public Sentry React DSN |
 | `VITE_SENTRY_ENVIRONMENT` | `production` or `preview` |
+| `SENTRY_AUTH_TOKEN` | Build-only Sentry organization token with `org:ci` scope |
 
 Redeploy after changing environment variables. Set `PRODUCTION_URL` in the shell to the production origin and run `npm run test:production` again to check SPA routing and the AI endpoint. A `401` from the unauthenticated AI probe confirms the endpoint requires sign-in and has its required environment variables. A `503` means the configuration is incomplete. [Groq model documentation](https://console.groq.com/docs/models)
 
@@ -36,7 +37,9 @@ The deployment job runs only after verification has succeeded on `main`. It pull
 
 ## Error monitoring
 
-Create a React project in Sentry, configure its DSN in Vercel, and enable issue alert notifications for the appropriate maintainer. The frontend uses an error boundary and captures unhandled browser errors with request and user details removed. In Vercel's runtime logs, filter for `skill-analysis` and `gitlab-calendar` to locate structured API failure events. Configure notifications from Vercel's observability tools if available on the project's plan.
+Create a React project in Sentry, configure its DSN in Vercel, and enable issue alert notifications for the appropriate maintainer. The frontend captures unhandled browser errors, technical diagnostic logs and React Router performance traces. Development traces are sampled at 100% and production traces at 10%. Request and user details are excluded, and the browser traces only same-origin API requests. In Vercel's runtime logs, filter for `skill-analysis` and `gitlab-calendar` to locate structured API failure events. Configure notifications from Vercel's observability tools if available on the project's plan. [Sentry React documentation](https://docs.sentry.io/platforms/javascript/guides/react/)
+
+The Vite Sentry plugin uploads hidden JavaScript source maps to the `devsnapz/devsnapz-web` project when `SENTRY_AUTH_TOKEN` is present during the build. It removes the maps from the public build output. Builds without the token continue normally. [Sentry Vite source maps documentation](https://docs.sentry.io/platforms/javascript/guides/react/sourcemaps/uploading/vite/)
 
 In an isolated preview deployment, trigger a deliberate render error and verify that the Sentry issue appears with the correct environment. Use an invalid test model configuration to verify that the AI route records an upstream failure and presents rule-based suggestions. Restore the valid configuration afterward.
 

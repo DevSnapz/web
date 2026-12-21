@@ -17,6 +17,6 @@ export default defineConfig({
     url: 'http://localhost:4176',
     timeout: 180_000,
     reuseExistingServer: false,
-    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '', VITE_SUPABASE_ANON_KEY: '' },
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '', VITE_SUPABASE_ANON_KEY: '', VITE_SENTRY_DSN: '' },
   },
 });

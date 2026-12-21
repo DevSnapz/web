@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
-import { captureMessage } from '@sentry/react';
+import { captureMessage, logger, wrapReactRouterRouting } from '@sentry/react';
 import Nav from './components/Nav';
 import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
@@ -16,6 +16,7 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const FlowsPage = lazy(() => import('./pages/FlowsPage'));
 const LegalPage = lazy(() => import('./pages/LegalPage'));
 const PublicProfilePage = lazy(() => import('./pages/PublicProfilePage'));
+const MonitorRoutes = import.meta.env.VITE_SENTRY_DSN ? wrapReactRouterRouting(Routes) : Routes;
 
 // Data, DB & Types
 import { defaultStudent } from './data/localProfile';
@@ -127,6 +128,7 @@ export default function App() {
       } catch (error) {
         if (sequence === refreshSequence.current) {
           captureMessage('Unable to load DevSnapz data', { level: 'error', tags: { operation: 'supabase_refresh' } });
+          logger.error('Unable to load DevSnapz data', { operation: 'supabase_refresh' });
           setActionError(error && typeof error === 'object' && 'message' in error ? String(error.message) : 'Unable to load DevSnapz data. Refresh to retry.');
         }
       } finally {
@@ -581,7 +583,7 @@ export default function App() {
       {!isSupabaseConfigured && <div className="fixed bottom-3 right-3 z-30 rounded-full bg-black px-3 py-1 text-xs text-white">Local demo · browser storage</div>}
       <div className="flex-grow">
         <Suspense fallback={<main role="status" className="min-h-screen px-5 pt-36 text-center">Loading page…</main>}>
-        {loading ? <main className="min-h-screen px-5 pt-36 text-center" role="status">Loading DevSnapz…</main> : <Routes>
+        {loading ? <main className="min-h-screen px-5 pt-36 text-center" role="status">Loading DevSnapz…</main> : <MonitorRoutes>
           <Route
             path="/"
             element={
@@ -678,7 +680,7 @@ export default function App() {
           <Route path="/terms" element={<LegalPage doc="terms" />} />
           <Route path="/privacy" element={<LegalPage doc="privacy" />} />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>}
+        </MonitorRoutes>}
         </Suspense>
       </div>
 
