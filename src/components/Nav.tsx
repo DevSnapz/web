@@ -139,23 +139,29 @@ export default function Nav({
   const isFlowsActive = location.pathname.startsWith('/flows');
 
   const navPillClass = (active: boolean) =>
-    `flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+    `flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-semibold transition xl:px-3.5 ${
       active
         ? 'bg-black text-[#EEE9E3]'
         : 'text-black/65 hover:bg-black/5 hover:text-black'
     }`;
 
   return (
-    <div className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4">
+    <div
+      className={`fixed inset-x-0 top-0 z-50 flex justify-center pt-4 transition-[padding] duration-300 ease-in-out motion-reduce:transition-none ${
+        scrolled ? 'px-2' : 'px-4'
+      }`}
+    >
       <header
-        className={`w-full max-w-6xl rounded-3xl transition-all duration-300 ease-in-out ${
+        className={`w-full rounded-3xl transition-all duration-300 ease-in-out motion-reduce:transition-none ${
+          scrolled ? 'max-w-full' : 'max-w-[min(72rem,100%)]'
+        } ${
           scrolled || open
-            ? 'border border-black/10 bg-[#EEE9E3]/92 shadow-sm backdrop-blur-xl'
+            ? 'border border-black/10 bg-paper/85 shadow-sm backdrop-blur-xl'
             : 'border border-black/[0.06] bg-[#EEE9E3]/55 backdrop-blur-md'
         }`}
       >
-        {/* Top Bar: 3 balanced zones on desktop (Brand | Centered Pill Nav | Actions) */}
-        <div className="flex h-14 items-center justify-between px-4 sm:px-5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
+        {/* Keep the navigation centered between the brand and actions. */}
+        <div className="flex h-14 items-center justify-between px-4 sm:px-5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-4">
           <div className="flex items-center lg:justify-self-start">
             <Link
               to="/"
@@ -167,9 +173,8 @@ export default function Nav({
             </Link>
           </div>
 
-          {/* Centered Desktop Nav Pill Tray */}
           <nav
-            className="hidden items-center gap-0.5 rounded-full border border-black/10 bg-white/50 p-1 lg:flex lg:justify-self-center"
+            className="hidden items-center gap-0.5 lg:flex lg:justify-self-center"
             aria-label="Primary navigation"
           >
             {/* Explore / Projects Mega Menu */}
@@ -333,7 +338,7 @@ export default function Nav({
           </nav>
 
           {/* Desktop Right Zone: GitHub + Primary CTA (+ New project) + Auth */}
-          <div className="hidden items-center gap-2 lg:flex lg:justify-self-end">
+          <div className="hidden max-w-full items-center gap-2 lg:flex lg:justify-self-end">
             <a
               href={PATCH_CLUB_REPO_URL}
               target="_blank"
@@ -354,7 +359,7 @@ export default function Nav({
               <Link
                 to="/profile"
                 aria-label={`Open profile for @${currentUser.handle}`}
-                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border py-1 pl-1.5 pr-3.5 text-xs font-semibold transition ${
+                className={`inline-flex min-w-0 items-center gap-2 whitespace-nowrap rounded-full border py-1 pl-1.5 pr-3.5 text-xs font-semibold transition ${
                   isProfileActive
                     ? 'border-black bg-black text-[#EEE9E3]'
                     : 'border-black/15 bg-white/75 text-black hover:border-black hover:bg-white'
@@ -363,7 +368,7 @@ export default function Nav({
                 <img
                   src={currentUser.avatar}
                   alt={currentUser.name}
-                  className="h-6 w-6 rounded-full border border-black/10 object-cover"
+                  className="h-6 w-6 shrink-0 rounded-full border border-black/10 object-cover"
                 />
                 <span className="max-w-[130px] truncate font-mono text-[11px]">
                   @{currentUser.handle}
