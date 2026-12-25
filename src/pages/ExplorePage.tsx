@@ -4,12 +4,14 @@ import ShowcaseFeed from '../components/ShowcaseFeed';
 import { Project } from '../types';
 
 interface ExplorePageProps {
+  loading: boolean;
   projects: Project[];
   onOpenCreateWizard: () => void;
   onToggleStar: (projectId: string) => void;
 }
 
 export default function ExplorePage({
+  loading,
   projects,
   onOpenCreateWizard,
   onToggleStar,
@@ -22,6 +24,7 @@ export default function ExplorePage({
 
   return (
     <ShowcaseFeed
+      loading={loading}
       projects={projects}
       onSelectProject={handleSelectProject}
       onOpenCreateWizard={onOpenCreateWizard}

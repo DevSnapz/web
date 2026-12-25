@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import Hero from '../components/Hero';
 import HeroVisual from '../components/HeroVisual';
 import FlowExplorer from '../components/FlowExplorer';
 import { Project, CollaboratorApplication } from '../types';
 
 interface HomePageProps {
+  loading: boolean;
   projects: Project[];
   applications: CollaboratorApplication[];
   onOpenCreateWizard: () => void;
@@ -107,6 +107,7 @@ const faqs = [
 ];
 
 export default function HomePage({
+  loading,
   projects,
   applications,
   onOpenCreateWizard,
@@ -158,14 +159,14 @@ export default function HomePage({
     {
       to: '/explore',
       kind: 'directory',
-      label: `${projects.length} showcases`,
+      label: loading ? "…" : `${projects.length} showcases`,
       title: 'Project Directory',
       desc: 'Filter student builds by web, AI/ML, tech stack keywords, or teams actively recruiting.',
     },
     {
       to: '/explore?filter=Open%20Gaps',
       kind: 'matrix',
-      label: `${openRolesCount} open roles`,
+      label: loading ? "…" : `${openRolesCount} open roles`,
       title: 'Skill-Gap Explorer',
       desc: 'Inspect what skills a team already has and jump directly into roles where you can contribute.',
     },
@@ -186,7 +187,7 @@ export default function HomePage({
     {
       to: '/projects/campus-recycling',
       kind: 'tasks',
-      label: `${starterTasksCount} tasks`,
+      label: loading ? "…" : `${starterTasksCount} tasks`,
       title: 'Starter Issues & Q&A',
       desc: 'Claim beginner-friendly issues or ask architectural guidance questions before writing code.',
     },
@@ -203,10 +204,7 @@ export default function HomePage({
   const startHereProjects = projects.slice(0, 3);
 
   return (
-    <main className="overflow-hidden">
-      {/* 1. Blueprint Hero */}
-      <Hero onOpenCreateWizard={onOpenCreateWizard} />
-
+    <>
       {/* 1.5 Interactive Visual Blueprint Explorer (All 12 SVG Flows) */}
       <section
         id="every-flow"
@@ -276,7 +274,7 @@ export default function HomePage({
                     {item.desc}
                   </p>
                   <span className="mt-auto pt-9 text-xs font-semibold uppercase tracking-wider text-white/75">
-                    {item.meta}
+                    {loading ? '…' : item.meta}
                   </span>
                 </div>
               </Link>
@@ -598,11 +596,11 @@ export default function HomePage({
               to="/explore"
               className="underline decoration-white/25 underline-offset-4 transition hover:text-white hover:decoration-white"
             >
-              Browse {projects.length} active repositories →
+              {loading ? 'Browse active repositories' : `Browse ${projects.length} active repositories`} →
             </Link>
           </div>
         </div>
       </section>
-    </main>
+    </>
   );
 }

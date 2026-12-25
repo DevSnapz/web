@@ -5,17 +5,43 @@ import { captureMessage, logger, wrapReactRouterRouting } from '@sentry/react';
 import Nav from './components/Nav';
 import Footer from './components/Footer';
 import AuthModal from './components/AuthModal';
-import UsernameOnboardingDrawer from './components/UsernameOnboardingDrawer';
 
-// Load routes on demand to keep the directory and landing page bundles small.
+import Hero from './components/Hero';
+import ExplorePage from './pages/ExplorePage';
+
+function PagePlaceholder() {
+  return (
+    <div role="status" className="mx-auto min-h-screen max-w-6xl px-5 pt-36">
+      <span className="sr-only">Loading page…</span>
+      <div aria-hidden="true" className="space-y-6 motion-safe:animate-pulse">
+        <div className="h-12 w-2/3 rounded-xl bg-black/10" />
+        <div className="h-5 w-1/2 rounded-lg bg-black/10" />
+        <div className="h-64 rounded-3xl bg-black/5" />
+      </div>
+    </div>
+  );
+}
+
+// Start the matched import immediately, but keep data-dependent pages from
+// rendering missing-project or signed-out states during the initial refresh.
+function dataPage<P extends object>(load: () => Promise<{ default: React.ComponentType<P> }>) {
+  return lazy(async () => {
+    const { default: Page } = await load();
+    function ReadyPage({ loading, ...props }: P & { loading: boolean }) {
+      return loading ? <PagePlaceholder /> : <Page {...props as P} />;
+    }
+    return { default: ReadyPage };
+  });
+}
+
+const UsernameOnboardingDrawer = lazy(() => import('./components/UsernameOnboardingDrawer'));
 const HomePage = lazy(() => import('./pages/HomePage'));
-const ExplorePage = lazy(() => import('./pages/ExplorePage'));
-const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage'));
-const DashboardPage = lazy(() => import('./pages/DashboardPage'));
-const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const ProjectDetailPage = dataPage(() => import('./pages/ProjectDetailPage'));
+const DashboardPage = dataPage(() => import('./pages/DashboardPage'));
+const ProfilePage = dataPage(() => import('./pages/ProfilePage'));
 const FlowsPage = lazy(() => import('./pages/FlowsPage'));
 const LegalPage = lazy(() => import('./pages/LegalPage'));
-const PublicProfilePage = lazy(() => import('./pages/PublicProfilePage'));
+const PublicProfilePage = dataPage(() => import('./pages/PublicProfilePage'));
 const MonitorRoutes = import.meta.env.VITE_SENTRY_DSN ? wrapReactRouterRouting(Routes) : Routes;
 
 // Data, DB & Types
@@ -582,23 +608,30 @@ export default function App() {
       {actionError && <div role="alert" className="fixed bottom-5 left-5 right-5 z-50 mx-auto flex max-w-xl items-center justify-between gap-4 rounded-2xl border border-[#ff4d00] bg-white p-4 text-sm shadow-lg"><span>{actionError}</span><button onClick={() => setActionError('')} aria-label="Dismiss notification">×</button></div>}
       {!isSupabaseConfigured && <div className="fixed bottom-3 right-3 z-30 rounded-full bg-black px-3 py-1 text-xs text-white">Local demo · browser storage</div>}
       <div className="flex-grow">
-        <Suspense fallback={<main role="status" className="min-h-screen px-5 pt-36 text-center">Loading page…</main>}>
-        {loading ? <main className="min-h-screen px-5 pt-36 text-center" role="status">Loading Patch Club…</main> : <MonitorRoutes>
+        <Suspense fallback={<PagePlaceholder />}>
+        <MonitorRoutes>
           <Route
             path="/"
             element={
-              <HomePage
-                projects={projects}
-                applications={applications}
-                onOpenCreateWizard={openCreateWizard}
-                onOpenAuth={() => setAuthModalReason('')}
-              />
+              <main className="overflow-hidden">
+                <Hero onOpenCreateWizard={openCreateWizard} />
+                <Suspense fallback={<PagePlaceholder />}>
+                  <HomePage
+                    loading={loading}
+                    projects={projects}
+                    applications={applications}
+                    onOpenCreateWizard={openCreateWizard}
+                    onOpenAuth={() => setAuthModalReason('')}
+                  />
+                </Suspense>
+              </main>
             }
           />
           <Route
             path="/explore"
             element={
               <ExplorePage
+                loading={loading}
                 projects={projects}
                 onOpenCreateWizard={openCreateWizard}
                 onToggleStar={(id) => void runAction(() => handleToggleStar(id))}
@@ -608,7 +641,7 @@ export default function App() {
           <Route
             path="/projects/:id"
             element={
-              <ProjectDetailPage
+              <ProjectDetailPage loading={loading}
                 projects={projects}
                 currentUser={currentProfile}
                 onOpenAuth={(reason) => setAuthModalReason(reason)}
@@ -626,7 +659,7 @@ export default function App() {
           <Route
             path="/dashboard"
             element={
-              <DashboardPage
+              <DashboardPage loading={loading}
                 projects={projects}
                 applications={applications}
                 currentUser={currentProfile}
@@ -647,7 +680,7 @@ export default function App() {
           <Route
             path="/profile"
             element={
-              <ProfilePage
+              <ProfilePage loading={loading}
                 projects={projects}
                 applications={applications}
                 currentUser={currentProfile}
@@ -676,11 +709,11 @@ export default function App() {
               />
             }
           />
-          <Route path="/builders/:handle" element={<PublicProfilePage projects={projects} currentUser={currentProfile} />} />
+          <Route path="/builders/:handle" element={<PublicProfilePage loading={loading} projects={projects} currentUser={currentProfile} />} />
           <Route path="/terms" element={<LegalPage doc="terms" />} />
           <Route path="/privacy" element={<LegalPage doc="privacy" />} />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </MonitorRoutes>}
+        </MonitorRoutes>
         </Suspense>
       </div>
 
@@ -692,15 +725,19 @@ export default function App() {
         onClose={() => setAuthModalReason(null)}
       />
 
-      <UsernameOnboardingDrawer
-        isOpen={showUsernameOnboarding}
-        profile={currentProfile}
-        onSave={async (updated) => {
-          await handleSaveProfile(updated);
-          setShowUsernameOnboarding(false);
-        }}
-        onSkip={handleSkipUsernameOnboarding}
-      />
+      {showUsernameOnboarding && (
+        <Suspense fallback={null}>
+          <UsernameOnboardingDrawer
+            isOpen
+            profile={currentProfile}
+            onSave={async (updated) => {
+              await handleSaveProfile(updated);
+              setShowUsernameOnboarding(false);
+            }}
+            onSkip={handleSkipUsernameOnboarding}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

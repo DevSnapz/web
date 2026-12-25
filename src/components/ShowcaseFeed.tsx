@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import FlowExplainer from './FlowExplainer';
 import { Project } from '../types';
 
+const FlowExplainer = React.lazy(() => import('./FlowExplainer'));
+
 interface ShowcaseFeedProps {
+  loading: boolean;
   projects: Project[];
   onSelectProject: (project: Project) => void;
   onOpenCreateWizard: () => void;
@@ -15,6 +17,7 @@ type FilterOption = 'All' | 'Web' | 'AI / ML' | 'Open Gaps' | 'Mentorship' | 'Is
 const FILTERS: FilterOption[] = ['All', 'Web', 'AI / ML', 'Open Gaps', 'Mentorship', 'Issues', 'Sponsors'];
 
 export default function ShowcaseFeed({
+  loading,
   projects,
   onOpenCreateWizard,
   onToggleStar,
@@ -169,20 +172,26 @@ export default function ShowcaseFeed({
       {/* Cards Section */}
       <section className="border-t border-black/10 bg-white/20 px-5 py-12 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-6xl">
-          <FlowExplainer
-            flowId="discovery-search-filtering"
-            label="Discovery flow"
-            className="mb-8"
-          />
+          <React.Suspense fallback={<div className="mb-8 h-16" />}>
+            <FlowExplainer
+              flowId="discovery-search-filtering"
+              label="Discovery flow"
+              className="mb-8"
+            />
+          </React.Suspense>
 
           <div className="mb-8 flex items-center justify-between text-xs font-mono uppercase tracking-[0.14em] text-black/45">
             <span>
-              {filteredProjects.length} showcase{filteredProjects.length === 1 ? '' : 's'} live
+              {loading ? 'Loading showcases…' : `${filteredProjects.length} showcase${filteredProjects.length === 1 ? '' : 's'} live`}
             </span>
             <span>Filter: {selectedFilter}</span>
           </div>
 
-          {filteredProjects.length === 0 ? (
+          {loading ? (
+            <div aria-hidden="true" className="grid gap-4 motion-safe:animate-pulse md:grid-cols-2 xl:grid-cols-3">
+              {[1, 2, 3].map(id => <div key={id} className="h-64 rounded-3xl bg-black/5" />)}
+            </div>
+          ) : filteredProjects.length === 0 ? (
             <div className="rounded-[1.75rem] border border-black/10 bg-white/40 p-14 text-center">
               <p className="text-lg font-semibold text-black">
                 No showcases match &ldquo;{searchQuery}&rdquo; yet.
