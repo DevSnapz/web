@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { BuilderProfile } from '../types';
-
 import { PatchClubLogo } from './Octicons';
 
 interface NavProps {
@@ -21,36 +20,11 @@ export function PatchClubBrand({
   dark?: boolean;
   alwaysShowWordmark?: boolean;
 }) {
-  if (alwaysShowWordmark) {
-    return (
-      <span className="inline-flex items-center gap-2">
-        <PatchClubLogo className={dark ? 'h-7 w-[34px] text-white' : 'h-7 w-[34px] text-black'} />
-        <span
-          className={`font-display text-[19px] font-bold tracking-[-0.04em] ${
-            dark ? 'text-white' : 'text-black'
-          }`}
-        >
-          Patch Club
-        </span>
-      </span>
-    );
-  }
-
   return (
-    <span className="relative inline-flex h-8 items-center">
-      {/* Default state: Patch Club symbol */}
-      <span className="brand-sig-wrap inline-flex items-center">
-        <PatchClubLogo className={dark ? 'h-7 w-[34px] text-white' : 'h-7 w-[34px] text-black'} />
-      </span>
-
-      {/* Hover / focus state: glides smoothly into Patch Club wordmark */}
-      <span
-        className={`brand-wordmark font-display absolute inset-y-0 left-0 inline-flex items-center gap-1 whitespace-nowrap text-[19px] font-bold tracking-[-0.04em] ${
-          dark ? 'text-white' : 'text-black'
-        }`}
-      >
-        <span>Patch Club</span>
-        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#ff4d00]" />
+    <span className={`inline-flex items-center gap-2 ${dark ? 'text-white' : 'text-black'}`}>
+      <PatchClubLogo className="h-7 w-[34px] shrink-0" />
+      <span className={`font-display whitespace-nowrap text-[19px] font-bold tracking-[-0.04em] ${alwaysShowWordmark ? '' : 'brand-wordmark'}`}>
+        Patch Club
       </span>
     </span>
   );
@@ -186,7 +160,7 @@ export default function Nav({
             <Link
               to="/"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="group relative inline-flex w-[104px] items-center"
+              className="header-brand inline-flex h-10 items-center rounded-md"
               aria-label="Patch Club home"
             >
               <PatchClubBrand />
