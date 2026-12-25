@@ -6,12 +6,11 @@ interface IconProps {
 }
 
 export const PatchClubLogo: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
-  <svg viewBox="0 0 32 32" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="32" height="32" rx="8" fill="#161b22" stroke="#3d444d" strokeWidth="1.5" />
-    <path d="M10 11L6 16L10 21" stroke="#79c0ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M22 11L26 16L22 21" stroke="#79c0ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M17.5 7L13 16H18L14.5 25" stroke="#ff7b72" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
+  <span
+    aria-hidden="true"
+    className={`inline-block shrink-0 bg-current ${className}`}
+    style={{ mask: 'url(/logo.svg) center / contain no-repeat' }}
+  />
 );
 
 export const OctocatIcon: React.FC<IconProps> = ({ className = 'w-4 h-4 fill-current' }) => (

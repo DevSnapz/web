@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { BuilderProfile } from '../types';
 
+import { PatchClubLogo } from './Octicons';
+
 interface NavProps {
   onOpenCreateWizard: () => void;
   pendingNotifications: number;
@@ -11,40 +13,6 @@ interface NavProps {
 
 export const PATCH_CLUB_REPO_URL = 'https://github.com/PatchClubdot/web';
 export const PATCH_CLUB_DISCORD_URL = 'https://discord.gg/HKtj4rxZEF';
-
-function PatchClubSignatureSvg({
-  dark = false,
-  animated = false,
-}: {
-  dark?: boolean;
-  animated?: boolean;
-}) {
-  return (
-    <svg
-      viewBox="0 0 44 36"
-      className="h-7 w-[34px] shrink-0 overflow-visible"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        pathLength={animated ? 1 : undefined}
-        className={animated ? 'brand-sig-path' : undefined}
-        d="M19.5 7.5 C16.0 13.0, 11.5 20.5, 8.8 25.8 C7.6 28.0, 9.4 28.8, 11.8 26.4 C15.4 22.6, 19.2 17.6, 22.2 14.8 C24.0 13.0, 24.6 14.8, 22.6 18.4 C20.4 22.2, 18.6 25.4, 19.2 27.0 C19.8 28.5, 22.2 27.2, 24.4 24.2 C26.6 21.2, 28.6 19.2, 30.2 19.8 C31.8 20.4, 30.2 24.8, 32.0 26.6 C33.2 27.8, 35.0 27.0, 36.2 25.5"
-        stroke={dark ? '#EEE9E3' : '#050505'}
-        strokeWidth="4.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle
-        cx="35.8"
-        cy="11.2"
-        r="3.4"
-        fill="#ff4d00"
-        className={animated ? 'brand-sig-dot' : undefined}
-      />
-    </svg>
-  );
-}
 
 export function PatchClubBrand({
   dark = false,
@@ -56,7 +24,7 @@ export function PatchClubBrand({
   if (alwaysShowWordmark) {
     return (
       <span className="inline-flex items-center gap-2">
-        <PatchClubSignatureSvg dark={dark} />
+        <PatchClubLogo className={dark ? 'h-7 w-[34px] text-white' : 'h-7 w-[34px] text-black'} />
         <span
           className={`font-display text-[19px] font-bold tracking-[-0.04em] ${
             dark ? 'text-white' : 'text-black'
@@ -70,9 +38,9 @@ export function PatchClubBrand({
 
   return (
     <span className="relative inline-flex h-8 items-center">
-      {/* Default state: only the unboxed marker signature + orange snap dot */}
+      {/* Default state: Patch Club symbol */}
       <span className="brand-sig-wrap inline-flex items-center">
-        <PatchClubSignatureSvg dark={dark} animated />
+        <PatchClubLogo className={dark ? 'h-7 w-[34px] text-white' : 'h-7 w-[34px] text-black'} />
       </span>
 
       {/* Hover / focus state: glides smoothly into Patch Club wordmark */}
