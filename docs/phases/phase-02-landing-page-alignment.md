@@ -3,17 +3,17 @@
 - **Phase ID:** Phase 2
 - **Status:** Completed
 - **Date Completed:** October 19, 2026
-- **Repository:** `devsnapz/web`
-- **Project Name:** DevSnapz — Student Innovation Hub
+- **Repository:** `PatchClubdot/web`
+- **Project Name:** Patch Club — Student Innovation Hub
 - **Architecture Model:** Open-Source Unified Web Application
 
 ---
 
 ## 1. Executive Summary
 
-Phase 2 aligned the public-facing landing page of DevSnapz to communicate the core mission outlined in Problem Statement ID 26202 (*Student Innovation Hub*). 
+Phase 2 aligned the public-facing landing page of Patch Club to communicate the core mission outlined in Problem Statement ID 26202 (*Student Innovation Hub*).
 
-The legacy copy originally reflected an agency or private developer collective (*"What we build: AI Applications, Full-Stack Web, System Design, DevTools"*). This was refactored across all four landing sections to clearly articulate DevSnapz's four core student pillars: **Project Showcase**, **AI Skill-Gap Analysis**, **Peer Matchmaking**, and **Explainable Guidance**.
+The legacy copy originally reflected an agency or private developer collective (*"What we build: AI Applications, Full-Stack Web, System Design, DevTools"*). This was refactored across all four landing sections to clearly articulate Patch Club's four core student pillars: **Project Showcase**, **AI Skill-Gap Analysis**, **Peer Matchmaking**, and **Explainable Guidance**.
 
 Throughout this phase, 100% of existing CSS classes, layout containers, animations, theme variables, and component logic were preserved with zero layout shifts or regressions.
 
@@ -33,7 +33,7 @@ Throughout this phase, 100% of existing CSS classes, layout containers, animatio
 - Transitioned from an individual personal portfolio card to an active student project archetype: **Campus EcoSync**.
 - Demonstrates the platform's core workflow in action:
   - Badge: *Active Showcase · Matching Enabled*
-  - Context: Campus waste stream logistics project knowing React but seeking database & UI/UX support (matching the exact running example in `DevSnapz.pdf` Slide 3).
+  - Context: Campus waste stream logistics project knowing React but seeking database & UI/UX support (matching the exact running example in slide 3 of the original proposal).
   - Status metadata: *Seeking Collaborators*, *Focus: Campus Automation*, *Skill Gaps: PostgreSQL · UI/UX*, *Team Stack: React · Tailwind · Node.js*.
 
 ### 2.3 Innovation Stack Updates (`src/components/Stack.tsx`)

@@ -1,6 +1,6 @@
-# Contributing to DevSnapz
+# Contributing to Patch Club
 
-Welcome to **DevSnapz — Student Innovation Hub**! We are thrilled that you want to contribute. DevSnapz is an open-source platform created to help student developers showcase projects, find co-builders, and bridge technical skill gaps.
+Welcome to **Patch Club — Student Innovation Hub**! We are thrilled that you want to contribute. Patch Club is an open-source platform created to help student developers showcase projects, find co-builders, and bridge technical skill gaps.
 
 Whether you are fixing a typo, adding a new feature, improving documentation, or designing components, all contributions are warmly welcomed!
 
@@ -24,7 +24,7 @@ Ensure you have the following installed locally:
 - [Git](https://git-scm.com/)
 
 ### 2. Fork and Clone
-1. Fork the repository on GitHub: [devsnapz/web](https://github.com/DevSnapz/web).
+1. Fork the repository on GitHub: [PatchClubdot/web](https://github.com/PatchClubdot/web).
 2. Clone your fork locally:
    ```bash
    git clone https://github.com/<YOUR_GITHUB_USERNAME>/web.git
@@ -32,7 +32,7 @@ Ensure you have the following installed locally:
    ```
 3. Set the upstream remote:
    ```bash
-   git remote add upstream https://github.com/DevSnapz/web.git
+   git remote add upstream https://github.com/PatchClubdot/web.git
    ```
 
 ### 3. Install Dependencies & Run
@@ -80,7 +80,7 @@ We follow conventional commit format:
    ```bash
    git push origin feat/your-feature-name
    ```
-3. Open a Pull Request against `devsnapz/web` on GitHub:
+3. Open a Pull Request against `PatchClubdot/web` on GitHub:
    - Provide a clear title and description of your changes.
    - Reference any related issues (e.g., `Closes #12`).
    - Include screenshots or screen recordings for UI changes.
@@ -91,7 +91,7 @@ We follow conventional commit format:
 
 Have questions or need guidance?
 - **Discord:** [Join our Discord](https://discord.gg/HKtj4rxZEF)
-- **GitHub Discussions:** [Open an Idea / Discussion](https://github.com/DevSnapz/web/discussions)
+- **GitHub Discussions:** [Open an Idea / Discussion](https://github.com/PatchClubdot/web/discussions)
 - **Email:** devsnapz@gmail.com
 
-Thank you for building DevSnapz with us!
+Thank you for building Patch Club with us!

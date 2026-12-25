@@ -1,4 +1,4 @@
-# DevSnapz — Project Collaboration Platform
+# Patch Club — Project Collaboration Platform
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Build: Vite](https://img.shields.io/badge/Built%20with-Vite-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -9,11 +9,11 @@
 
 ---
 
-## About DevSnapz
+## About Patch Club
 
-DevSnapz is a platform for people building technical projects. It brings project discovery, collaboration, and learning resources together in one place, helping project owners find contributors and helping developers find projects that match their interests and skills.
+Patch Club is a platform for people building technical projects. It brings project discovery, collaboration, and learning resources together in one place, helping project owners find contributors and helping developers find projects that match their interests and skills.
 
-Projects often rely on scattered posts, chat groups, and forums to find help. DevSnapz provides a shared space to showcase work, describe what support is needed, and make it easier for people to connect around meaningful projects.
+Projects often rely on scattered posts, chat groups, and forums to find help. Patch Club provides a shared space to showcase work, describe what support is needed, and make it easier for people to connect around meaningful projects.
 
 ---
 
@@ -77,7 +77,7 @@ web/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/DevSnapz/web.git
+git clone https://github.com/PatchClubdot/web.git
 cd web
 ```
 

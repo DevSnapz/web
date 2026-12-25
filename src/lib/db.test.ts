@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseExternalGitUsername, sanitizeUsername, validateUsername } from './db';
 
 describe('builder usernames', () => {
-  it('normalizes and bounds editable DevSnapz usernames', () => {
+  it('normalizes and bounds editable Patch Club usernames', () => {
     expect(sanitizeUsername(' @Example.User-99!')).toBe('exampleuser-99');
     expect(sanitizeUsername('a'.repeat(40))).toHaveLength(24);
     expect(validateUsername('admin')).toBeTruthy();

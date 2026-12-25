@@ -71,7 +71,7 @@ const visualSteps = [
     label: 'team blueprint',
     hint: 'hover to approve role',
     description:
-      'Instead of losing collaborator pitches in group chats, DevSnapz turns each role application into a structured review request that updates project coverage when merged.',
+      'Instead of losing collaborator pitches in group chats, Patch Club turns each role application into a structured review request that updates project coverage when merged.',
     render: () => (
       <div className="relative mx-auto flex h-48 w-[340px] items-center justify-center sm:w-[360px]">
         <svg

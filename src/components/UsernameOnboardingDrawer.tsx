@@ -117,7 +117,7 @@ export default function UsernameOnboardingDrawer({
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label="Claim your DevSnapz username"
+        aria-label="Claim your Patch Club username"
         className={`absolute inset-y-0 right-0 flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l border-black/15 bg-[#EEE9E3] p-6 shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:p-8 ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
@@ -168,7 +168,7 @@ export default function UsernameOnboardingDrawer({
               </div>
 
               <p className="mt-4 text-sm leading-relaxed text-black/70">
-                Choose a unique DevSnapz handle shown across showcases, pull requests, and teammate
+                Choose a unique Patch Club handle shown across showcases, pull requests, and teammate
                 invitations. You can change it anytime from your profile.
               </p>
 

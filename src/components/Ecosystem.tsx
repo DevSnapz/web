@@ -27,7 +27,7 @@ export default function Ecosystem() {
             </Link>
             <a
               className="font-mono text-xs border border-ink3 text-ink1 hover:text-ink0 px-4 py-2.5 rounded-lg transition-colors flex items-center gap-1.5"
-              href="https://github.com/DevSnapz"
+              href="https://github.com/PatchClubdot"
               target="_blank"
               rel="noopener noreferrer"
             >

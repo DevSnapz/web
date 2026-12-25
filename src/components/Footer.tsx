@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { DEVSNAPZ_DISCORD_URL, DEVSNAPZ_REPO_URL, DevSnapzBrand, GitHubMark } from './Nav';
+import { PATCH_CLUB_DISCORD_URL, PATCH_CLUB_REPO_URL, PatchClubBrand, GitHubMark } from './Nav';
 
 export function DiscordMark() {
   return (
@@ -41,7 +41,7 @@ export function SiteFooter({ note }: { note?: React.ReactNode }) {
     <footer className="border-t border-black/15 px-5 py-8 sm:px-8 lg:px-12">
       <div className="mx-auto flex max-w-6xl flex-col flex-wrap items-start justify-between gap-4 text-xs font-medium text-black/55 sm:flex-row sm:items-center">
         <div className="flex flex-wrap items-center gap-3">
-          <span>© {new Date().getFullYear()} DevSnapz</span>
+          <span>© {new Date().getFullYear()} Patch Club</span>
           <DevStatusBadge />
         </div>
         <span>{note ?? 'Project collaboration, skill-gap matching, and peer mentorship in one place.'}</span>
@@ -56,7 +56,7 @@ export function SiteFooter({ note }: { note?: React.ReactNode }) {
             Flow blueprints
           </Link>
           <a
-            href={DEVSNAPZ_REPO_URL}
+            href={PATCH_CLUB_REPO_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 text-black/55 transition hover:text-black"
@@ -65,10 +65,10 @@ export function SiteFooter({ note }: { note?: React.ReactNode }) {
             Contribute on GitHub
           </a>
           <a
-            href={DEVSNAPZ_DISCORD_URL}
+            href={PATCH_CLUB_DISCORD_URL}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="DevSnapz on Discord"
+            aria-label="Patch Club on Discord"
             className="text-black/55 transition hover:text-black"
           >
             <DiscordMark />
@@ -85,8 +85,8 @@ export function HomeDarkFooter() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 grid gap-10 border-b border-white/10 pb-12 sm:grid-cols-3 md:grid-cols-5">
           <div className="sm:col-span-3 md:col-span-2">
-            <Link to="/" className="group inline-flex items-center" aria-label="DevSnapz home">
-              <DevSnapzBrand dark alwaysShowWordmark />
+            <Link to="/" className="group inline-flex items-center" aria-label="Patch Club home">
+              <PatchClubBrand dark alwaysShowWordmark />
             </Link>
             <p className="mt-4 max-w-xs text-xs leading-relaxed">
               A project collaboration hub built for student engineers. Showcase software builds, surface missing competencies, and connect with co-builders clearly.
@@ -95,7 +95,7 @@ export function HomeDarkFooter() {
               href="mailto:devsnapz@gmail.com"
               className="mt-5 inline-block text-xs font-semibold text-white/75 underline decoration-white/25 underline-offset-4 hover:text-white hover:decoration-white"
             >
-              devsnapz@gmail.com
+              Email Patch Club
             </a>
           </div>
           <div>
@@ -179,7 +179,7 @@ export function HomeDarkFooter() {
               </li>
               <li>
                 <a
-                  href="https://github.com/DevSnapz/web/blob/main/LICENSE"
+                  href="https://github.com/PatchClubdot/web/blob/main/LICENSE"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="transition hover:text-white"
@@ -192,12 +192,12 @@ export function HomeDarkFooter() {
         </div>
         <div className="flex flex-col justify-between gap-4 font-mono text-[11px] md:flex-row md:items-center">
           <div className="flex flex-wrap items-center gap-3">
-            <span>© {new Date().getFullYear()} DevSnapz. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} Patch Club. All rights reserved.</span>
             <DevStatusBadge dark />
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <a
-              href={DEVSNAPZ_REPO_URL}
+              href={PATCH_CLUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 transition hover:text-white"
@@ -206,7 +206,7 @@ export function HomeDarkFooter() {
               Contribute on GitHub
             </a>
             <a
-              href={DEVSNAPZ_DISCORD_URL}
+              href={PATCH_CLUB_DISCORD_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 transition hover:text-white"

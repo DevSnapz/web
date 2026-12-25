@@ -22,7 +22,7 @@ const LEGAL_DOCS: Record<'terms' | 'privacy', LegalDocumentConfig> = {
     eyebrow: 'Legal · Terms of Service',
     title: 'Terms of Service',
     subtitle:
-      'Rules and expectations for publishing showcases, claiming @usernames, and collaborating with fellow builders on DevSnapz.',
+      'Rules and expectations for publishing showcases, claiming @usernames, and collaborating with fellow builders on Patch Club.',
     effectiveDate: 'December 2026',
     siblingRoute: '/privacy',
     siblingLabel: 'Read Privacy Policy →',
@@ -31,7 +31,7 @@ const LEGAL_DOCS: Record<'terms' | 'privacy', LegalDocumentConfig> = {
         number: '01',
         heading: 'Platform scope & eligibility',
         body: [
-          'DevSnapz is a collaborative project directory designed for students, independent builders, and open-source contributors to showcase software builds, surface open skill gaps, and coordinate starter tasks.',
+          'Patch Club is a collaborative project directory designed for students, independent builders, and open-source contributors to showcase software builds, surface open skill gaps, and coordinate starter tasks.',
           'You must be legally permitted to create an account under GitHub, GitLab, or Bitbucket terms and maintain accurate ownership of the external repositories you submit.',
         ],
       },
@@ -48,7 +48,7 @@ const LEGAL_DOCS: Record<'terms' | 'privacy', LegalDocumentConfig> = {
         heading: 'Showcases, repositories & content ownership',
         body: [
           'You retain full copyright and licensing ownership of all source code, demos, architectures, and documentation linked from your showcases.',
-          'By publishing a showcase on DevSnapz, you grant us a non-exclusive license to display your project metadata, stack tags, open roles, and @handle attribution across DevSnapz discovery feeds.',
+          'By publishing a showcase on Patch Club, you grant us a non-exclusive license to display your project metadata, stack tags, open roles, and @handle attribution across Patch Club discovery feeds.',
         ],
       },
       {
@@ -63,7 +63,7 @@ const LEGAL_DOCS: Record<'terms' | 'privacy', LegalDocumentConfig> = {
         number: '05',
         heading: 'Service status & warranties',
         body: [
-          'DevSnapz is currently labeled In Development and provided "as is" and "as available" without warranties of uptime, fitness for a particular purpose, or uninterrupted third-party provider availability.',
+          'Patch Club is currently labeled In Development and provided "as is" and "as available" without warranties of uptime, fitness for a particular purpose, or uninterrupted third-party provider availability.',
           'Open-source source code for the web client is licensed under the MIT License; sponsorship pledges and team collaborations are coordinated directly between participating builders.',
         ],
       },
@@ -71,7 +71,7 @@ const LEGAL_DOCS: Record<'terms' | 'privacy', LegalDocumentConfig> = {
         number: '06',
         heading: 'Contact & updates',
         body: [
-          'We may revise these Terms as DevSnapz evolves. Continued use after an update indicates acceptance of the revised Terms.',
+          'We may revise these Terms as Patch Club evolves. Continued use after an update indicates acceptance of the revised Terms.',
           'For takedown requests, abuse reports, or questions about these Terms, contact devsnapz@gmail.com.',
         ],
       },
@@ -81,7 +81,7 @@ const LEGAL_DOCS: Record<'terms' | 'privacy', LegalDocumentConfig> = {
     eyebrow: 'Legal · Privacy Policy',
     title: 'Privacy Policy',
     subtitle:
-      'What data DevSnapz reads from your Git OAuth login, how contribution graphs work, and how you control visibility.',
+      'What data Patch Club reads from your Git OAuth login, how contribution graphs work, and how you control visibility.',
     effectiveDate: 'December 2026',
     siblingRoute: '/terms',
     siblingLabel: 'Read Terms of Service →',
@@ -90,8 +90,8 @@ const LEGAL_DOCS: Record<'terms' | 'privacy', LegalDocumentConfig> = {
         number: '01',
         heading: 'Information collected via Git OAuth',
         body: [
-          'When you sign in with GitHub, GitLab, or Bitbucket through Supabase Auth (PKCE OAuth), DevSnapz receives basic identity metadata permitted by your login scope: provider user ID, display name, avatar URL, public handle, and email address.',
-          'DevSnapz does not ask for write permissions to your source repositories, private commits, or OAuth secret tokens in the browser.',
+          'When you sign in with GitHub, GitLab, or Bitbucket through Supabase Auth (PKCE OAuth), Patch Club receives basic identity metadata permitted by your login scope: provider user ID, display name, avatar URL, public handle, and email address.',
+          'Patch Club does not ask for write permissions to your source repositories, private commits, or OAuth secret tokens in the browser.',
         ],
       },
       {
@@ -106,7 +106,7 @@ const LEGAL_DOCS: Record<'terms' | 'privacy', LegalDocumentConfig> = {
         number: '03',
         heading: 'GitHub & GitLab contribution graphs',
         body: [
-          'If you sign in with GitHub or GitLab (or explicitly connect a GitHub or GitLab username on your Profile page), DevSnapz fetches public annual contribution counts from GitHub/GitLab endpoints—via our Vercel /api/gitlab-calendar read-only proxy or public REST APIs—solely to render your activity grid.',
+          'If you sign in with GitHub or GitLab (or explicitly connect a GitHub or GitLab username on your Profile page), Patch Club fetches public annual contribution counts from GitHub/GitLab endpoints—via our Vercel /api/gitlab-calendar read-only proxy or public REST APIs—solely to render your activity grid.',
           'You control visibility at any time using the "Don\'t show GitHub" and "Don\'t show GitLab" buttons right on your Builder Profile.',
         ],
       },
@@ -195,7 +195,7 @@ export default function LegalPage({ doc }: { doc: 'terms' | 'privacy' }) {
         <div className="mt-10 flex flex-col justify-between gap-4 rounded-[1.75rem] border border-black/15 bg-black p-6 text-[#EEE9E3] sm:flex-row sm:items-center sm:px-8">
           <div>
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#ff4d00]">
-              Contact DevSnapz
+              Contact Patch Club
             </p>
             <p className="mt-1 text-sm text-white/80">
               Questions or deletion requests? Email{' '}
@@ -203,7 +203,7 @@ export default function LegalPage({ doc }: { doc: 'terms' | 'privacy' }) {
                 href="mailto:devsnapz@gmail.com"
                 className="font-semibold text-[#d9ff63] underline underline-offset-4 hover:text-white"
               >
-                devsnapz@gmail.com
+                Email Patch Club
               </a>
               .
             </p>

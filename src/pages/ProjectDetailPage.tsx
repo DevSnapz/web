@@ -33,7 +33,7 @@ interface ProjectDetailPageProps {
   onClaimIssue: (projectId: string, issueId: string) => Promise<void> | void;
 }
 
-type DevSnapzTab = 'overview' | 'tasks' | 'discussions' | 'milestones';
+type PatchClubTab = 'overview' | 'tasks' | 'discussions' | 'milestones';
 
 export default function ProjectDetailPage({
   projects,
@@ -60,7 +60,7 @@ export default function ProjectDetailPage({
     finally { setWorking(false); }
   };
 
-  const [activeTab, setActiveTab] = useState<DevSnapzTab>('overview');
+  const [activeTab, setActiveTab] = useState<PatchClubTab>('overview');
   const [selectedMatrixItem, setSelectedMatrixItem] = useState<string | null>(null);
 
   // Application form state
@@ -422,7 +422,7 @@ export default function ProjectDetailPage({
                 ['tasks', `Starter Tasks (${project.contributeIssues?.length || 0})`],
                 ['discussions', `Guidance Q&A (${project.guidanceTopics?.length || 0})`],
                 ['milestones', 'Milestones & Funding'],
-              ] as [DevSnapzTab, string][]
+              ] as [PatchClubTab, string][]
             ).map(([tabKey, label]) => (
               <button
                 key={tabKey}
@@ -955,7 +955,7 @@ export default function ProjectDetailPage({
                   Pledge support for {project.title}
                 </h3>
 
-                <p className="text-sm text-black/60">Record an intention to support this project. DevSnapz does not collect or transfer funds.</p>
+                <p className="text-sm text-black/60">Record an intention to support this project. Patch Club does not collect or transfer funds.</p>
                 {sponsorSuccess ? (
                   <div className="rounded-2xl bg-[#d9ff63] p-4 text-sm font-semibold text-black">
                     Thank you! Your pledge has been recorded.

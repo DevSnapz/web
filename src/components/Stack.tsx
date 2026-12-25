@@ -15,7 +15,7 @@ export default function Stack() {
       <div className="grid md:grid-cols-3 gap-8">
         <div className="anim">
           <h2 className="font-outfit font-extrabold text-[clamp(1.8rem,3vw,2.6rem)] mb-4 leading-tight text-ink0">Technologies<br/>students ship.</h2>
-          <p className="text-ink1 text-sm leading-relaxed">From hackathon prototypes to production platforms. DevSnapz supports projects built with the modern student developer stack.</p>
+          <p className="text-ink1 text-sm leading-relaxed">From hackathon prototypes to production platforms. Patch Club supports projects built with the modern student developer stack.</p>
         </div>
 
         <div className="md:col-span-2 flex flex-col gap-3">

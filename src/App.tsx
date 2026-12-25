@@ -127,9 +127,9 @@ export default function App() {
         if (user) setAuthModalReason(null);
       } catch (error) {
         if (sequence === refreshSequence.current) {
-          captureMessage('Unable to load DevSnapz data', { level: 'error', tags: { operation: 'supabase_refresh' } });
-          logger.error('Unable to load DevSnapz data', { operation: 'supabase_refresh' });
-          setActionError(error && typeof error === 'object' && 'message' in error ? String(error.message) : 'Unable to load DevSnapz data. Refresh to retry.');
+          captureMessage('Unable to load Patch Club data', { level: 'error', tags: { operation: 'supabase_refresh' } });
+          logger.error('Unable to load Patch Club data', { operation: 'supabase_refresh' });
+          setActionError(error && typeof error === 'object' && 'message' in error ? String(error.message) : 'Unable to load Patch Club data. Refresh to retry.');
         }
       } finally {
         if (sequence === refreshSequence.current) setLoading(false);
@@ -187,7 +187,7 @@ export default function App() {
     navigate('/profile?publish=1');
     if (isSupabaseConfigured && !authUser) {
       setAuthModalReason(
-        'Sign in with GitHub, GitLab, or Bitbucket to publish a new showcase to DevSnapz.'
+        'Sign in with GitHub, GitLab, or Bitbucket to publish a new showcase to Patch Club.'
       );
       return;
     }
@@ -583,7 +583,7 @@ export default function App() {
       {!isSupabaseConfigured && <div className="fixed bottom-3 right-3 z-30 rounded-full bg-black px-3 py-1 text-xs text-white">Local demo · browser storage</div>}
       <div className="flex-grow">
         <Suspense fallback={<main role="status" className="min-h-screen px-5 pt-36 text-center">Loading page…</main>}>
-        {loading ? <main className="min-h-screen px-5 pt-36 text-center" role="status">Loading DevSnapz…</main> : <MonitorRoutes>
+        {loading ? <main className="min-h-screen px-5 pt-36 text-center" role="status">Loading Patch Club…</main> : <MonitorRoutes>
           <Route
             path="/"
             element={

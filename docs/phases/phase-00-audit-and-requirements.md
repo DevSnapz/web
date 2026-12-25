@@ -3,17 +3,17 @@
 - **Phase ID:** Phase 0
 - **Status:** Completed
 - **Date Completed:** October 19, 2026
-- **Repository:** `devsnapz/web` (formerly `devsnapz/landing`)
-- **Project Name:** DevSnapz — Student Innovation Hub
+- **Repository:** `PatchClubdot/web` (formerly `PatchClubdot/landing`)
+- **Project Name:** Patch Club — Student Innovation Hub
 - **Budget Constraint:** Strictly ₹0 (Free and Open-Source Stack)
 
 ---
 
 ## 1. Executive Summary
 
-DevSnapz is a free and open-source platform designed for student innovators and developers. It replaces fragmented, trial-and-error student collaboration (across WhatsApp, Discord, college noticeboards, and GitHub) with an intelligent, explainable matching ecosystem.
+Patch Club is a free and open-source platform designed for student innovators and developers. It replaces fragmented, trial-and-error student collaboration (across WhatsApp, Discord, college noticeboards, and GitHub) with an intelligent, explainable matching ecosystem.
 
-In Phase 0, we conducted a non-destructive audit of the existing codebase in `devsnapz/landing` (now renamed to `devsnapz/web`), mapped the project requirements against the Smart Automation proposal (Problem Statement ID 26202), performed a ₹0 budget technology evaluation, resolved the core architectural approach, and defined the Minimum Viable Product (MVP).
+In Phase 0, we conducted a non-destructive audit of the existing codebase in `PatchClubdot/landing` (now renamed to `PatchClubdot/web`), mapped the project requirements against the Smart Automation proposal (Problem Statement ID 26202), performed a ₹0 budget technology evaluation, resolved the core architectural approach, and defined the Minimum Viable Product (MVP).
 
 ---
 
@@ -22,13 +22,13 @@ In Phase 0, we conducted a non-destructive audit of the existing codebase in `de
 ### 2.1 File & Directory Inventory
 
 ```
-d:\Programming\DevSnapz\web\
-├── .git/                     # Git repository tracking origin (updated to devsnapz/web)
+web\
+├── .git/                     # Git repository tracking origin (updated to PatchClubdot/web)
 ├── .vscode/                  # Workspace configuration
 ├── dist/                     # Production build artifacts
 ├── node_modules/             # Node runtime dependencies
 ├── public/
-│   └── logo.png              # DevSnapz logo
+│   └── logo.png              # Patch Club logo
 ├── src/
 │   ├── components/           # UI components & early platform views
 │   │   ├── Capabilities.tsx  # Marketing: Core disciplines (AI, Full-stack, Systems, DevTools)
@@ -80,9 +80,9 @@ d:\Programming\DevSnapz\web\
 
 ---
 
-## 3. DevSnapz Vision Analysis (Problem Statement ID 26202)
+## 3. Patch Club Vision Analysis (Problem Statement ID 26202)
 
-According to `DevSnapz.pdf` (*Student Innovation Hub*):
+According to the *Student Innovation Hub* proposal:
 
 1. **The Problem:**
    - Students work across disconnected platforms (job boards, chats, forums).
@@ -113,7 +113,7 @@ Three architectural alternatives were evaluated:
 
 ### Decision
 **Adopt Option B (Single Repository).**  
-The repository has been updated to `https://github.com/DevSnapz/web`. The landing page will live at the root (`/`), while the platform routes will be accessible at `/explore`, `/projects/:id`, `/dashboard`, and `/profile`.
+The repository has been updated to `https://github.com/PatchClubdot/web`. The landing page will live at the root (`/`), while the platform routes will be accessible at `/explore`, `/projects/:id`, `/dashboard`, and `/profile`.
 
 ---
 
@@ -135,7 +135,7 @@ Every technology chosen operates strictly within verified free tiers with zero c
 ## 6. Functional Scope: MVP vs. Post-MVP
 
 ### MVP (Release 1.0)
-- [x] Responsive Landing Page with DevSnapz value proposition.
+- [x] Responsive Landing Page with Patch Club value proposition.
 - [ ] Free GitHub & Email Authentication (Supabase Auth).
 - [ ] Student Profiles (skills, university, bio, GitHub link).
 - [ ] Project Publishing & Open Role Definition.
@@ -157,6 +157,6 @@ Every technology chosen operates strictly within verified free tiers with zero c
 ## 7. Phase 0 Deliverable Sign-Off
 
 - **Audit Completed:** Yes.
-- **Git Remote Synchronized:** Yes (`https://github.com/DevSnapz/web.git`).
+- **Git Remote Synchronized:** Yes (`https://github.com/PatchClubdot/web.git`).
 - **Vision & Roadmap Aligned:** Yes.
 - **Next Phase:** Phase 1 — Architecture and GitHub Organization.

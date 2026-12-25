@@ -49,7 +49,7 @@ const demoPeerCollaborators: PeerCollaborator[] = [
     primarySkills: ['C++', 'ESP32', 'FreeRTOS', 'MQTT', 'TimescaleDB'],
     recommendationReason:
       'Complements your frontend & AI stack with hardware IoT telemetry & embedded systems.',
-    github: 'https://github.com/devsnapz/campus-ecosync',
+    github: 'https://github.com/PatchClubdot/campus-ecosync',
     availability: 'Available for Hardware Collabs',
   },
   {
@@ -62,7 +62,7 @@ const demoPeerCollaborators: PeerCollaborator[] = [
     primarySkills: ['Python', 'PyTorch', 'ONNX', 'FastAPI', 'Computer Vision'],
     recommendationReason:
       'Specializes in computer vision backbones to pair with your web client architectures.',
-    github: 'https://github.com/devsnapz/medvision-ai',
+    github: 'https://github.com/PatchClubdot/medvision-ai',
     availability: 'Seeking Frontend Partners',
   },
   {
@@ -75,7 +75,7 @@ const demoPeerCollaborators: PeerCollaborator[] = [
     primarySkills: ['Rust', 'WebAssembly', 'CRDTs', 'WebRTC'],
     recommendationReason:
       'Shares your interest in WebAssembly and decentralized peer sync protocols.',
-    github: 'https://github.com/devsnapz/peersync',
+    github: 'https://github.com/PatchClubdot/peersync',
     availability: 'Available for Hackathons',
   },
 ];

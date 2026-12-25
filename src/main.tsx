@@ -72,7 +72,7 @@ createRoot(container).render(
     <Sentry.ErrorBoundary fallback={
       <main className="mx-auto max-w-xl p-12 text-center">
         <h1 className="text-2xl font-bold">Something went wrong</h1>
-        <p className="my-4">Reload DevSnapz to try again.</p>
+        <p className="my-4">Reload Patch Club to try again.</p>
         <button className="rounded-full bg-black px-6 py-3 text-white" onClick={() => window.location.reload()}>Reload page</button>
       </main>
     }>

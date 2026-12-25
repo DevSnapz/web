@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" fill="none" role="img" aria-label="DevSnapz Flow 07: Finite State Machine diagram of starter tasks transitioning from open to claimed to merged with RLS concurrency guard">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" fill="none" role="img" aria-label="Patch Club Flow 07: Finite State Machine diagram of starter tasks transitioning from open to claimed to merged with RLS concurrency guard">
   <defs>
     <pattern id="bp-dots" width="24" height="24" patternUnits="userSpaceOnUse">
       <circle cx="12" cy="12" r="0.9" fill="#050505" fill-opacity="0.14"/>

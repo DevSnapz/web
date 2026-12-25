@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" fill="none" role="img" aria-label="DevSnapz Flow 10: Split architecture showing runtime Supabase env check routing between 10-table PostgreSQL RLS cluster and offline localStorage fallback">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" fill="none" role="img" aria-label="Patch Club Flow 10: Split architecture showing runtime Supabase env check routing between 10-table PostgreSQL RLS cluster and offline localStorage fallback">
   <defs>
     <pattern id="bp-dots" width="24" height="24" patternUnits="userSpaceOnUse">
       <circle cx="12" cy="12" r="0.9" fill="#050505" fill-opacity="0.14"/>

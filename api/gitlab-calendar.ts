@@ -21,7 +21,7 @@ export default async function handler(req: Request): Promise<Response> {
       {
         headers: {
           accept: 'application/json',
-          'user-agent': 'DevSnapz-Web/1.0',
+          'user-agent': 'PatchClub-Web/1.0',
         },
       }
     );

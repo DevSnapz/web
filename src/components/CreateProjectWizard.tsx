@@ -277,7 +277,7 @@ export default function CreateProjectWizard({
               </label>
               <input
                 type="url"
-                placeholder="https://demo.devsnapz.org"
+                placeholder="https://demo.example.org"
                 value={liveUrl}
                 onChange={(e) => setLiveUrl(e.target.value)}
                 className="w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm text-black focus:border-[#ff4d00] focus:outline-none"

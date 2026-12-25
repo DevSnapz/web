@@ -5,7 +5,7 @@ interface IconProps {
   size?: number;
 }
 
-export const DevSnapzLogo: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
+export const PatchClubLogo: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
   <svg viewBox="0 0 32 32" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="32" height="32" rx="8" fill="#161b22" stroke="#3d444d" strokeWidth="1.5" />
     <path d="M10 11L6 16L10 21" stroke="#79c0ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />

@@ -14,7 +14,7 @@ export const initialProjects: Project[] = [
     icon: 'repo',
     category: 'Web Development',
     techStack: ['React', 'PostgreSQL'],
-    githubUrl: 'https://github.com/devsnapz/campus-recycling',
+    githubUrl: 'https://github.com/PatchClubdot/campus-recycling',
     liveUrl: 'https://recycling.campus.devsnapz.org',
     fundingGoal: 1000,
     fundingRaised: 300,
@@ -49,7 +49,7 @@ export const initialProjects: Project[] = [
         id: 'issue-rec-1',
         title: 'Add campus dorm building dropdown filter',
         difficulty: 'easy',
-        link: 'https://github.com/devsnapz/campus-recycling/issues/1',
+        link: 'https://github.com/PatchClubdot/campus-recycling/issues/1',
         status: 'open',
       }
     ]
@@ -68,7 +68,7 @@ export const initialProjects: Project[] = [
     icon: 'repo',
     category: 'AI / ML',
     techStack: ['Python', 'Machine Learning', 'FastAPI', 'React'],
-    githubUrl: 'https://github.com/devsnapz/studymate-ai',
+    githubUrl: 'https://github.com/PatchClubdot/studymate-ai',
     liveUrl: 'https://studymate.devsnapz.org',
     fundingGoal: 2500,
     fundingRaised: 750,
@@ -103,7 +103,7 @@ export const initialProjects: Project[] = [
         id: 'issue-sm-1',
         title: 'Add daily focus streak counter widget',
         difficulty: 'easy',
-        link: 'https://github.com/devsnapz/studymate-ai/issues/3',
+        link: 'https://github.com/PatchClubdot/studymate-ai/issues/3',
         status: 'open',
       }
     ]
@@ -122,7 +122,7 @@ export const initialProjects: Project[] = [
     icon: 'repo',
     category: 'Web Development',
     techStack: ['JavaScript', 'Data', 'Node.js', 'PostgreSQL'],
-    githubUrl: 'https://github.com/devsnapz/openfarm',
+    githubUrl: 'https://github.com/PatchClubdot/openfarm',
     liveUrl: 'https://openfarm.devsnapz.org',
     fundingGoal: 1500,
     fundingRaised: 420,
@@ -149,7 +149,7 @@ export const initialProjects: Project[] = [
         id: 'issue-of-1',
         title: 'Add CSV telemetry exporter for researchers',
         difficulty: 'medium',
-        link: 'https://github.com/devsnapz/openfarm/issues/8',
+        link: 'https://github.com/PatchClubdot/openfarm/issues/8',
         status: 'open',
       }
     ]
@@ -206,7 +206,7 @@ export const initialProjects: Project[] = [
     icon: 'repo',
     category: 'Web Development',
     techStack: ['C++', 'ESP32', 'Python', 'MQTT', 'TimescaleDB'],
-    githubUrl: 'https://github.com/devsnapz/campus-ecosync',
+    githubUrl: 'https://github.com/PatchClubdot/campus-ecosync',
     liveUrl: 'https://ecosync.campus.devsnapz.org',
     fundingGoal: 1500,
     fundingRaised: 620,
@@ -244,7 +244,7 @@ export const initialProjects: Project[] = [
     icon: 'repo',
     category: 'AI / ML',
     techStack: ['Python', 'PyTorch', 'ONNX', 'FastAPI', 'React'],
-    githubUrl: 'https://github.com/devsnapz/medvision-ai',
+    githubUrl: 'https://github.com/PatchClubdot/medvision-ai',
     liveUrl: 'https://medvision.devsnapz.org',
     fundingGoal: 3000,
     fundingRaised: 1100,

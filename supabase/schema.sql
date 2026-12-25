@@ -1,5 +1,5 @@
 -- =============================================================================
--- DevSnapz Serverless Database Schema (Supabase / PostgreSQL 17)
+-- Patch Club Serverless Database Schema (Supabase / PostgreSQL 17)
 -- Auth Providers: GitHub, GitLab, Bitbucket (via Supabase Auth OAuth)
 -- =============================================================================
 
@@ -533,7 +533,7 @@ insert into public.projects (
     'mayapatel',
     'Web Development',
     array['React', 'PostgreSQL'],
-    'https://github.com/devsnapz/campus-recycling',
+    'https://github.com/PatchClubdot/campus-recycling',
     'https://recycling.campus.devsnapz.org',
     1000,
     300,
@@ -549,7 +549,7 @@ insert into public.projects (
     'davidmiller-dev',
     'AI / ML',
     array['Python', 'Machine Learning', 'FastAPI', 'React'],
-    'https://github.com/devsnapz/studymate-ai',
+    'https://github.com/PatchClubdot/studymate-ai',
     'https://studymate.devsnapz.org',
     2500,
     750,
@@ -565,7 +565,7 @@ insert into public.projects (
     'sanapatel-agri',
     'Web Development',
     array['JavaScript', 'Data', 'Node.js', 'PostgreSQL'],
-    'https://github.com/devsnapz/openfarm',
+    'https://github.com/PatchClubdot/openfarm',
     'https://openfarm.devsnapz.org',
     1500,
     420,
@@ -597,7 +597,7 @@ insert into public.projects (
     'ananya-sharma',
     'Web Development',
     array['C++', 'ESP32', 'Python', 'MQTT', 'TimescaleDB'],
-    'https://github.com/devsnapz/campus-ecosync',
+    'https://github.com/PatchClubdot/campus-ecosync',
     'https://ecosync.campus.devsnapz.org',
     1500,
     620,
@@ -613,7 +613,7 @@ insert into public.projects (
     'rohan-verma-ml',
     'AI / ML',
     array['Python', 'PyTorch', 'ONNX', 'FastAPI', 'React'],
-    'https://github.com/devsnapz/medvision-ai',
+    'https://github.com/PatchClubdot/medvision-ai',
     'https://medvision.devsnapz.org',
     3000,
     1100,
@@ -631,9 +631,9 @@ insert into public.open_roles (id, project_id, role_name, description, skills_ne
 on conflict (id) do nothing;
 
 insert into public.contribute_issues (id, project_id, title, difficulty, link, status) values
-  ('issue-rec-1', 'campus-recycling', 'Add campus dorm building dropdown filter', 'easy', 'https://github.com/devsnapz/campus-recycling/issues/1', 'open'),
-  ('issue-sm-1', 'studymate-ai', 'Add daily focus streak counter widget', 'easy', 'https://github.com/devsnapz/studymate-ai/issues/3', 'open'),
-  ('issue-of-1', 'openfarm', 'Add CSV telemetry exporter for researchers', 'medium', 'https://github.com/devsnapz/openfarm/issues/8', 'open')
+  ('issue-rec-1', 'campus-recycling', 'Add campus dorm building dropdown filter', 'easy', 'https://github.com/PatchClubdot/campus-recycling/issues/1', 'open'),
+  ('issue-sm-1', 'studymate-ai', 'Add daily focus streak counter widget', 'easy', 'https://github.com/PatchClubdot/studymate-ai/issues/3', 'open'),
+  ('issue-of-1', 'openfarm', 'Add CSV telemetry exporter for researchers', 'medium', 'https://github.com/PatchClubdot/openfarm/issues/8', 'open')
 on conflict (id) do nothing;
 
 insert into public.guidance_topics (id, project_id, question, asked_by, asked_at) values

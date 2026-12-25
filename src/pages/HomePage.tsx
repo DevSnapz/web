@@ -86,7 +86,7 @@ const WorkspaceMiniGraphic = ({ kind }: { kind: string }) => {
 
 const faqs = [
   {
-    question: 'Is DevSnapz free for student builders?',
+    question: 'Is Patch Club free for student builders?',
     answer: 'Yes, all of it — no paywall, no gate to publish showcases or apply for roles.',
   },
   {
@@ -222,7 +222,7 @@ export default function HomePage({
                 Understand every flow before you ship.
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-black/65">
-                Inspect twelve interactive SVG diagrams — sequence diagrams, Venn matrices, state machines, RLS vaults, and route topologies — explaining how every DevSnapz workflow runs end to end.
+                Inspect twelve interactive SVG diagrams — sequence diagrams, Venn matrices, state machines, RLS vaults, and route topologies — explaining how every Patch Club workflow runs end to end.
               </p>
             </div>
             <Link
@@ -250,7 +250,7 @@ export default function HomePage({
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff8051]">
-              DevSnapz workflow, mapped
+              Patch Club workflow, mapped
             </p>
             <h2 className="max-w-3xl text-balance text-3xl font-medium leading-tight tracking-[-0.045em] sm:text-5xl">
               We skip the scattered group chats. Let&rsquo;s build stronger software teams together.
@@ -360,7 +360,7 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* 4. Interactive Visual + Why DevSnapz */}
+      {/* 4. Interactive Visual + Why Patch Club */}
       <section
         id="how-it-works"
         className="border-b border-black/5 bg-white/20 px-5 py-20 sm:px-8 lg:px-12 lg:py-28"
@@ -369,13 +369,13 @@ export default function HomePage({
           <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
             <div className="max-w-2xl">
               <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ff4d00]">
-                Why collaborate on DevSnapz
+                Why collaborate on Patch Club
               </span>
               <h2 className="mt-4 text-3xl font-semibold tracking-tight text-black sm:text-5xl">
                 Because a clear skill map beats a hundred cold messages.
               </h2>
               <p className="mt-6 text-lg leading-relaxed text-black/65">
-                Student projects usually stall not from a lack of ideas, but because teams can&rsquo;t see which skills are missing or who can step in. DevSnapz bridges that gap by mapping known competencies, flagging open roles, and explaining why each match fits.
+                Student projects usually stall not from a lack of ideas, but because teams can&rsquo;t see which skills are missing or who can step in. Patch Club bridges that gap by mapping known competencies, flagging open roles, and explaining why each match fits.
               </p>
             </div>
 
@@ -468,7 +468,7 @@ export default function HomePage({
               Most student projects live inside scattered Discord messages, hackathon forms, or forgotten GitHub repos. Nobody can tell what tech stack is covered, what roles are missing, or where a new contributor can help first.
             </p>
             <p className="text-white/45">
-              DevSnapz brings project discovery, explainable skill-gap matching, starter tasks, mentorship discussions, and maintainer approvals into one cohesive workspace — completely free and open source.
+              Patch Club brings project discovery, explainable skill-gap matching, starter tasks, mentorship discussions, and maintainer approvals into one cohesive workspace — completely free and open source.
             </p>
           </div>
         </div>
@@ -502,7 +502,7 @@ export default function HomePage({
               href="mailto:devsnapz@gmail.com"
               className="font-semibold text-black underline decoration-black/25 underline-offset-4 hover:decoration-black"
             >
-              devsnapz@gmail.com
+              Email Patch Club
             </a>
           </p>
         </div>
@@ -579,7 +579,7 @@ export default function HomePage({
             Find your next project and collaborate with students.
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-sm text-white/60">
-            Explore active builds seeking collaborators or join the DevSnapz community to meet other builders.
+            Explore active builds seeking collaborators or join the Patch Club community to meet other builders.
           </p>
           <div className="mx-auto mt-8 flex max-w-md flex-wrap justify-center gap-3">
             <Link to="/explore?filter=Open%20Gaps" className="rounded-full bg-[#ff8051] px-6 py-3 text-sm font-semibold text-black transition hover:bg-[#ff4d00] hover:text-white">Browse open roles</Link>

@@ -50,7 +50,7 @@ export default function FlowsPage({ onOpenCreateWizard, onOpenAuth }: FlowsPageP
           </div>
 
           <h1 className="mt-5 max-w-4xl text-balance text-5xl font-semibold leading-[.94] tracking-[-.065em] text-black sm:text-7xl">
-            Every flow in DevSnapz,{' '}
+            Every flow in Patch Club,{' '}
             <em className="font-serif font-normal text-[#ff4d00]">mapped visually.</em>
           </h1>
 

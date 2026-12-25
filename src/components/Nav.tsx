@@ -9,10 +9,10 @@ interface NavProps {
   onOpenAuth: () => void;
 }
 
-export const DEVSNAPZ_REPO_URL = 'https://github.com/DevSnapz/web';
-export const DEVSNAPZ_DISCORD_URL = 'https://discord.gg/HKtj4rxZEF';
+export const PATCH_CLUB_REPO_URL = 'https://github.com/PatchClubdot/web';
+export const PATCH_CLUB_DISCORD_URL = 'https://discord.gg/HKtj4rxZEF';
 
-function DevSnapzSignatureSvg({
+function PatchClubSignatureSvg({
   dark = false,
   animated = false,
 }: {
@@ -46,7 +46,7 @@ function DevSnapzSignatureSvg({
   );
 }
 
-export function DevSnapzBrand({
+export function PatchClubBrand({
   dark = false,
   alwaysShowWordmark = false,
 }: {
@@ -56,13 +56,13 @@ export function DevSnapzBrand({
   if (alwaysShowWordmark) {
     return (
       <span className="inline-flex items-center gap-2">
-        <DevSnapzSignatureSvg dark={dark} />
+        <PatchClubSignatureSvg dark={dark} />
         <span
           className={`font-display text-[19px] font-bold tracking-[-0.04em] ${
             dark ? 'text-white' : 'text-black'
           }`}
         >
-          DevSnapz
+          Patch Club
         </span>
       </span>
     );
@@ -72,16 +72,16 @@ export function DevSnapzBrand({
     <span className="relative inline-flex h-8 items-center">
       {/* Default state: only the unboxed marker signature + orange snap dot */}
       <span className="brand-sig-wrap inline-flex items-center">
-        <DevSnapzSignatureSvg dark={dark} animated />
+        <PatchClubSignatureSvg dark={dark} animated />
       </span>
 
-      {/* Hover / focus state: glides smoothly into DevSnapz wordmark */}
+      {/* Hover / focus state: glides smoothly into Patch Club wordmark */}
       <span
         className={`brand-wordmark font-display absolute inset-y-0 left-0 inline-flex items-center gap-1 whitespace-nowrap text-[19px] font-bold tracking-[-0.04em] ${
           dark ? 'text-white' : 'text-black'
         }`}
       >
-        <span>DevSnapz</span>
+        <span>Patch Club</span>
         <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#ff4d00]" />
       </span>
     </span>
@@ -219,9 +219,9 @@ export default function Nav({
               to="/"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               className="group relative inline-flex w-[104px] items-center"
-              aria-label="DevSnapz home"
+              aria-label="Patch Club home"
             >
-              <DevSnapzBrand />
+              <PatchClubBrand />
             </Link>
           </div>
 
@@ -393,7 +393,7 @@ export default function Nav({
           {/* Desktop Right Zone: GitHub + Primary CTA (+ New project) + Auth */}
           <div className="hidden items-center gap-2 lg:flex lg:justify-self-end">
             <a
-              href={DEVSNAPZ_REPO_URL}
+              href={PATCH_CLUB_REPO_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="View source on GitHub"

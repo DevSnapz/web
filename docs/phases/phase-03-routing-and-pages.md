@@ -1,22 +1,22 @@
-# Phase 3: Product UI/UX Design, Routing & DevSnapz Studio Overhaul
+# Phase 3: Product UI/UX Design, Routing & Patch Club Studio Overhaul
 
 - **Phase ID:** Phase 3
 - **Status:** Completed
 - **Date Completed:** October 19, 2026
-- **Repository:** `devsnapz/web`
-- **Project Name:** DevSnapz — Student Innovation Hub
+- **Repository:** `PatchClubdot/web`
+- **Project Name:** Patch Club — Student Innovation Hub
 - **Architecture Model:** Open-Source Unified Web Application
-- **Design Direction:** DevSnapz Studio (Linear Polish + GitHub Structure + Student Community Warmth)
+- **Design Direction:** Patch Club Studio (Linear Polish + GitHub Structure + Student Community Warmth)
 
 ---
 
 ## 1. Executive Summary
 
-Phase 3 established client-side SPA routing for DevSnapz using `react-router-dom` (v6.23.1) and executed the complete visual and architectural overhaul of the platform to the **DevSnapz Studio** design direction.
+Phase 3 established client-side SPA routing for Patch Club using `react-router-dom` (v6.23.1) and executed the complete visual and architectural overhaul of the platform to the **Patch Club Studio** design direction.
 
 Previously, navigation was constrained to local React `useState` toggles inside `App.tsx` and legacy green emerald styling (`#1bce92` on `#080808`). In this phase:
 1. The application was restructured into modular page components with permanent, bookmarkable routes.
-2. The entire visual token system was upgraded to the DevSnapz Studio design system: Midnight Navy (`#0B1020`), Card Surface (`#151B2D`), Electric Indigo (`#635BFF`), and Coral (`#F9735B`).
+2. The entire visual token system was upgraded to the Patch Club Studio design system: Midnight Navy (`#0B1020`), Card Surface (`#151B2D`), Electric Indigo (`#635BFF`), and Coral (`#F9735B`).
 3. Core platform experiences were polished: Landing Page 3-step workflow, Explore Directory with instant search and role filters, Student Profile with explainable AI role recommendations and peer collaborator discovery, Creator Workspace review pipeline, and the signature Skill-Gap Detection Matrix on Project Detail Hubs.
 
 ---
@@ -33,7 +33,7 @@ Previously, navigation was constrained to local React `useState` toggles inside 
   - `/dashboard` $\rightarrow$ Creator Management Workspace (`DashboardPage.tsx`)
   - `/profile` $\rightarrow$ Student Developer Profile & Matches (`ProfilePage.tsx`)
 
-### 2.2 DevSnapz Studio Foundation & Design Tokens (`TASK-UI-01`)
+### 2.2 Patch Club Studio Foundation & Design Tokens (`TASK-UI-01`)
 - Configured typography in `index.html` and Tailwind: **Inter** for clean UI readability, **Plus Jakarta Sans** for display headings, and **JetBrains Mono** for code and technical metadata.
 - Implemented core color tokens:
   - Background: Midnight Navy (`#0B1020`)
@@ -45,7 +45,7 @@ Previously, navigation was constrained to local React `useState` toggles inside 
 
 ### 2.3 Global Navigation Redesign (`TASK-UI-02`)
 - Upgraded `src/components/Nav.tsx` to 1280px max-width container.
-- Added DevSnapz Studio brand badge with Electric Indigo dot.
+- Added Patch Club Studio brand badge with Electric Indigo dot.
 - Linear-style active route pills with keyboard-accessible focus rings.
 - Mobile glass navigation drawer with animated overlay.
 
@@ -95,7 +95,7 @@ Previously, navigation was constrained to local React `useState` toggles inside 
 
 - [x] `react-router-dom` installed and configured.
 - [x] All routes deep-linkable and bookmarkable.
-- [x] DevSnapz Studio design tokens implemented in CSS and Tailwind.
+- [x] Patch Club Studio design tokens implemented in CSS and Tailwind.
 - [x] Landing page aligned with 3-step workflow and FAQ.
 - [x] Explore directory with instant search, filters, and skill-gap alert chips.
 - [x] Student profile with interactive editor, explainable role recommendations, and collaborator discovery.

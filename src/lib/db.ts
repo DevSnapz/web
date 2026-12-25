@@ -572,6 +572,7 @@ const RESERVED_HANDLES = new Set([
   'auth',
   'dashboard',
   'devsnapz',
+  'patchclub',
   'explore',
   'flows',
   'login',
@@ -590,7 +591,7 @@ export function sanitizeUsername(raw: string): string {
     .slice(0, 24);
 }
 
-/** Validate a DevSnapz `@handle`; returns an error string or `null` when valid. */
+/** Validate a Patch Club `@handle`; returns an error string or `null` when valid. */
 export function validateUsername(raw: string): string | null {
   const clean = raw.trim().toLowerCase();
   if (clean.length < 3) return 'Username must be at least 3 characters.';

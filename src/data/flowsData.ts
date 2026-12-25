@@ -46,7 +46,7 @@ export const flowBlueprints: FlowBlueprint[] = [
     category: 'Overview & Routes',
     tagline: 'Showcase projects, spot skill gaps, match co-builders, and ship together.',
     description:
-      'The complete DevSnapz lifecycle: publish a technical showcase with stack tags and links, compute coverage against open roles, review incoming role pitches via Git OAuth, and coordinate starter tasks and guidance threads.',
+      'The complete Patch Club lifecycle: publish a technical showcase with stack tags and links, compute coverage against open roles, review incoming role pitches via Git OAuth, and coordinate starter tasks and guidance threads.',
     svgPath: '/overview.svg',
     steps: [
       {

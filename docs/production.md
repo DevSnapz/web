@@ -45,7 +45,7 @@ In an isolated preview deployment, trigger a deliberate render error and verify 
 
 ## Real-account acceptance checks
 
-Use test accounts and a unique test project. Git providers that share the same confirmed email may resolve to one Supabase user, so confirm that the owner and contributor have distinct DevSnapz user IDs or profiles.
+Use test accounts and a unique test project. Git providers that share the same confirmed email may resolve to one Supabase user, so confirm that the owner and contributor have distinct Patch Club user IDs or profiles.
 
 1. Open the production site in separate browser profiles. Test GitHub, GitLab and Bitbucket logins individually, including authorization, callback, onboarding, reload and sign-out.
 2. As the owner, publish the test project with an open role, starter task and sponsorship tier. Analyze a description containing a database or frontend requirement. Verify the wizard reports AI-generated suggestions from Groq.

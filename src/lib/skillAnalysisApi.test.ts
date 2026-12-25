@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import handler from '../../api/skill-analysis';
 
-const url = 'https://devsnapz.example/api/skill-analysis';
+const url = 'https://patchclub.example/api/skill-analysis';
 const request = (body: string, signedIn = true) => new Request(url, {
   method: 'POST',
   headers: signedIn ? { authorization: 'Bearer test-token', 'content-type': 'application/json' } : {},
